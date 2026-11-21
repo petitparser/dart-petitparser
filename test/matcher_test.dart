@@ -18,16 +18,16 @@ void main() {
   });
   test('accept()', () {
     final parser = char('a');
-    check(parser.accept('a')).isTrue();
-    check(parser.accept('b')).isFalse();
+    check(parser.accept('a')).isTrue;
+    check(parser.accept('b')).isFalse;
   });
   test('accept (start)', () {
     final parser = char('b');
-    check(parser.accept('abc', start: 0)).isFalse();
-    check(parser.accept('abc', start: 1)).isTrue();
-    check(parser.accept('abc', start: 2)).isFalse();
-    check(parser.accept('abc', start: 3)).isFalse();
-    check(parser.accept('abc', start: 4)).isFalse();
+    check(parser.accept('abc', start: 0)).isFalse;
+    check(parser.accept('abc', start: 1)).isTrue;
+    check(parser.accept('abc', start: 2)).isFalse;
+    check(parser.accept('abc', start: 3)).isFalse;
+    check(parser.accept('abc', start: 4)).isFalse;
   });
   group('allMatches', () {
     const input = 'a123b456';
@@ -74,26 +74,26 @@ void main() {
     });
     test('matchAsPrefix()', () {
       final match1 = pattern.matchAsPrefix(input);
-      check(match1).isNull();
+      check(match1).isNull;
       final match2 = pattern.matchAsPrefix(input, 2);
       check(match2).isNotNull()
-        ..has((m) => m.pattern, 'pattern').equals(pattern)
-        ..has((m) => m.input, 'input').equals(input)
-        ..has((m) => m.start, 'start').equals(2)
-        ..has((m) => m.end, 'end').equals(4)
-        ..has((m) => m.groupCount, 'groupCount').equals(0)
-        ..has((m) => m[0], '[0]').equals('23')
-        ..has((m) => m.group(0), 'group(0)').equals('23')
+        ..has('pattern', (m) => m.pattern).equals(pattern)
+        ..has('input', (m) => m.input).equals(input)
+        ..has('start', (m) => m.start).equals(2)
+        ..has('end', (m) => m.end).equals(4)
+        ..has('groupCount', (m) => m.groupCount).equals(0)
+        ..has('[0]', (m) => m[0]).equals('23')
+        ..has('group(0)', (m) => m.group(0)).equals('23')
         ..has(
-          (m) => m.groups([0, 1]),
           'groups([0, 1])',
+          (m) => m.groups([0, 1]),
         ).deepEquals(['23', null]);
     });
     test('startsWith()', () {
-      check(input.startsWith(pattern)).isFalse();
-      check(input.startsWith(pattern, 1)).isTrue();
-      check(input.startsWith(pattern, 2)).isTrue();
-      check(input.startsWith(pattern, 3)).isFalse();
+      check(input.startsWith(pattern)).isFalse;
+      check(input.startsWith(pattern, 1)).isTrue;
+      check(input.startsWith(pattern, 2)).isTrue;
+      check(input.startsWith(pattern, 3)).isFalse;
     });
     test('indexOf()', () {
       check(input.indexOf(pattern)).equals(1);
@@ -110,7 +110,7 @@ void main() {
       check(input.lastIndexOf(pattern, 3)).equals(2);
     });
     test('contains()', () {
-      check(input.contains(pattern)).isTrue();
+      check(input.contains(pattern)).isTrue;
     });
     test('replaceFirst()', () {
       check(input.replaceFirst(pattern, '!')).equals('a!3b45');

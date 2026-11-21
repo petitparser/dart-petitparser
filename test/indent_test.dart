@@ -62,11 +62,11 @@ void main() {
     final parser = definition.build();
 
     tearDown(() {
-      check(definition.indent.stack).isEmpty();
+      check(definition.indent.stack).isEmpty;
       check(definition.indent.current).equals('');
     });
     test('linter', () {
-      check(linter(parser)).isEmpty();
+      check(linter(parser)).isEmpty;
     });
     test('empty', () {
       check(parser).parseSuccess('', result: []);
@@ -230,7 +230,7 @@ void main() {
 
       check(parser).parseSuccess(' a', result: ' a');
       check(indent.current).equals('');
-      check(indent.stack).isEmpty();
+      check(indent.stack).isEmpty;
     });
 
     test('failure rolls back indentation', () {
@@ -239,7 +239,7 @@ void main() {
 
       check(parser).parseFailure(' b', position: 1, message: '"a" expected');
       check(indent.current).equals('');
-      check(indent.stack).isEmpty();
+      check(indent.stack).isEmpty;
     });
 
     test('nested failure rolls back each level', () {
@@ -248,7 +248,7 @@ void main() {
 
       check(outer).parseFailure(' \n  c', position: 4, message: '"b" expected');
       check(indent.current).equals('');
-      check(indent.stack).isEmpty();
+      check(indent.stack).isEmpty;
     });
 
     test('choice rollback allows alternate path', () {
@@ -261,12 +261,12 @@ void main() {
 
       check(parser).parseSuccess(' b', result: (' ', 'b'));
       check(indent.current).equals('');
-      check(indent.stack).isEmpty();
+      check(indent.stack).isEmpty;
     });
 
     test('linter', () {
       final parser = indent.during(seq2(indent.same, char('a')));
-      check(linter(parser)).isEmpty();
+      check(linter(parser)).isEmpty;
     });
 
     test('increase failure leaves state unchanged', () {
@@ -276,7 +276,7 @@ void main() {
       check(parser)
           .parseFailure('a', position: 0, message: 'indented expected');
       check(indent.current).equals('');
-      check(indent.stack).isEmpty();
+      check(indent.stack).isEmpty;
     });
 
     test('restores non-empty parent indentation on success', () {
@@ -285,7 +285,7 @@ void main() {
 
       check(parser).parseSuccess('  a   b');
       check(indent.current).equals('');
-      check(indent.stack).isEmpty();
+      check(indent.stack).isEmpty;
     });
 
     test('consecutive during blocks at the same level', () {
@@ -295,20 +295,20 @@ void main() {
 
       check(parser).parseSuccess(' a b');
       check(indent.current).equals('');
-      check(indent.stack).isEmpty();
+      check(indent.stack).isEmpty;
     });
 
     test('accept (fastParseOn) on success and failure', () {
       final inner = seq2(indent.same, char('a'));
       final parser = indent.during(inner);
 
-      check(parser.accept(' a')).isTrue();
+      check(parser.accept(' a')).isTrue;
       check(indent.current).equals('');
-      check(indent.stack).isEmpty();
+      check(indent.stack).isEmpty;
 
-      check(parser.accept(' b')).isFalse();
+      check(parser.accept(' b')).isFalse;
       check(indent.current).equals('');
-      check(indent.stack).isEmpty();
+      check(indent.stack).isEmpty;
     });
   });
 }

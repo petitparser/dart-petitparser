@@ -67,14 +67,14 @@ void main() {
     });
     test('equals', () {
       check(record).equals(record);
-      check(record).not((it) => it.equals(other));
-      check(other).not((it) => it.equals(record));
+      check(record).not(.it()..equals(other));
+      check(other).not(.it()..equals(record));
       check(other).equals(other);
     });
     test('hashCode', () {
       check(record.hashCode).equals(record.hashCode);
-      check(record.hashCode).not((it) => it.equals(other.hashCode));
-      check(other.hashCode).not((it) => it.equals(record.hashCode));
+      check(record.hashCode).not(.it()..equals(other.hashCode));
+      check(other.hashCode).not(.it()..equals(record.hashCode));
       check(other.hashCode).equals(other.hashCode);
     });
     test('toString', () {
@@ -155,14 +155,14 @@ void main() {
     });
     test('equals', () {
       check(record).equals(record);
-      check(record).not((it) => it.equals(other));
-      check(other).not((it) => it.equals(record));
+      check(record).not(.it()..equals(other));
+      check(other).not(.it()..equals(record));
       check(other).equals(other);
     });
     test('hashCode', () {
       check(record.hashCode).equals(record.hashCode);
-      check(record.hashCode).not((it) => it.equals(other.hashCode));
-      check(other.hashCode).not((it) => it.equals(record.hashCode));
+      check(record.hashCode).not(.it()..equals(other.hashCode));
+      check(other.hashCode).not(.it()..equals(record.hashCode));
       check(other.hashCode).equals(other.hashCode);
     });
     test('toString', () {
@@ -262,14 +262,14 @@ void main() {
     });
     test('equals', () {
       check(record).equals(record);
-      check(record).not((it) => it.equals(other));
-      check(other).not((it) => it.equals(record));
+      check(record).not(.it()..equals(other));
+      check(other).not(.it()..equals(record));
       check(other).equals(other);
     });
     test('hashCode', () {
       check(record.hashCode).equals(record.hashCode);
-      check(record.hashCode).not((it) => it.equals(other.hashCode));
-      check(other.hashCode).not((it) => it.equals(record.hashCode));
+      check(record.hashCode).not(.it()..equals(other.hashCode));
+      check(other.hashCode).not(.it()..equals(record.hashCode));
       check(other.hashCode).equals(other.hashCode);
     });
     test('toString', () {
@@ -382,14 +382,14 @@ void main() {
     });
     test('equals', () {
       check(record).equals(record);
-      check(record).not((it) => it.equals(other));
-      check(other).not((it) => it.equals(record));
+      check(record).not(.it()..equals(other));
+      check(other).not(.it()..equals(record));
       check(other).equals(other);
     });
     test('hashCode', () {
       check(record.hashCode).equals(record.hashCode);
-      check(record.hashCode).not((it) => it.equals(other.hashCode));
-      check(other.hashCode).not((it) => it.equals(record.hashCode));
+      check(record.hashCode).not(.it()..equals(other.hashCode));
+      check(other.hashCode).not(.it()..equals(record.hashCode));
       check(other.hashCode).equals(other.hashCode);
     });
     test('toString', () {
@@ -524,14 +524,14 @@ void main() {
     });
     test('equals', () {
       check(record).equals(record);
-      check(record).not((it) => it.equals(other));
-      check(other).not((it) => it.equals(record));
+      check(record).not(.it()..equals(other));
+      check(other).not(.it()..equals(record));
       check(other).equals(other);
     });
     test('hashCode', () {
       check(record.hashCode).equals(record.hashCode);
-      check(record.hashCode).not((it) => it.equals(other.hashCode));
-      check(other.hashCode).not((it) => it.equals(record.hashCode));
+      check(record.hashCode).not(.it()..equals(other.hashCode));
+      check(other.hashCode).not(.it()..equals(record.hashCode));
       check(other.hashCode).equals(other.hashCode);
     });
     test('toString', () {
@@ -684,14 +684,14 @@ void main() {
     });
     test('equals', () {
       check(record).equals(record);
-      check(record).not((it) => it.equals(other));
-      check(other).not((it) => it.equals(record));
+      check(record).not(.it()..equals(other));
+      check(other).not(.it()..equals(record));
       check(other).equals(other);
     });
     test('hashCode', () {
       check(record.hashCode).equals(record.hashCode);
-      check(record.hashCode).not((it) => it.equals(other.hashCode));
-      check(other.hashCode).not((it) => it.equals(record.hashCode));
+      check(record.hashCode).not(.it()..equals(other.hashCode));
+      check(other.hashCode).not(.it()..equals(record.hashCode));
       check(other.hashCode).equals(other.hashCode);
     });
     test('toString', () {
@@ -862,14 +862,14 @@ void main() {
     });
     test('equals', () {
       check(record).equals(record);
-      check(record).not((it) => it.equals(other));
-      check(other).not((it) => it.equals(record));
+      check(record).not(.it()..equals(other));
+      check(other).not(.it()..equals(record));
       check(other).equals(other);
     });
     test('hashCode', () {
       check(record.hashCode).equals(record.hashCode);
-      check(record.hashCode).not((it) => it.equals(other.hashCode));
-      check(other.hashCode).not((it) => it.equals(record.hashCode));
+      check(record.hashCode).not(.it()..equals(other.hashCode));
+      check(other.hashCode).not(.it()..equals(record.hashCode));
       check(other.hashCode).equals(other.hashCode);
     });
     test('toString', () {
@@ -1059,14 +1059,14 @@ void main() {
     });
     test('equals', () {
       check(record).equals(record);
-      check(record).not((it) => it.equals(other));
-      check(other).not((it) => it.equals(record));
+      check(record).not(.it()..equals(other));
+      check(other).not(.it()..equals(record));
       check(other).equals(other);
     });
     test('hashCode', () {
       check(record.hashCode).equals(record.hashCode);
-      check(record.hashCode).not((it) => it.equals(other.hashCode));
-      check(other.hashCode).not((it) => it.equals(record.hashCode));
+      check(record.hashCode).not(.it()..equals(other.hashCode));
+      check(other.hashCode).not(.it()..equals(record.hashCode));
       check(other.hashCode).equals(other.hashCode);
     });
     test('toString', () {

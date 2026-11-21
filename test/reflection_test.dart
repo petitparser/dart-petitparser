@@ -127,7 +127,7 @@ void main() {
         final parser = inner.plus();
         final analyzer = Analyzer(parser);
         check(analyzer.allChildren(parser)).deepEquals({inner});
-        check(analyzer.allChildren(inner)).isEmpty();
+        check(analyzer.allChildren(inner)).isEmpty;
       });
       test('multiple', () {
         final inner1 = char('a');
@@ -135,8 +135,8 @@ void main() {
         final parser = inner1 & inner2;
         final analyzer = Analyzer(parser);
         check(analyzer.allChildren(parser)).deepEquals({inner1, inner2});
-        check(analyzer.allChildren(inner1)).isEmpty();
-        check(analyzer.allChildren(inner2)).isEmpty();
+        check(analyzer.allChildren(inner1)).isEmpty;
+        check(analyzer.allChildren(inner2)).isEmpty;
       });
       test('repeated', () {
         final inner1 = char('a');
@@ -144,8 +144,8 @@ void main() {
         final parser = inner1 | inner2 | inner2;
         final analyzer = Analyzer(parser);
         check(analyzer.allChildren(parser)).deepEquals({inner1, inner2});
-        check(analyzer.allChildren(inner1)).isEmpty();
-        check(analyzer.allChildren(inner2)).isEmpty();
+        check(analyzer.allChildren(inner1)).isEmpty;
+        check(analyzer.allChildren(inner2)).isEmpty;
       });
       test('recursive', () {
         final inner1 = char('a');
@@ -155,7 +155,7 @@ void main() {
         final analyzer = Analyzer(parser);
         check(analyzer.allChildren(parser))
             .deepEquals({inner1, inner2, parser});
-        check(analyzer.allChildren(inner1)).isEmpty();
+        check(analyzer.allChildren(inner1)).isEmpty;
         check(analyzer.allChildren(inner2))
             .deepEquals({inner1, inner2, parser});
       });
@@ -175,11 +175,11 @@ void main() {
             .deepEquals({parsers[#B], parsers[#a], parsers[#b], parsers[#e]});
         check(analyzer.allChildren(parsers[#B]!))
             .deepEquals({parsers[#b], parsers[#e]});
-        check(analyzer.allChildren(parsers[#a]!)).isEmpty();
-        check(analyzer.allChildren(parsers[#b]!)).isEmpty();
-        check(analyzer.allChildren(parsers[#c]!)).isEmpty();
-        check(analyzer.allChildren(parsers[#d]!)).isEmpty();
-        check(analyzer.allChildren(parsers[#e]!)).isEmpty();
+        check(analyzer.allChildren(parsers[#a]!)).isEmpty;
+        check(analyzer.allChildren(parsers[#b]!)).isEmpty;
+        check(analyzer.allChildren(parsers[#c]!)).isEmpty;
+        check(analyzer.allChildren(parsers[#d]!)).isEmpty;
+        check(analyzer.allChildren(parsers[#e]!)).isEmpty;
       });
       test('recursive grammar', () {
         final parsers = createRecursive();
@@ -205,11 +205,11 @@ void main() {
         check(path.source).equals(parser);
         check(path.target).equals(parser);
         check(path.parsers).deepEquals([parser]);
-        check(path.indexes).isEmpty();
+        check(path.indexes).isEmpty;
         final paths = analyzer.findAllPathsTo(parser, parser).toList();
         check(paths).length.equals(1);
         check(paths[0].parsers).deepEquals([parser]);
-        check(paths[0].indexes).isEmpty();
+        check(paths[0].indexes).isEmpty;
       });
       test('choice', () {
         final terminal = char('a');
@@ -247,98 +247,96 @@ void main() {
       test('recursive grammar', () {
         final parsers = createRecursive();
         final analyzer = Analyzer(parsers[#S]!);
-        check(analyzer.findAllPaths(analyzer.root, (target) => false))
-            .isEmpty();
+        check(analyzer.findAllPaths(analyzer.root, (target) => false)).isEmpty;
       });
       test('self reference', () {
         final parser = createSelfReference();
         final analyzer = Analyzer(parser);
-        check(analyzer.findAllPaths(analyzer.root, (target) => false))
-            .isEmpty();
+        check(analyzer.findAllPaths(analyzer.root, (target) => false)).isEmpty;
       });
     });
     group('isNullable', () {
       test('plus', () {
         final parser = char('a').plus();
         final analyzer = Analyzer(parser);
-        check(analyzer.isNullable(parser)).isFalse();
+        check(analyzer.isNullable(parser)).isFalse;
       });
       test('star', () {
         final parser = char('a').star();
         final analyzer = Analyzer(parser);
-        check(analyzer.isNullable(parser)).isTrue();
+        check(analyzer.isNullable(parser)).isTrue;
       });
       test('optional', () {
         final parser = char('a').optional();
         final analyzer = Analyzer(parser);
-        check(analyzer.isNullable(parser)).isTrue();
+        check(analyzer.isNullable(parser)).isTrue;
       });
       test('choice', () {
         final parser = char('a').or(char('b'));
         final analyzer = Analyzer(parser);
-        check(analyzer.isNullable(parser)).isFalse();
+        check(analyzer.isNullable(parser)).isFalse;
       });
       test('epsilon choice', () {
         final parser = char('a').or(epsilon());
         final analyzer = Analyzer(parser);
-        check(analyzer.isNullable(parser)).isTrue();
+        check(analyzer.isNullable(parser)).isTrue;
       });
       test('sequence', () {
         final parser = char('a').seq(char('b'));
         final analyzer = Analyzer(parser);
-        check(analyzer.isNullable(parser)).isFalse();
+        check(analyzer.isNullable(parser)).isFalse;
       });
       test('epsilon sequence', () {
         final parser = epsilon().seq(char('a'));
         final analyzer = Analyzer(parser);
-        check(analyzer.isNullable(parser)).isFalse();
+        check(analyzer.isNullable(parser)).isFalse;
       });
       test('optional sequence', () {
         final parser = char('a').optional().seq(char('b'));
         final analyzer = Analyzer(parser);
-        check(analyzer.isNullable(parser)).isFalse();
+        check(analyzer.isNullable(parser)).isFalse;
       });
       test('übersetzerbau grammar', () {
         final parsers = createUebersetzerbau();
         final analyzer = Analyzer(parsers[#S]!);
-        check(analyzer.isNullable(parsers[#S]!)).isFalse();
-        check(analyzer.isNullable(parsers[#A]!)).isTrue();
-        check(analyzer.isNullable(parsers[#B]!)).isTrue();
-        check(analyzer.isNullable(parsers[#a]!)).isFalse();
-        check(analyzer.isNullable(parsers[#b]!)).isFalse();
-        check(analyzer.isNullable(parsers[#c]!)).isFalse();
-        check(analyzer.isNullable(parsers[#d]!)).isFalse();
-        check(analyzer.isNullable(parsers[#e]!)).isTrue();
+        check(analyzer.isNullable(parsers[#S]!)).isFalse;
+        check(analyzer.isNullable(parsers[#A]!)).isTrue;
+        check(analyzer.isNullable(parsers[#B]!)).isTrue;
+        check(analyzer.isNullable(parsers[#a]!)).isFalse;
+        check(analyzer.isNullable(parsers[#b]!)).isFalse;
+        check(analyzer.isNullable(parsers[#c]!)).isFalse;
+        check(analyzer.isNullable(parsers[#d]!)).isFalse;
+        check(analyzer.isNullable(parsers[#e]!)).isTrue;
       });
       test('dragon grammar', () {
         final parsers = createDragon();
         final analyzer = Analyzer(parsers[#E]!);
-        check(analyzer.isNullable(parsers[#E]!)).isFalse();
-        check(analyzer.isNullable(parsers[#Ep]!)).isTrue();
-        check(analyzer.isNullable(parsers[#T]!)).isFalse();
-        check(analyzer.isNullable(parsers[#Tp]!)).isTrue();
-        check(analyzer.isNullable(parsers[#F]!)).isFalse();
+        check(analyzer.isNullable(parsers[#E]!)).isFalse;
+        check(analyzer.isNullable(parsers[#Ep]!)).isTrue;
+        check(analyzer.isNullable(parsers[#T]!)).isFalse;
+        check(analyzer.isNullable(parsers[#Tp]!)).isTrue;
+        check(analyzer.isNullable(parsers[#F]!)).isFalse;
       });
       test('ambiguous grammar', () {
         final parsers = createAmbiguous();
         final analyzer = Analyzer(parsers[#S]!);
-        check(analyzer.isNullable(parsers[#S]!)).isFalse();
-        check(analyzer.isNullable(parsers[#A]!)).isFalse();
-        check(analyzer.isNullable(parsers[#B]!)).isFalse();
-        check(analyzer.isNullable(parsers[#a]!)).isFalse();
-        check(analyzer.isNullable(parsers[#b]!)).isFalse();
+        check(analyzer.isNullable(parsers[#S]!)).isFalse;
+        check(analyzer.isNullable(parsers[#A]!)).isFalse;
+        check(analyzer.isNullable(parsers[#B]!)).isFalse;
+        check(analyzer.isNullable(parsers[#a]!)).isFalse;
+        check(analyzer.isNullable(parsers[#b]!)).isFalse;
       });
       test('recursive grammar', () {
         final parsers = createRecursive();
         final analyzer = Analyzer(parsers[#S]!);
-        check(analyzer.isNullable(parsers[#S]!)).isFalse();
-        check(analyzer.isNullable(parsers[#P]!)).isFalse();
-        check(analyzer.isNullable(parsers[#p]!)).isFalse();
+        check(analyzer.isNullable(parsers[#S]!)).isFalse;
+        check(analyzer.isNullable(parsers[#P]!)).isFalse;
+        check(analyzer.isNullable(parsers[#p]!)).isFalse;
       });
       test('self reference', () {
         final parser = createSelfReference();
         final analyzer = Analyzer(parser);
-        check(analyzer.isNullable(parser)).isFalse();
+        check(analyzer.isNullable(parser)).isFalse;
       });
     });
     group('first-set', () {
@@ -527,14 +525,14 @@ void main() {
         final parsers = createUebersetzerbau();
         final analyzer = Analyzer(parsers[#S]!);
         for (final parser in parsers.values) {
-          check(analyzer.cycleSet(parser)).isEmpty();
+          check(analyzer.cycleSet(parser)).isEmpty;
         }
       });
       test('dragon grammar', () {
         final parsers = createDragon();
         final analyzer = Analyzer(parsers[#E]!);
         for (final parser in parsers.values) {
-          check(analyzer.cycleSet(parser)).isEmpty();
+          check(analyzer.cycleSet(parser)).isEmpty;
         }
       });
       test('ambiguous grammar', () {
@@ -551,8 +549,8 @@ void main() {
         check(analyzer.cycleSet(parsers[#B]!))
           ..length.equals(3)
           ..contains(parsers[#B]!);
-        check(analyzer.cycleSet(parsers[#a]!)).isEmpty();
-        check(analyzer.cycleSet(parsers[#b]!)).isEmpty();
+        check(analyzer.cycleSet(parsers[#a]!)).isEmpty;
+        check(analyzer.cycleSet(parsers[#b]!)).isEmpty;
       });
       test('recursive grammar', () {
         final parsers = createRecursive();
@@ -565,7 +563,7 @@ void main() {
           ..length.equals(4)
           ..contains(parsers[#S]!)
           ..contains(parsers[#P]!);
-        check(analyzer.cycleSet(parsers[#p]!)).isEmpty();
+        check(analyzer.cycleSet(parsers[#p]!)).isEmpty;
       });
       test('self reference', () {
         final parser = createSelfReference();
@@ -633,7 +631,7 @@ void main() {
         rules: [rule],
         callback: (issue) => fail('Unexpected callback'),
       );
-      check(results).isEmpty();
+      check(results).isEmpty;
       check(seen).deepEquals({input, input.children[0], input.children[1]});
     });
     test('issue triggered', () {
@@ -645,7 +643,7 @@ void main() {
         parser,
         callback,
       ) {
-        check(identical(parser, input)).isTrue();
+        check(identical(parser, input)).isTrue;
         callback(LinterIssue(rule, parser, 'Described'));
       });
       check(rule).isLinterRule(
@@ -703,7 +701,7 @@ void main() {
         test('without issue', () {
           final parser = char('a').plus().token();
           final results = linter(parser, rules: rules);
-          check(results).isEmpty();
+          check(results).isEmpty;
         });
       });
       group('duplicate parser', () {
@@ -725,7 +723,7 @@ void main() {
             digit(message: 'second'),
           );
           final results = linter(parser, rules: rules);
-          check(results).isEmpty();
+          check(results).isEmpty;
         });
       });
       group('left recursion', () {
@@ -744,7 +742,7 @@ void main() {
         test('without issue', () {
           final parser = digit();
           final results = linter(parser, rules: rules);
-          check(results).isEmpty();
+          check(results).isEmpty;
         });
       });
       group('nested choice', () {
@@ -771,7 +769,7 @@ void main() {
             char('4'),
           ].toChoiceParser();
           final results = linter(parser, rules: rules);
-          check(results).isEmpty();
+          check(results).isEmpty;
         });
       });
       group('nullable repeater', () {
@@ -790,7 +788,7 @@ void main() {
         test('without issue', () {
           final parser = digit().star().optional();
           final results = linter(parser, rules: rules);
-          check(results).isEmpty();
+          check(results).isEmpty;
         });
       });
       group('overlapping choice', () {
@@ -814,7 +812,7 @@ void main() {
         test('without issue', () {
           final parser = [char('1'), char('2'), char('3')].toChoiceParser();
           final results = linter(parser, rules: rules);
-          check(results).isEmpty();
+          check(results).isEmpty;
         });
       });
       group('repeated choice', () {
@@ -844,7 +842,7 @@ void main() {
             char('4'),
           ].toChoiceParser();
           final results = linter(parser, rules: rules);
-          check(results).isEmpty();
+          check(results).isEmpty;
         });
       });
       group('unnecessary flatten', () {
@@ -863,7 +861,7 @@ void main() {
         test('without issue', () {
           final parser = any().optional().flatten();
           final results = linter(parser, rules: rules);
-          check(results).isEmpty();
+          check(results).isEmpty;
         });
       });
       group('unnecessary resolvable', () {
@@ -882,7 +880,7 @@ void main() {
         test('without issue', () {
           final parser = char('a');
           final results = linter(parser, rules: rules);
-          check(results).isEmpty();
+          check(results).isEmpty;
         });
       });
       group('unoptimized flatten', () {
@@ -901,7 +899,7 @@ void main() {
         test('without issue', () {
           final parser = any().flatten(message: 'anything really');
           final results = linter(parser, rules: rules);
-          check(results).isEmpty();
+          check(results).isEmpty;
         });
       });
       group('unreachable choice', () {
@@ -925,7 +923,7 @@ void main() {
         test('without issue', () {
           final parser = [char('1'), char('2'), char('3')].toChoiceParser();
           final results = linter(parser, rules: rules);
-          check(results).isEmpty();
+          check(results).isEmpty;
         });
       });
       group('unresolved settable', () {
@@ -944,7 +942,7 @@ void main() {
         test('without issue', () {
           final parser = digit().settable();
           final results = linter(parser, rules: rules);
-          check(results).isEmpty();
+          check(results).isEmpty;
         });
       });
       group('unused result', () {
@@ -963,7 +961,7 @@ void main() {
         test('without issue', () {
           final parser = digit().star().flatten();
           final results = linter(parser, rules: rules);
-          check(results).isEmpty();
+          check(results).isEmpty;
         });
       });
     });
@@ -976,8 +974,8 @@ void main() {
             .matchesInOrder([isLinterIssue(title: 'Nullable repeater')]);
         // If either the repeater or the separator is non-nullable, everything
         // is fine.
-        check(linter(epsilon().starSeparated(any()), rules: rules)).isEmpty();
-        check(linter(any().starSeparated(epsilon()), rules: rules)).isEmpty();
+        check(linter(epsilon().starSeparated(any()), rules: rules)).isEmpty;
+        check(linter(any().starSeparated(epsilon()), rules: rules)).isEmpty;
       });
     });
   });
@@ -985,9 +983,9 @@ void main() {
     test('copy', () {
       final input = lowercase().settable();
       final output = transformParser(input, <T>(parser) => parser);
-      check(input == output).isFalse();
-      check(input.isEqualTo(output)).isTrue();
-      check(input.children.single == output.children.single).isFalse();
+      check(input == output).isFalse;
+      check(input.isEqualTo(output)).isTrue;
+      check(input.children.single == output.children.single).isFalse;
     });
     test('root', () {
       final source = lowercase();
@@ -997,8 +995,8 @@ void main() {
         input,
         <T>(parser) => source.isEqualTo(parser) ? target as Parser<T> : parser,
       );
-      check(input == output).isFalse();
-      check(input.isEqualTo(output)).isFalse();
+      check(input == output).isFalse;
+      check(input.isEqualTo(output)).isFalse;
       check(input).equals(source);
       check(output).equals(target);
     });
@@ -1010,8 +1008,8 @@ void main() {
         input,
         <T>(parser) => source.isEqualTo(parser) ? target as Parser<T> : parser,
       );
-      check(input == output).isFalse();
-      check(input.isEqualTo(output)).isFalse();
+      check(input == output).isFalse;
+      check(input.isEqualTo(output)).isFalse;
       check(input.children.single).equals(source);
       check(output.children.single).equals(target);
     });
@@ -1023,11 +1021,11 @@ void main() {
         input,
         <T>(parser) => source.isEqualTo(parser) ? target as Parser<T> : parser,
       );
-      check(input == output).isFalse();
-      check(input.isEqualTo(output)).isFalse();
-      check(input.isEqualTo(source & source)).isTrue();
+      check(input == output).isFalse;
+      check(input.isEqualTo(output)).isFalse;
+      check(input.isEqualTo(source & source)).isTrue;
       check(input.children.first).equals(input.children.last);
-      check(output.isEqualTo(target & target)).isTrue();
+      check(output.isEqualTo(target & target)).isTrue;
       check(output.children.first).equals(output.children.last);
     });
     test('loop (existing)', () {
@@ -1035,15 +1033,15 @@ void main() {
       final outer = inner.settable().settable();
       inner.set(outer);
       final output = transformParser(outer, <T>(parser) => parser);
-      check(outer == output).isFalse();
-      check(outer.isEqualTo(output)).isTrue();
+      check(outer == output).isFalse;
+      check(outer.isEqualTo(output)).isTrue;
       final inputs = allParser(outer).toSet();
       final outputs = allParser(output).toSet();
       for (final input in inputs) {
-        check(outputs.contains(input)).isFalse();
+        check(outputs.contains(input)).isFalse;
       }
       for (final output in outputs) {
-        check(inputs.contains(output)).isFalse();
+        check(inputs.contains(output)).isFalse;
       }
     });
     test('loop (new)', () {
@@ -1056,9 +1054,9 @@ void main() {
         input,
         <T>(parser) => source.isEqualTo(parser) ? outer as Parser<T> : parser,
       );
-      check(input == output).isFalse();
-      check(input.isEqualTo(output)).isFalse();
-      check(output.isEqualTo(outer)).isTrue();
+      check(input == output).isFalse;
+      check(input.isEqualTo(output)).isFalse;
+      check(output.isEqualTo(outer)).isTrue;
     });
   });
   group('optimize', () {
@@ -1073,13 +1071,13 @@ void main() {
         rules: [rule],
         callback: (source, target) => fail('No callback expected'),
       );
-      check(identical(result, input)).isTrue();
+      check(identical(result, input)).isTrue;
       check(seen).deepEquals({input, input.children[0], input.children[1]});
     });
     test('root replacement performed', () {
       final input = 'input'.toParser(), output = 'output'.toParser();
       final rule = PluggableOptimizeRule(<R>(rule, analyzer, parser, replace) {
-        check(identical(parser, input)).isTrue();
+        check(identical(parser, input)).isTrue;
         replace(input as Parser<R>, output as Parser<R>);
       });
       final result = optimize(
@@ -1090,7 +1088,7 @@ void main() {
           check(target).equals(output);
         },
       );
-      check(identical(result, output)).isTrue();
+      check(identical(result, output)).isTrue;
     });
     test('child replacement performed', () {
       final input = char('a') | char('b'), replacement = char('c');
@@ -1108,8 +1106,8 @@ void main() {
           check(target).equals(replacement);
         },
       );
-      check(identical(result, input)).isTrue();
-      check(identical(result.children[1], replacement)).isTrue();
+      check(identical(result, input)).isTrue;
+      check(identical(result.children[1], replacement)).isTrue;
     });
     group('rules', () {
       group('character repeater', () {
@@ -1119,23 +1117,23 @@ void main() {
           final parser = character.repeat(2, 3).flatten();
           final result = optimize(parser, rules: rules);
           check(result).isA<RepeatingCharacterParser>()
-            ..has((p) => p.min, 'min').equals(2)
-            ..has((p) => p.max, 'max').equals(3)
-            ..has((p) => p.message, 'message').equals('"a" expected');
+            ..has('min', (p) => p.min).equals(2)
+            ..has('max', (p) => p.max).equals(3)
+            ..has('message', (p) => p.message).equals('"a" expected');
         });
         test('with any parser', () {
           final character = any();
           final parser = character.repeat(3, 5).flatten();
           final result = optimize(parser, rules: rules);
           check(result).isA<RepeatingCharacterParser>()
-            ..has((p) => p.min, 'min').equals(3)
-            ..has((p) => p.max, 'max').equals(5)
-            ..has((p) => p.message, 'message').equals('input expected');
+            ..has('min', (p) => p.min).equals(3)
+            ..has('max', (p) => p.max).equals(5)
+            ..has('message', (p) => p.message).equals('input expected');
         });
         test('without optimization', () {
           final parser = char('a').plus().token();
           final result = optimize(parser, rules: rules);
-          check(identical(result, parser)).isTrue();
+          check(identical(result, parser)).isTrue;
         });
       });
       group('nested choice', () {
@@ -1151,15 +1149,15 @@ void main() {
           ].toChoiceParser(failureJoiner: selectFarthest);
           final result = optimize(parser, rules: rules);
           check(result).isA<ChoiceParser<String>>()
-            ..has((p) => p.children, 'children').deepEquals([
+            ..has('children', (p) => p.children).deepEquals([
               parser.children[0],
               parser.children[1].children[0],
               parser.children[1].children[1],
               parser.children[2],
             ])
             ..has(
-              (p) => p.failureJoiner,
               'failureJoiner',
+              (p) => p.failureJoiner,
             ).equals(selectFarthest);
         });
         test('without optimization (no nesting)', () {
@@ -1169,7 +1167,7 @@ void main() {
             rules: rules,
             callback: (source, target) => fail('No replacement expected'),
           );
-          check(identical(result, parser)).isTrue();
+          check(identical(result, parser)).isTrue;
         });
         test('without optimization (different joiner)', () {
           final parser = [
@@ -1185,7 +1183,7 @@ void main() {
             rules: rules,
             callback: (source, target) => fail('No replacement expected'),
           );
-          check(identical(result, parser)).isTrue();
+          check(identical(result, parser)).isTrue;
         });
       });
       group('remove delegate', () {
@@ -1193,23 +1191,23 @@ void main() {
         test('with single settable', () {
           final parser = char('a').settable();
           final result = optimize(parser, rules: rules);
-          check(identical(result, parser.children[0])).isTrue();
+          check(identical(result, parser.children[0])).isTrue;
         });
         test('with single label', () {
           final parser = char('a').labeled('hello');
           final result = optimize(parser, rules: rules);
-          check(identical(result, parser.children[0])).isTrue();
+          check(identical(result, parser.children[0])).isTrue;
         });
         test('with repeated settable', () {
           final parser = char('a').settable().settable();
           final result = optimize(parser, rules: rules);
-          check(identical(result, parser.children[0])).isTrue();
+          check(identical(result, parser.children[0])).isTrue;
         });
         test('with loop', () {
           final parser = undefined<Object?>();
           parser.set(parser);
           final result = optimize(parser, rules: rules);
-          check(identical(result, parser)).isTrue();
+          check(identical(result, parser)).isTrue;
         });
       });
       group('remove duplicate', () {
@@ -1217,8 +1215,7 @@ void main() {
         test('with duplicate', () {
           final parser = seq2(digit(), digit());
           final result = optimize(parser, rules: rules);
-          check(identical(result.children.first, result.children.last))
-              .isTrue();
+          check(identical(result.children.first, result.children.last)).isTrue;
         });
         test('without duplicate', () {
           final parser = seq2(
@@ -1230,8 +1227,7 @@ void main() {
             rules: rules,
             callback: (source, target) => fail('No replacement expected'),
           );
-          check(identical(result.children.first, result.children.last))
-              .isFalse();
+          check(identical(result.children.first, result.children.last)).isFalse;
         });
       });
     });

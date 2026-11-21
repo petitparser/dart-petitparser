@@ -287,7 +287,7 @@ void main() {
       final parser = char('a').starString();
       check(parser)
           .isA<RepeatingCharacterParser>()
-          .has((parser) => parser.predicate, 'predicate')
+          .has('predicate', (parser) => parser.predicate)
           .isA<SingleCharPredicate>();
       check(parser).parseSuccess('', result: '');
       check(parser).parseSuccess('a', result: 'a');
@@ -298,7 +298,7 @@ void main() {
       final parser = char('a').plusString();
       check(parser)
           .isA<RepeatingCharacterParser>()
-          .has((parser) => parser.predicate, 'predicate')
+          .has('predicate', (parser) => parser.predicate)
           .isA<SingleCharPredicate>();
       check(parser).parseFailure('', message: '"a" expected');
       check(parser).parseSuccess('a', result: 'a');
@@ -309,7 +309,7 @@ void main() {
       final parser = char('a').timesString(2);
       check(parser)
           .isA<RepeatingCharacterParser>()
-          .has((parser) => parser.predicate, 'predicate')
+          .has('predicate', (parser) => parser.predicate)
           .isA<SingleCharPredicate>();
       check(parser).parseFailure('', message: '"a" expected');
       check(parser).parseFailure('a', position: 1, message: '"a" expected');
@@ -320,7 +320,7 @@ void main() {
       final parser = char('a').repeatString(2, 3);
       check(parser)
           .isA<RepeatingCharacterParser>()
-          .has((parser) => parser.predicate, 'predicate')
+          .has('predicate', (parser) => parser.predicate)
           .isA<SingleCharPredicate>();
       check(parser).parseFailure('', message: '"a" expected');
       check(parser).parseFailure('a', position: 1, message: '"a" expected');
@@ -333,7 +333,7 @@ void main() {
       final parser = char('a').repeatString(2, unbounded);
       check(parser)
           .isA<RepeatingCharacterParser>()
-          .has((parser) => parser.predicate, 'predicate')
+          .has('predicate', (parser) => parser.predicate)
           .isA<SingleCharPredicate>();
       check(parser).parseSuccess(input, result: input);
     });
@@ -347,7 +347,7 @@ void main() {
       final parser = char('a').timesString(2);
       check(parser)
           .isA<RepeatingCharacterParser>()
-          .has((parser) => parser.predicate, 'predicate')
+          .has('predicate', (parser) => parser.predicate)
           .isA<SingleCharPredicate>();
       check(parser).parseFailure('', message: '"a" expected');
       check(parser).parseFailure('a', position: 1, message: '"a" expected');
@@ -358,7 +358,7 @@ void main() {
       final parser = any().plusString();
       check(parser)
           .isA<RepeatingCharacterParser>()
-          .has((parser) => parser.predicate, 'predicate')
+          .has('predicate', (parser) => parser.predicate)
           .isA<ConstantCharPredicate>();
       check(parser).parseFailure('', message: 'input expected');
       check(parser).parseSuccess('a', result: 'a');
@@ -369,7 +369,7 @@ void main() {
       final parser = any(unicode: true).plusString();
       check(parser)
           .isA<FlattenParser>()
-          .has((parser) => parser.delegate, 'delegate')
+          .has('delegate', (parser) => parser.delegate)
           .isA<PossessiveRepeatingParser<String>>();
       check(parser).parseFailure('', message: 'input expected');
       check(parser).parseSuccess('a', result: 'a');
@@ -380,7 +380,7 @@ void main() {
       final parser = char('a').settable().plusString();
       check(parser)
           .isA<FlattenParser>()
-          .has((parser) => parser.delegate, 'delegate')
+          .has('delegate', (parser) => parser.delegate)
           .isA<PossessiveRepeatingParser<String>>();
       check(parser).parseFailure('', message: '"a" expected');
       check(parser).parseSuccess('a', result: 'a');
@@ -620,7 +620,7 @@ void main() {
       String combinator(String first, String separator, String second) =>
           '($first$separator$second)';
       test('elements', () {
-        check(empty.elements).isEmpty();
+        check(empty.elements).isEmpty;
         check(single.elements).deepEquals(['1']);
         check(double.elements).deepEquals(['1', '2']);
         check(triple.elements).deepEquals(['1', '2', '3']);
@@ -628,15 +628,15 @@ void main() {
         check(mixed.elements).deepEquals([1, 2, 3]);
       });
       test('separators', () {
-        check(empty.separators).isEmpty();
-        check(single.separators).isEmpty();
+        check(empty.separators).isEmpty;
+        check(single.separators).isEmpty;
         check(double.separators).deepEquals(['+']);
         check(triple.separators).deepEquals(['+', '-']);
         check(quadruple.separators).deepEquals(['+', '-', '*']);
         check(mixed.separators).deepEquals(['+', '-']);
       });
       test('sequence', () {
-        check(empty.sequential).isEmpty();
+        check(empty.sequential).isEmpty;
         check(single.sequential).deepEquals(['1']);
         check(double.sequential).deepEquals(['1', '+', '2']);
         check(triple.sequential).deepEquals(['1', '+', '2', '-', '3']);

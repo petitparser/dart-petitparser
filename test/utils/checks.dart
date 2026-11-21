@@ -34,7 +34,7 @@ extension AssertionChecks on Subject<void Function()> {
     }
     final error = throws<AssertionError>();
     if (message is! _Default) {
-      final msg = error.has((e) => e.message, 'message');
+      final msg = error.has('message', (e) => e.message);
       if (message is Pattern) {
         msg.isA<String>().matchesPattern(message);
       } else if (message is String) {
@@ -77,16 +77,20 @@ extension ParserChecks<P extends Parser> on Subject<P> {
 extension ParseResultChecks<R> on Subject<Parser<R>> {
   /// Asserts that the parser yields a successful parse [result] for the given [input].
   void parseSuccess(String input, {Object? result = _default, int? position}) {
-    has((p) => p.accept(input), 'accept').isTrue();
-    final parseResult = has((p) => p.parse(input), 'parse').isA<Success<R>>();
-    parseResult.has((s) => s.buffer, 'buffer').equals(input);
+    has('accept', (p) => p.accept(input)).isTrue;
+    final parseResult = has('parse', (p) => p.parse(input)).isA<Success<R>>();
+    parseResult.has('buffer', (s) => s.buffer).equals(input);
     parseResult
-        .has((s) => s.position, 'position')
+        .has('position', (s) => s.position)
         .equals(position ?? input.length);
     if (result is! _Default) {
-      final valueSubject = parseResult.has((s) => s.value, 'value');
+      final valueSubject = parseResult.has('value', (s) => s.value);
       if (result == null) {
-        valueSubject.isNull();
+        valueSubject.isNull;
+      } else if (result is Condition<R>) {
+        valueSubject.which(result);
+      } else if (result is Condition<dynamic>) {
+        valueSubject.isA<dynamic>().which(result);
       } else if (result is void Function(Subject<R>)) {
         result(valueSubject);
       } else if (result is Iterable) {
@@ -105,14 +109,16 @@ extension ParseResultChecks<R> on Subject<Parser<R>> {
     int position = 0,
     Object? message = _default,
   }) {
-    has((p) => p.accept(input), 'accept').isFalse();
-    final parseResult = has((p) => p.parse(input), 'parse').isA<Failure>();
-    parseResult.has((f) => f.buffer, 'buffer').equals(input);
-    parseResult.has((f) => f.position, 'position').equals(position);
+    has('accept', (p) => p.accept(input)).isFalse;
+    final parseResult = has('parse', (p) => p.parse(input)).isA<Failure>();
+    parseResult.has('buffer', (f) => f.buffer).equals(input);
+    parseResult.has('position', (f) => f.position).equals(position);
     if (message is! _Default) {
-      final messageSubject = parseResult.has((f) => f.message, 'message');
+      final messageSubject = parseResult.has('message', (f) => f.message);
       if (message is Pattern) {
         messageSubject.matchesPattern(message);
+      } else if (message is Condition<String>) {
+        messageSubject.which(message);
       } else if (message is void Function(Subject<String>)) {
         message(messageSubject);
       } else if (message is String) {
@@ -127,8 +133,8 @@ extension ParseResultChecks<R> on Subject<Parser<R>> {
 /// Extensions on [CharacterParser].
 extension CharacterParserChecks<P extends CharacterParser> on Subject<P> {
   Subject<CharacterPredicate> get predicate =>
-      has((p) => p.predicate, 'predicate');
-  Subject<String> get message => has((p) => p.message, 'message');
+      has('predicate', (p) => p.predicate);
+  Subject<String> get message => has('message', (p) => p.message);
 
   void isCharacterParser({
     Object? predicate = _default,
@@ -173,8 +179,8 @@ extension CustomToStringChecks on Subject<String> {
     String? generic,
     Iterable<String>? rest,
   }) {
-    isNotEmpty();
-    not((it) => it.startsWith('Instance of'));
+    isNotEmpty;
+    not(.it()..startsWith('Instance of'));
     final expected = [
       if (name != null && hasAssertionsEnabled()) name,
       if (generic != null && hasAssertionsEnabled()) generic,
@@ -191,14 +197,12 @@ Condition<String> isToString({
   String? name,
   String? generic,
   Iterable<String>? rest,
-}) => (Subject<String> it) {
-  it.isCustomToString(name: name, generic: generic, rest: rest);
-};
+}) => .it()..isCustomToString(name: name, generic: generic, rest: rest);
 
 /// Extensions on [Context].
 extension ParserContextChecks<C extends Context> on Subject<C> {
-  Subject<String> get buffer => has((c) => c.buffer, 'buffer');
-  Subject<int> get position => has((c) => c.position, 'position');
+  Subject<String> get buffer => has('buffer', (c) => c.buffer);
+  Subject<int> get position => has('position', (c) => c.position);
 
   void isContext({String? buffer, int? position}) {
     if (buffer != null) {
@@ -223,9 +227,13 @@ extension ParserContextChecks<C extends Context> on Subject<C> {
       success.position.equals(position);
     }
     if (value is! _Default) {
-      final valueSubject = success.has((s) => s.value, 'value');
+      final valueSubject = success.has('value', (s) => s.value);
       if (value == null) {
-        valueSubject.isNull();
+        valueSubject.isNull;
+      } else if (value is Condition<R>) {
+        valueSubject.which(value);
+      } else if (value is Condition<dynamic>) {
+        valueSubject.isA<dynamic>().which(value);
       } else if (value is void Function(Subject<R>)) {
         value(valueSubject);
       } else if (value is Iterable) {
@@ -282,9 +290,13 @@ extension ResultSubjectChecks on Subject<Result<dynamic>?> {
       success.position.equals(position);
     }
     if (value is! _Default) {
-      final valueSubject = success.has((s) => s.value, 'value');
+      final valueSubject = success.has('value', (s) => s.value);
       if (value == null) {
-        valueSubject.isNull();
+        valueSubject.isNull;
+      } else if (value is Condition<R>) {
+        valueSubject.which(value);
+      } else if (value is Condition<dynamic>) {
+        valueSubject.isA<dynamic>().which(value);
       } else if (value is void Function(Subject<R>)) {
         value(valueSubject);
       } else if (value is Iterable) {
@@ -327,22 +339,22 @@ extension ResultSubjectChecks on Subject<Result<dynamic>?> {
 
 /// Extensions on [Success].
 extension SuccessChecks<R, S extends Success<R>> on Subject<S> {
-  Subject<R> get value => has((s) => s.value, 'value');
+  Subject<R> get value => has('value', (s) => s.value);
 }
 
 /// Extensions on [Failure].
 extension FailureChecks<F extends Failure> on Subject<F> {
-  Subject<String> get message => has((f) => f.message, 'message');
+  Subject<String> get message => has('message', (f) => f.message);
 }
 
 /// Extensions on [Match].
 extension PatternMatchChecks on Subject<Match> {
-  Subject<String?> get match => has((m) => m.group(0), 'group(0)');
-  Subject<int> get matchStart => has((m) => m.start, 'start');
-  Subject<int> get matchEnd => has((m) => m.end, 'end');
+  Subject<String?> get match => has('group(0)', (m) => m.group(0));
+  Subject<int> get matchStart => has('start', (m) => m.start);
+  Subject<int> get matchEnd => has('end', (m) => m.end);
   Subject<List<String?>> get groups => has(
-    (m) => List.generate(m.groupCount, (group) => m.group(1 + group)),
     'groups',
+    (m) => List.generate(m.groupCount, (group) => m.group(1 + group)),
   );
 
   void isPatternMatch(
@@ -372,8 +384,8 @@ extension PatternMatchChecks on Subject<Match> {
 
 /// Extensions on [LinterRule].
 extension LinterRuleChecks on Subject<LinterRule> {
-  Subject<LinterType> get type => has((rule) => rule.type, 'type');
-  Subject<String> get title => has((rule) => rule.title, 'title');
+  Subject<LinterType> get type => has('type', (rule) => rule.type);
+  Subject<String> get title => has('title', (rule) => rule.title);
 
   void isLinterRule({
     LinterType? type,
@@ -387,19 +399,19 @@ extension LinterRuleChecks on Subject<LinterRule> {
       this.title.equals(title);
     }
     if (toString != null) {
-      toString(has((rule) => rule.toString(), 'toString()'));
+      has('toString()', (rule) => rule.toString()).which(toString);
     }
   }
 }
 
 /// Extensions on [LinterIssue].
 extension LinterIssueChecks on Subject<LinterIssue> {
-  Subject<LinterRule> get rule => has((issue) => issue.rule, 'rule');
-  Subject<LinterType> get type => has((issue) => issue.type, 'type');
-  Subject<String> get title => has((issue) => issue.title, 'title');
-  Subject<Parser> get parser => has((issue) => issue.parser, 'parser');
+  Subject<LinterRule> get rule => has('rule', (issue) => issue.rule);
+  Subject<LinterType> get type => has('type', (issue) => issue.type);
+  Subject<String> get title => has('title', (issue) => issue.title);
+  Subject<Parser> get parser => has('parser', (issue) => issue.parser);
   Subject<String> get description =>
-      has((issue) => issue.description, 'description');
+      has('description', (issue) => issue.description);
 
   void isLinterIssue({
     Object? rule = _default,
@@ -433,7 +445,7 @@ extension LinterIssueChecks on Subject<LinterIssue> {
       this.description.equals(description);
     }
     if (toString != null) {
-      toString(has((issue) => issue.toString(), 'toString()'));
+      has('toString()', (issue) => issue.toString()).which(toString);
     }
   }
 }
@@ -443,9 +455,7 @@ Condition<LinterRule> isLinterRule({
   LinterType? type,
   String? title,
   Condition<String>? toString,
-}) => (Subject<LinterRule> it) {
-  it.isLinterRule(type: type, title: title, toString: toString);
-};
+}) => .it()..isLinterRule(type: type, title: title, toString: toString);
 
 /// Returns a condition asserting properties on a [LinterIssue].
 Condition<LinterIssue> isLinterIssue({
@@ -455,8 +465,8 @@ Condition<LinterIssue> isLinterIssue({
   Object? parser = _default,
   String? description,
   Condition<String>? toString,
-}) => (Subject<LinterIssue> it) {
-  it.isLinterIssue(
+}) => .it()
+  ..isLinterIssue(
     rule: rule,
     type: type,
     title: title,
@@ -464,13 +474,12 @@ Condition<LinterIssue> isLinterIssue({
     description: description,
     toString: toString,
   );
-};
 
 /// Extensions on [SeparatedList].
 extension SeparatedListChecks<R, S> on Subject<SeparatedList<R, S>> {
-  Subject<List<R>> get elements => has((list) => list.elements, 'elements');
+  Subject<List<R>> get elements => has('elements', (list) => list.elements);
   Subject<List<S>> get separators =>
-      has((list) => list.separators, 'separators');
+      has('separators', (list) => list.separators);
 
   void isSeparatedList({
     Object? elements = _default,
@@ -498,21 +507,16 @@ extension SeparatedListChecks<R, S> on Subject<SeparatedList<R, S>> {
 }
 
 /// Returns a condition asserting properties on a [SeparatedList].
-Condition<dynamic> isSeparatedList<R, S>({
+Condition<SeparatedList<R, S>> isSeparatedList<R, S>({
   Object? elements = _default,
   Object? separators = _default,
-}) => (Subject<dynamic> subject) {
-  subject.isA<SeparatedList<R, S>>().isSeparatedList(
-    elements: elements,
-    separators: separators,
-  );
-};
+}) => .it()..isSeparatedList(elements: elements, separators: separators);
 
 /// Extensions on [ProfileFrame].
 extension ProfileFrameChecks on Subject<ProfileFrame> {
-  Subject<Parser> get parser => has((frame) => frame.parser, 'parser');
-  Subject<int> get count => has((frame) => frame.count, 'count');
-  Subject<Duration> get elapsed => has((frame) => frame.elapsed, 'elapsed');
+  Subject<Parser> get parser => has('parser', (frame) => frame.parser);
+  Subject<int> get count => has('count', (frame) => frame.count);
+  Subject<Duration> get elapsed => has('elapsed', (frame) => frame.elapsed);
 
   void isProfileFrame({
     Object? parser = _default,
@@ -546,17 +550,17 @@ extension ProfileFrameChecks on Subject<ProfileFrame> {
       }
     }
     if (toString != null) {
-      toString(has((frame) => frame.toString(), 'toString()'));
+      has('toString()', (frame) => frame.toString()).which(toString);
     }
   }
 }
 
 /// Extensions on [ProgressFrame].
 extension ProgressFrameChecks on Subject<ProgressFrame> {
-  Subject<Parser> get parser => has((frame) => frame.parser, 'parser');
+  Subject<Parser> get parser => has('parser', (frame) => frame.parser);
   Subject<Context> get contextSubject =>
-      has((frame) => frame.context, 'context');
-  Subject<int> get framePosition => has((frame) => frame.position, 'position');
+      has('context', (frame) => frame.context);
+  Subject<int> get framePosition => has('position', (frame) => frame.position);
 
   void isProgressFrame({
     Object? parser = _default,
@@ -590,20 +594,20 @@ extension ProgressFrameChecks on Subject<ProgressFrame> {
       }
     }
     if (toString != null) {
-      toString(has((frame) => frame.toString(), 'toString()'));
+      has('toString()', (frame) => frame.toString()).which(toString);
     }
   }
 }
 
 /// Extensions on [TraceEvent].
 extension TraceEventChecks on Subject<TraceEvent> {
-  Subject<TraceEvent?> get parent => has((frame) => frame.parent, 'parent');
-  Subject<Parser> get parser => has((frame) => frame.parser, 'parser');
+  Subject<TraceEvent?> get parent => has('parent', (frame) => frame.parent);
+  Subject<Parser> get parser => has('parser', (frame) => frame.parser);
   Subject<Context> get contextSubject =>
-      has((frame) => frame.context, 'context');
+      has('context', (frame) => frame.context);
   Subject<Result<dynamic>?> get result =>
-      has((frame) => frame.result, 'result');
-  Subject<int> get level => has((frame) => frame.level, 'level');
+      has('result', (frame) => frame.result);
+  Subject<int> get level => has('level', (frame) => frame.level);
 
   void isTraceEvent({
     Object? parent = _default,
@@ -616,7 +620,9 @@ extension TraceEventChecks on Subject<TraceEvent> {
   }) {
     if (parent is! _Default) {
       if (parent == null) {
-        this.parent.isNull();
+        this.parent.isNull;
+      } else if (parent is Condition<TraceEvent?>) {
+        this.parent.which(parent);
       } else if (parent is void Function(Subject<TraceEvent?>)) {
         parent(this.parent);
       } else if (parent is TraceEvent) {
@@ -628,12 +634,16 @@ extension TraceEventChecks on Subject<TraceEvent> {
     if (parser is! _Default) {
       if (parser is Parser) {
         this.parser.isShallowEqualTo(parser);
+      } else if (parser is Condition<Parser>) {
+        this.parser.which(parser);
       } else if (parser is void Function(Subject<Parser>)) {
         parser(this.parser);
       }
     }
     if (context is! _Default) {
-      if (context is void Function(Subject<Context>)) {
+      if (context is Condition<Context>) {
+        contextSubject.which(context);
+      } else if (context is void Function(Subject<Context>)) {
         context(contextSubject);
       } else if (context is Context) {
         contextSubject.equals(context);
@@ -642,10 +652,12 @@ extension TraceEventChecks on Subject<TraceEvent> {
       }
     }
     if (whichResult != null) {
-      whichResult(this.result);
+      this.result.which(whichResult);
     } else if (result is! _Default) {
       if (result == null) {
-        this.result.isNull();
+        this.result.isNull;
+      } else if (result is Condition<Result<dynamic>?>) {
+        this.result.which(result);
       } else if (result is void Function(Subject<Result<dynamic>?>)) {
         result(this.result);
       } else if (result is Result<dynamic>) {
@@ -657,6 +669,8 @@ extension TraceEventChecks on Subject<TraceEvent> {
     if (level is! _Default) {
       if (level is int) {
         this.level.equals(level);
+      } else if (level is Condition<int>) {
+        this.level.which(level);
       } else if (level is void Function(Subject<int>)) {
         level(this.level);
       } else {
@@ -664,14 +678,14 @@ extension TraceEventChecks on Subject<TraceEvent> {
       }
     }
     if (toString != null) {
-      toString(has((frame) => frame.toString(), 'toString()'));
+      has('toString()', (frame) => frame.toString()).which(toString);
     }
   }
 }
 
 /// Extensions on [Iterable] to check a list of conditions in order.
 extension IterableConditionsChecks<T> on Subject<Iterable<T>> {
-  void matchesInOrder(List<void Function(Subject<T>)> conditions) {
+  void matchesInOrder(List<Condition<T>> conditions) {
     context.expect(() => ['matches ${conditions.length} conditions in order'], (
       actual,
     ) {
@@ -684,7 +698,7 @@ extension IterableConditionsChecks<T> on Subject<Iterable<T>> {
         );
       }
       for (var i = 0; i < conditions.length; i++) {
-        final failure = softCheck(list[i], conditions[i]);
+        final failure = conditions[i].softCheckSync(list[i]);
         if (failure != null) {
           final which = failure.rejection.which;
           return Rejection(
@@ -701,5 +715,4 @@ extension IterableConditionsChecks<T> on Subject<Iterable<T>> {
 }
 
 /// Returns a condition checking that a number is close to [other] within [delta].
-Condition<num> closeTo(num other, num delta) =>
-    (Subject<num> it) => it.isCloseTo(other, delta);
+Condition<num> closeTo(num other, num delta) => .it()..isCloseTo(other, delta);

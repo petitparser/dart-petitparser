@@ -491,7 +491,7 @@ void main() {
     for (final input in inputs.entries) {
       for (final parser in parsers.entries) {
         test('${parser.key} with ${input.key}', () {
-          check(parser.value.accept(input.value)).isTrue();
+          check(parser.value.accept(input.value)).isTrue;
         });
       }
     }
@@ -557,8 +557,8 @@ void main() {
         char('*'),
       ).map3((_, value, _) => value);
       check(parser.parse('*valid*').value).equals('valid');
-      check(parser.accept('* invalid*')).isFalse();
-      check(parser.accept('*invalid *')).isFalse();
+      check(parser.accept('* invalid*')).isFalse;
+      check(parser.accept('*invalid *')).isFalse;
     });
     test('solution 2', () {
       final parser = seq3(
@@ -567,8 +567,8 @@ void main() {
         char('*'),
       ).map3((_, value, _) => value).where((value) => value.trim() == value);
       check(parser.parse('*valid*').value).equals('valid');
-      check(parser.accept('* invalid*')).isFalse();
-      check(parser.accept('*invalid *')).isFalse();
+      check(parser.accept('* invalid*')).isFalse;
+      check(parser.accept('*invalid *')).isFalse;
     });
   });
   group('github.com/petitparser/dart-petitparser/issues/147', () {
@@ -594,7 +594,7 @@ void main() {
 
     test('direct', () {
       final parser = resolve(direct());
-      check(linter(parser)).isEmpty();
+      check(linter(parser)).isEmpty;
     });
     test('reference', () {
       final parser = resolve(reference());
@@ -603,8 +603,8 @@ void main() {
     });
     test('reference (optimized)', () {
       final parser = optimize(resolve(reference()));
-      check(linter(parser)).isEmpty();
-      check(parser.isEqualTo(direct())).isTrue();
+      check(linter(parser)).isEmpty;
+      check(parser.isEqualTo(direct())).isTrue;
     });
   });
   test('github.com/petitparser/dart-petitparser/issues/158', () {

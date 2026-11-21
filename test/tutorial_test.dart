@@ -79,7 +79,7 @@ void main() {
 
     final opt = char('-').optional();
     check(opt.parse('-').value).equals('-');
-    check(opt.parse('+').value).isNull();
+    check(opt.parse('+').value).isNull;
 
     final exact = letter().times(3);
     check(exact.parse('abc').value).deepEquals(['a', 'b', 'c']);
@@ -127,8 +127,8 @@ void main() {
     handleResult(parser.parse('abc'));
     check(output).deepEquals(['Parsed 123', 'Error at 0: digit expected']);
 
-    check(parser.accept('123')).isTrue();
-    check(parser.accept('abc')).isFalse();
+    check(parser.accept('123')).isTrue;
+    check(parser.accept('abc')).isFalse;
 
     final words = letter().plus().flatten();
     check(words.allMatches('two words 123')).deepEquals(['two', 'words']);
@@ -248,7 +248,7 @@ void main() {
   test('lookahead', () {
     final keyword = string('let').skip(after: word().not());
     check(keyword.parse('let').value).equals('let');
-    check(keyword.accept('letter')).isFalse();
+    check(keyword.accept('letter')).isFalse;
   });
 
   test('lazy repetition', () {
@@ -261,6 +261,6 @@ void main() {
 
   test('linter', () {
     final parser = letter().plus();
-    check(linter(parser)).isEmpty();
+    check(linter(parser)).isEmpty;
   });
 }

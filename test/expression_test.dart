@@ -786,7 +786,7 @@ void main() {
     });
   });
   test('linter', () {
-    check(linter(parser)).isEmpty();
-    check(linter(evaluator)).isEmpty();
+    check(linter(parser)).isEmpty;
+    check(linter(evaluator)).isEmpty;
   });
 }

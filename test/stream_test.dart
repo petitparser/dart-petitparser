@@ -37,7 +37,7 @@ void main() {
       check(matches).deepEquals(['foobar']);
       check(starts).deepEquals([0]);
       check(stops).deepEquals([6]);
-      check(closed).isTrue();
+      check(closed).isTrue;
     });
 
     test('contiguous multiple tokens', () {
@@ -57,14 +57,14 @@ void main() {
           check(buffer).equals('');
         },
       );
-      check(iterable.toList()).isEmpty();
-      check(closed).isTrue();
+      check(iterable.toList()).isEmpty;
+      check(closed).isTrue;
     });
 
     test('contiguous error without onError throws ParserException', () {
       final parser = char('a');
       final iterator = parser.parseIterable('ab').iterator;
-      check(iterator.moveNext()).isTrue();
+      check(iterator.moveNext()).isTrue;
       check(iterator.current).equals('a');
       check(iterator.moveNext).throws<ParserException>();
     });
@@ -75,25 +75,25 @@ void main() {
       final results = <String>[];
 
       // 1st: 'a'
-      check(iterator.moveNext()).isTrue();
+      check(iterator.moveNext()).isTrue;
       results.add(iterator.current);
 
       // 2nd: '!' fails, throws ParserException
       check(iterator.moveNext).throws<ParserException>();
 
       // 3rd: 'a' resumes at index 2
-      check(iterator.moveNext()).isTrue();
+      check(iterator.moveNext()).isTrue;
       results.add(iterator.current);
 
       // 4th: '?' fails, throws ParserException
       check(iterator.moveNext).throws<ParserException>();
 
       // 5th: 'a' resumes at index 4
-      check(iterator.moveNext()).isTrue();
+      check(iterator.moveNext()).isTrue;
       results.add(iterator.current);
 
       // End
-      check(iterator.moveNext()).isFalse();
+      check(iterator.moveNext()).isFalse;
       check(results).deepEquals(['a', 'a', 'a']);
     });
 
@@ -269,7 +269,7 @@ void main() {
       final chunks = Stream.fromIterable(['<foo>', '<broken']);
       await check(token.parseStreamChunks(chunks, contiguous: true).toList())
           .throws<ParserException>(
-            (it) => it.has((e) => e.offset, 'offset').equals(12),
+            .it()..has('offset', (e) => e.offset).equals(12),
           );
     });
 
@@ -351,7 +351,7 @@ void main() {
                     .startChunkedConversion(_TestSink(items.addAll))
                 as StringConversionSink;
         sink.addSlice('<foo', 0, 4, false);
-        check(items).isEmpty();
+        check(items).isEmpty;
         check(sink.close).throws<ParserException>();
       },
     );
@@ -413,17 +413,17 @@ void main() {
         await entry
             .parseStreamChunks(const Stream.empty(), delimiter: char('@'))
             .toList(),
-      ).isEmpty();
+      ).isEmpty;
       check(
         await entry
             .parseStreamChunks(const Stream.empty(), contiguous: false)
             .toList(),
-      ).isEmpty();
+      ).isEmpty;
       check(
         await entry
             .parseStreamChunks(const Stream.empty(), contiguous: true)
             .toList(),
-      ).isEmpty();
+      ).isEmpty;
     });
 
     test('only false alarms in stream ends cleanly', () async {
@@ -431,7 +431,7 @@ void main() {
       final results = await entry
           .parseStreamChunks(chunks, delimiter: char('@'))
           .toList();
-      check(results).isEmpty();
+      check(results).isEmpty;
     });
 
     test('contiguous chunked stream with onError callback', () async {
@@ -442,7 +442,7 @@ void main() {
           .parseStreamChunks(chunks, contiguous: true, onError: errors.add)
           .toList();
       check(results).deepEquals(['<foo>', '<bar>']);
-      check(errors).isNotEmpty();
+      check(errors).isNotEmpty;
     });
 
     test('contiguous chunked stream with failure within chunk preserves subsequent tokens', () async {
@@ -562,8 +562,8 @@ void main() {
           check(position).equals(0);
         },
       );
-      check(await stream.toList()).isEmpty();
-      check(closed).isTrue();
+      check(await stream.toList()).isEmpty;
+      check(closed).isTrue;
     });
 
     test('parseWith in contiguous and delimited modes', () async {
@@ -603,7 +603,7 @@ void main() {
 
     test('convert with start == end returns empty list', () {
       final decoder = ParseDecoder(parser, contiguous: false);
-      check(decoder.convert('foo 123 bar', 5, 5)).isEmpty();
+      check(decoder.convert('foo 123 bar', 5, 5)).isEmpty;
     });
 
     test('convert with invalid range throws RangeError', () {
@@ -627,7 +627,7 @@ void main() {
       final list = decoder.convert('foo bar');
       check(list).deepEquals(['foo', 'bar']);
       check(matches).deepEquals(['foo', 'bar']);
-      check(closed).isTrue();
+      check(closed).isTrue;
     });
 
     test(
@@ -663,12 +663,12 @@ void main() {
         contiguous: false,
       );
       sink.close();
-      check(items).isEmpty();
+      check(items).isEmpty;
 
       // Subsequent addSlice and close should be no-ops
       sink.addSlice('hello', 0, 5, false);
       sink.close();
-      check(items).isEmpty();
+      check(items).isEmpty;
     });
 
     test('addSlice with start == end and isLast == false is no-op', () {
@@ -679,7 +679,7 @@ void main() {
         contiguous: false,
       );
       sink.addSlice('abc', 1, 1, false);
-      check(items).isEmpty();
+      check(items).isEmpty;
       sink.addSlice('foo', 0, 3, true);
       check(items).deepEquals(['foo']);
     });
@@ -696,7 +696,7 @@ void main() {
         },
       );
       sink.addSlice('abc', 1, 1, true);
-      check(closed).isTrue();
+      check(closed).isTrue;
     });
 
     test(
@@ -746,10 +746,10 @@ void main() {
     test('moveNext after iteration is finished returns false', () {
       final parser = char('a');
       final iterator = parser.parseIterable('a').iterator;
-      check(iterator.moveNext()).isTrue();
+      check(iterator.moveNext()).isTrue;
       check(iterator.current).equals('a');
-      check(iterator.moveNext()).isFalse();
-      check(iterator.moveNext()).isFalse();
+      check(iterator.moveNext()).isFalse;
+      check(iterator.moveNext()).isFalse;
     });
 
     test('moveNext on empty string in scanned mode returns false', () {
@@ -765,9 +765,9 @@ void main() {
             },
           )
           .iterator;
-      check(iterator.moveNext()).isFalse();
-      check(closed).isTrue();
-      check(iterator.moveNext()).isFalse();
+      check(iterator.moveNext()).isFalse;
+      check(closed).isTrue;
+      check(iterator.moveNext()).isFalse;
     });
 
     test('moveNext on empty string in delimited mode returns false', () {
@@ -783,14 +783,14 @@ void main() {
             },
           )
           .iterator;
-      check(iterator.moveNext()).isFalse();
-      check(closed).isTrue();
+      check(iterator.moveNext()).isFalse;
+      check(closed).isTrue;
     });
 
     test('delimited mode with false alarm at end of string', () {
       final parser = char('@').seq(letter()).flatten();
       final iterator = parser.parseIterable('@', delimiter: char('@')).iterator;
-      check(iterator.moveNext()).isFalse();
+      check(iterator.moveNext()).isFalse;
     });
 
     test('scanned mode with onMatch and onClose callbacks', () {

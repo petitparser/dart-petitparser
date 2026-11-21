@@ -192,27 +192,27 @@ void main() {
     test('reference without parameters', () {
       final firstReference = ref0(number);
       final secondReference = ref0(number);
-      check(firstReference).not((it) => it.identicalTo(secondReference));
-      check(firstReference == secondReference).isTrue();
+      check(firstReference).not(.it()..identicalTo(secondReference));
+      check(firstReference == secondReference).isTrue;
     });
     test('reference with different production', () {
       final firstReference = ref0(number);
       final secondReference = ref0(numberToken);
-      check(identical(firstReference, secondReference)).isFalse();
+      check(identical(firstReference, secondReference)).isFalse;
       // ignore: unrelated_type_equality_checks
-      check(firstReference == secondReference).isFalse();
+      check(firstReference == secondReference).isFalse;
     });
     test('reference with same parameters', () {
       final firstReference = ref1(numberList, ',');
       final secondReference = ref1(numberList, ',');
-      check(firstReference).not((it) => it.identicalTo(secondReference));
-      check(firstReference == secondReference).isTrue();
+      check(firstReference).not(.it()..identicalTo(secondReference));
+      check(firstReference == secondReference).isTrue;
     });
     test('reference with different parameters', () {
       final firstReference = ref1(numberList, ',');
       final secondReference = ref1(numberList, ';');
-      check(firstReference).not((it) => it.identicalTo(secondReference));
-      check(firstReference == secondReference).isFalse();
+      check(firstReference).not(.it()..identicalTo(secondReference));
+      check(firstReference == secondReference).isFalse;
     });
     test('reference unsupported methods', () {
       final reference = ref0(number);
@@ -369,26 +369,26 @@ void main() {
     test('reference without parameters', () {
       final firstReference = ref0(grammarDefinition.start);
       final secondReference = ref0(grammarDefinition.start);
-      check(firstReference).not((it) => it.identicalTo(secondReference));
-      check(firstReference == secondReference).isTrue();
+      check(firstReference).not(.it()..identicalTo(secondReference));
+      check(firstReference == secondReference).isTrue;
     });
     test('reference with different production', () {
       final firstReference = ref0(grammarDefinition.start);
       final secondReference = ref0(grammarDefinition.element);
-      check(firstReference).not((it) => it.identicalTo(secondReference));
-      check(firstReference == secondReference).isFalse();
+      check(firstReference).not(.it()..identicalTo(secondReference));
+      check(firstReference == secondReference).isFalse;
     });
     test('reference with same parameters', () {
       final firstReference = ref1(typedReferenceDefinition.f1, 42);
       final secondReference = ref1(typedReferenceDefinition.f1, 42);
-      check(firstReference).not((it) => it.identicalTo(secondReference));
-      check(firstReference == secondReference).isTrue();
+      check(firstReference).not(.it()..identicalTo(secondReference));
+      check(firstReference == secondReference).isTrue;
     });
     test('reference with different parameters', () {
       final firstReference = ref1(typedReferenceDefinition.f1, 42);
       final secondReference = ref1(typedReferenceDefinition.f1, 43);
-      check(firstReference).not((it) => it.identicalTo(secondReference));
-      check(firstReference == secondReference).isFalse();
+      check(firstReference).not(.it()..identicalTo(secondReference));
+      check(firstReference == secondReference).isFalse;
     });
     test('reference with multiple arguments', () {
       final parser = typedReferenceDefinition.build();

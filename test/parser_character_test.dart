@@ -68,7 +68,7 @@ void variation<P extends CharacterParser>(
         parserSubject.predicate.isEqualToPredicate(predicate);
       }
       if (whichPredicate != null) {
-        whichPredicate(parserSubject.predicate);
+        parserSubject.predicate.which(whichPredicate);
       }
     });
   });
@@ -133,7 +133,7 @@ void main() {
       accept: ['a', 'b', 'c', '🤔', '🤐'],
       reject: ['0', 'd', '🙄'],
       message: 'any of "abc🤔🤐" expected',
-      whichPredicate: (it) => it.isA<RangesCharPredicate>(),
+      whichPredicate: .it()..isA<RangesCharPredicate>(),
     );
   });
   group('char', () {
@@ -331,7 +331,7 @@ void main() {
         accept: ['y', '😃', '💕'],
         reject: ['x', 'z', '💞'],
         message: '[y😃💕] expected',
-        whichPredicate: (it) => it.isA<RangesCharPredicate>(),
+        whichPredicate: .it()..isA<RangesCharPredicate>(),
       );
       variation<SingleCharacterParser>(
         'negated',
@@ -435,7 +435,7 @@ void main() {
         accept: ['b', 'c', 'd', 'B', 'C', 'D'],
         reject: ['a', 'A', 'e', 'E', '1'],
         message: '[b-d] (case-insensitive) expected',
-        whichPredicate: (it) => it.isA<LookupCharPredicate>(),
+        whichPredicate: .it()..isA<LookupCharPredicate>(),
       );
       variation<SingleCharacterParser>(
         'boundary crossing, ignore-case',
@@ -443,7 +443,7 @@ void main() {
         accept: ['[', r'\', ']', '^', '_', '`', 'a', 'b', 'A', 'B'],
         reject: ['Z', 'c', 'C', '0'],
         message: '[[-b] (case-insensitive) expected',
-        whichPredicate: (it) => it.isA<LookupCharPredicate>(),
+        whichPredicate: .it()..isA<LookupCharPredicate>(),
       );
       variation<SingleCharacterParser>(
         'spanning letters, ignore-case',
@@ -459,7 +459,7 @@ void main() {
         accept: ['а', 'б', 'в', 'А', 'Б', 'В'],
         reject: ['г', 'Г', 'a', 'A'],
         message: '[а-в] (case-insensitive) expected',
-        whichPredicate: (it) => it.isA<LookupCharPredicate>(),
+        whichPredicate: .it()..isA<LookupCharPredicate>(),
       );
     });
     group('everything', () {
@@ -553,7 +553,7 @@ void main() {
       accept: ['∉', '⟃', '⦻'],
       reject: ['a', '9', '*'],
       message: '[\u2200-\u22ff\u27c0-\u27ef\u2980-\u29ff] expected',
-      whichPredicate: (it) => it.isA<LookupCharPredicate>(),
+      whichPredicate: .it()..isA<LookupCharPredicate>(),
     );
     // errors
     test('invalid range', () {
@@ -695,27 +695,27 @@ void main() {
       final predicate = optimizedRanges([
         const RangeCharPredicate(1, 65536),
       ], unicode: false);
-      check(predicate.test(0)).isFalse();
-      check(predicate.test(1)).isTrue();
-      check(predicate.test(65536)).isTrue();
-      check(predicate).not((it) => it.equals(ConstantCharPredicate.any));
+      check(predicate.test(0)).isFalse;
+      check(predicate.test(1)).isTrue;
+      check(predicate.test(65536)).isTrue;
+      check(predicate).not(.it()..equals(ConstantCharPredicate.any));
     });
     test('disjoint ranges summing to full count', () {
       final predicate = optimizedRanges([
         const RangeCharPredicate(1, 32768),
         const RangeCharPredicate(32770, 65537),
       ], unicode: false);
-      check(predicate.test(0)).isFalse();
-      check(predicate.test(32769)).isFalse();
-      check(predicate).not((it) => it.equals(ConstantCharPredicate.any));
+      check(predicate.test(0)).isFalse;
+      check(predicate.test(32769)).isFalse;
+      check(predicate).not(.it()..equals(ConstantCharPredicate.any));
     });
     test('unicode full range without zero', () {
       final predicate = optimizedRanges([
         const RangeCharPredicate(1, 0x10ffff + 1),
       ], unicode: true);
-      check(predicate.test(0)).isFalse();
-      check(predicate.test(1)).isTrue();
-      check(predicate).not((it) => it.equals(ConstantCharPredicate.any));
+      check(predicate.test(0)).isFalse;
+      check(predicate.test(1)).isTrue;
+      check(predicate).not(.it()..equals(ConstantCharPredicate.any));
     });
     test('covers everything', () {
       final predicate = optimizedRanges([
@@ -736,10 +736,10 @@ void main() {
         const RangeCharPredicate(97, 122),
       ], unicode: false);
       check(predicate).isA<LookupCharPredicate>();
-      check(predicate.test('a'.codeUnitAt(0))).isTrue();
-      check(predicate.test('Z'.codeUnitAt(0))).isTrue();
-      check(predicate.test('0'.codeUnitAt(0))).isTrue();
-      check(predicate.test('?'.codeUnitAt(0))).isFalse();
+      check(predicate.test('a'.codeUnitAt(0))).isTrue;
+      check(predicate.test('Z'.codeUnitAt(0))).isTrue;
+      check(predicate.test('0'.codeUnitAt(0))).isTrue;
+      check(predicate.test('?'.codeUnitAt(0))).isFalse;
     });
     test('selects ranges for sparse ranges with large span', () {
       final predicate = optimizedRanges([
@@ -747,10 +747,10 @@ void main() {
         const RangeCharPredicate(0x10000, 0x10000),
       ], unicode: true);
       check(predicate).isA<RangesCharPredicate>();
-      check(predicate.test(97)).isTrue();
-      check(predicate.test(0x10000)).isTrue();
-      check(predicate.test(98)).isFalse();
-      check(predicate.test(0)).isFalse();
+      check(predicate.test(97)).isTrue;
+      check(predicate.test(0x10000)).isTrue;
+      check(predicate.test(98)).isFalse;
+      check(predicate.test(0)).isFalse;
     });
   });
 }

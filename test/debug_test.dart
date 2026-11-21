@@ -16,10 +16,10 @@ void main() {
       final parser = profile(identifier, output: frames.add);
       check(parser.parse('ab123')).isA<Success<dynamic>>();
       check(frames).matchesInOrder([
-        (f) => f.isProfileFrame(parser: identifier, count: 1),
-        (f) => f.isProfileFrame(parser: identifier.children[0], count: 1),
-        (f) => f.isProfileFrame(parser: identifier.children[1], count: 1),
-        (f) => f.isProfileFrame(
+        .it()..isProfileFrame(parser: identifier, count: 1),
+        .it()..isProfileFrame(parser: identifier.children[0], count: 1),
+        .it()..isProfileFrame(parser: identifier.children[1], count: 1),
+        .it()..isProfileFrame(
           parser: identifier.children[1].children[0],
           count: 5,
         ),
@@ -34,14 +34,14 @@ void main() {
       );
       check(parser.parse('ab123')).isA<Success<dynamic>>();
       check(frames).matchesInOrder([
-        (f) => f.isProfileFrame(
+        .it()..isProfileFrame(
           parser: labeledIdentifier.children[0],
-          toString: (it) => it.contains('first'),
+          toString: .it()..contains('first'),
           count: 1,
         ),
-        (f) => f.isProfileFrame(
+        .it()..isProfileFrame(
           parser: labeledIdentifier.children[1],
-          toString: (it) => it.contains('remaining'),
+          toString: .it()..contains('remaining'),
           count: 1,
         ),
       ]);
@@ -51,10 +51,10 @@ void main() {
       final parser = profile(identifier, output: frames.add);
       check(parser.parse('1')).isA<Failure>();
       check(frames).matchesInOrder([
-        (f) => f.isProfileFrame(parser: identifier, count: 1),
-        (f) => f.isProfileFrame(parser: identifier.children[0], count: 1),
-        (f) => f.isProfileFrame(parser: identifier.children[1]),
-        (f) => f.isProfileFrame(parser: identifier.children[1].children[0]),
+        .it()..isProfileFrame(parser: identifier, count: 1),
+        .it()..isProfileFrame(parser: identifier.children[0], count: 1),
+        .it()..isProfileFrame(parser: identifier.children[1]),
+        .it()..isProfileFrame(parser: identifier.children[1].children[0]),
       ]);
     });
   });
@@ -64,45 +64,45 @@ void main() {
       final parser = progress(identifier, output: frames.add);
       check(parser.parse('ab123')).isA<Success<dynamic>>();
       check(frames).matchesInOrder([
-        (f) => f.isProgressFrame(
+        .it()..isProgressFrame(
           parser: identifier,
           position: 0,
-          toString: (it) => it.startsWith('* '),
+          toString: .it()..startsWith('* '),
         ),
-        (f) => f.isProgressFrame(
+        .it()..isProgressFrame(
           parser: identifier.children[0],
           position: 0,
-          toString: (it) => it.startsWith('* '),
+          toString: .it()..startsWith('* '),
         ),
-        (f) => f.isProgressFrame(
+        .it()..isProgressFrame(
           parser: identifier.children[1],
           position: 1,
-          toString: (it) => it.startsWith('** '),
+          toString: .it()..startsWith('** '),
         ),
-        (f) => f.isProgressFrame(
+        .it()..isProgressFrame(
           parser: identifier.children[1].children[0],
           position: 1,
-          toString: (it) => it.startsWith('** '),
+          toString: .it()..startsWith('** '),
         ),
-        (f) => f.isProgressFrame(
+        .it()..isProgressFrame(
           parser: identifier.children[1].children[0],
           position: 2,
-          toString: (it) => it.startsWith('*** '),
+          toString: .it()..startsWith('*** '),
         ),
-        (f) => f.isProgressFrame(
+        .it()..isProgressFrame(
           parser: identifier.children[1].children[0],
           position: 3,
-          toString: (it) => it.startsWith('**** '),
+          toString: .it()..startsWith('**** '),
         ),
-        (f) => f.isProgressFrame(
+        .it()..isProgressFrame(
           parser: identifier.children[1].children[0],
           position: 4,
-          toString: (it) => it.startsWith('***** '),
+          toString: .it()..startsWith('***** '),
         ),
-        (f) => f.isProgressFrame(
+        .it()..isProgressFrame(
           parser: identifier.children[1].children[0],
           position: 5,
-          toString: (it) => it.startsWith('****** '),
+          toString: .it()..startsWith('****** '),
         ),
       ]);
     });
@@ -115,16 +115,16 @@ void main() {
       );
       check(parser.parse('ab123')).isA<Success<dynamic>>();
       check(frames).matchesInOrder([
-        (f) => f.isProgressFrame(
+        .it()..isProgressFrame(
           parser: labeledIdentifier.children[0],
-          toString: (it) => it
+          toString: .it()
             ..startsWith('* ')
             ..contains('first'),
           position: 0,
         ),
-        (f) => f.isProgressFrame(
+        .it()..isProgressFrame(
           parser: labeledIdentifier.children[1],
-          toString: (it) => it
+          toString: .it()
             ..startsWith('** ')
             ..contains('remaining'),
           position: 1,
@@ -136,15 +136,15 @@ void main() {
       final parser = progress(identifier, output: frames.add);
       check(parser.parse('1')).isA<Failure>();
       check(frames).matchesInOrder([
-        (f) => f.isProgressFrame(
+        .it()..isProgressFrame(
           parser: identifier,
           position: 0,
-          toString: (it) => it.startsWith('* '),
+          toString: .it()..startsWith('* '),
         ),
-        (f) => f.isProgressFrame(
+        .it()..isProgressFrame(
           parser: identifier.children[0],
           position: 0,
-          toString: (it) => it.startsWith('* '),
+          toString: .it()..startsWith('* '),
         ),
       ]);
     });
@@ -155,41 +155,40 @@ void main() {
       final parser = trace(identifier, output: events.add);
       check(parser.parse('a')).isA<Success<dynamic>>();
       check(events).matchesInOrder([
-        (e) => e.isTraceEvent(parser: identifier, result: null, level: 0),
-        (e) => e.isTraceEvent(
+        .it()..isTraceEvent(parser: identifier, result: null, level: 0),
+        .it()..isTraceEvent(
           parser: identifier.children[0],
           result: null,
           level: 1,
         ),
-        (e) => e.isTraceEvent(
+        .it()..isTraceEvent(
           parser: identifier.children[0],
-          whichResult: (it) => it.isSuccess(value: 'a'),
+          whichResult: .it()..isSuccess(value: 'a'),
           level: 1,
         ),
-        (e) => e.isTraceEvent(
+        .it()..isTraceEvent(
           parser: identifier.children[1],
           result: null,
           level: 1,
         ),
-        (e) => e.isTraceEvent(
+        .it()..isTraceEvent(
           parser: identifier.children[1].children[0],
           result: null,
           level: 2,
         ),
-        (e) => e.isTraceEvent(
+        .it()..isTraceEvent(
           parser: identifier.children[1].children[0],
-          whichResult: (it) =>
-              it.isFailure(message: 'letter or digit expected'),
+          whichResult: .it()..isFailure(message: 'letter or digit expected'),
           level: 2,
         ),
-        (e) => e.isTraceEvent(
+        .it()..isTraceEvent(
           parser: identifier.children[1],
-          whichResult: (it) => it.isSuccess(value: []),
+          whichResult: .it()..isSuccess(value: []),
           level: 1,
         ),
-        (e) => e.isTraceEvent(
+        .it()..isTraceEvent(
           parser: identifier,
-          whichResult: (it) => it.isSuccess(),
+          whichResult: .it()..isSuccess(),
           level: 0,
         ),
       ]);
@@ -203,24 +202,24 @@ void main() {
       );
       check(parser.parse('ab123')).isA<Success<dynamic>>();
       check(events).matchesInOrder([
-        (e) => e.isTraceEvent(
+        .it()..isTraceEvent(
           parser: labeledIdentifier.children[0],
           result: null,
           level: 0,
         ),
-        (e) => e.isTraceEvent(
+        .it()..isTraceEvent(
           parser: labeledIdentifier.children[0],
-          whichResult: (it) => it.isSuccess(value: 'a'),
+          whichResult: .it()..isSuccess(value: 'a'),
           level: 0,
         ),
-        (e) => e.isTraceEvent(
+        .it()..isTraceEvent(
           parser: labeledIdentifier.children[1],
           result: null,
           level: 0,
         ),
-        (e) => e.isTraceEvent(
+        .it()..isTraceEvent(
           parser: labeledIdentifier.children[1],
-          whichResult: (it) => it.isSuccess(value: 'b123'.split('')),
+          whichResult: .it()..isSuccess(value: 'b123'.split('')),
           level: 0,
         ),
       ]);
@@ -230,20 +229,20 @@ void main() {
       final parser = trace(identifier, output: events.add);
       check(parser.parse('1')).isA<Failure>();
       check(events).matchesInOrder([
-        (e) => e.isTraceEvent(parser: identifier, result: null, level: 0),
-        (e) => e.isTraceEvent(
+        .it()..isTraceEvent(parser: identifier, result: null, level: 0),
+        .it()..isTraceEvent(
           parser: identifier.children[0],
           result: null,
           level: 1,
         ),
-        (e) => e.isTraceEvent(
+        .it()..isTraceEvent(
           parser: identifier.children[0],
-          whichResult: (it) => it.isFailure(message: 'letter expected'),
+          whichResult: .it()..isFailure(message: 'letter expected'),
           level: 1,
         ),
-        (e) => e.isTraceEvent(
+        .it()..isTraceEvent(
           parser: identifier,
-          whichResult: (it) => it.isFailure(message: 'letter expected'),
+          whichResult: .it()..isFailure(message: 'letter expected'),
           level: 0,
         ),
       ]);

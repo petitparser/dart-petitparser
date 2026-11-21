@@ -46,13 +46,13 @@ void main() {
       check(failure.buffer).equals(buffer);
       check(failure.position).equals(0);
       check(() => failure.value).throws<ParserException>()
-        ..has((error) => error.failure, 'failure').identicalTo(failure)
-        ..has((error) => error.message, 'message').equals('error')
-        ..has((error) => error.offset, 'offset').equals(0)
-        ..has((error) => error.source, 'source').identicalTo(buffer)
+        ..has('failure', (error) => error.failure).identicalTo(failure)
+        ..has('message', (error) => error.message).equals('error')
+        ..has('offset', (error) => error.offset).equals(0)
+        ..has('source', (error) => error.source).identicalTo(buffer)
         ..has(
-          (error) => error.toString(),
           'toString',
+          (error) => error.toString(),
         ).isCustomToString(name: 'ParserException', rest: ['[1:1]: error']);
       check(failure.message).equals('error');
       check(failure.toString())
@@ -63,13 +63,13 @@ void main() {
       check(failure.buffer).equals(buffer);
       check(failure.position).equals(2);
       check(() => failure.value).throws<ParserException>()
-        ..has((error) => error.failure, 'failure').identicalTo(failure)
-        ..has((error) => error.message, 'message').equals('error')
-        ..has((error) => error.offset, 'offset').equals(2)
-        ..has((error) => error.source, 'source').identicalTo(buffer)
+        ..has('failure', (error) => error.failure).identicalTo(failure)
+        ..has('message', (error) => error.message).equals('error')
+        ..has('offset', (error) => error.offset).equals(2)
+        ..has('source', (error) => error.source).identicalTo(buffer)
         ..has(
-          (error) => error.toString(),
           'toString',
+          (error) => error.toString(),
         ).isCustomToString(name: 'ParserException', rest: ['[2:1]: error']);
       check(failure.message).equals('error');
       check(failure.toString())

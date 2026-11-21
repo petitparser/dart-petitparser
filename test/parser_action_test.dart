@@ -133,7 +133,7 @@ void main() {
       final effects = <String>[];
       final parser = digit().map(effects.add, hasSideEffects: false);
       check(parser.fastParseOn('1', 0)).equals(1);
-      check(effects).isEmpty();
+      check(effects).isEmpty;
     });
     test('with side-effects', () {
       final effects = <String>[];
@@ -261,23 +261,23 @@ void main() {
         final joined = Token.join(result);
         check(joined).isA<Token<List<int>>>()
           ..has(
-            (token) => token.value,
             'value',
+            (token) => token.value,
           ).deepEquals([49, 13, 49, 50, 13, 10, 49, 50, 51, 10, 49, 50, 51, 52])
-          ..has((token) => token.buffer, 'buffer').equals(buffer)
-          ..has((token) => token.start, 'start').equals(0)
-          ..has((token) => token.stop, 'stop').equals(buffer.length);
+          ..has('buffer', (token) => token.buffer).equals(buffer)
+          ..has('start', (token) => token.start).equals(0)
+          ..has('stop', (token) => token.stop).equals(buffer.length);
       });
       test('reverse order', () {
         final joined = Token.join(result.reversed);
         check(joined).isA<Token<List<int>>>()
           ..has(
-            (token) => token.value,
             'value',
+            (token) => token.value,
           ).deepEquals([52, 51, 50, 49, 10, 51, 50, 49, 10, 13, 50, 49, 13, 49])
-          ..has((token) => token.buffer, 'buffer').equals(buffer)
-          ..has((token) => token.start, 'start').equals(0)
-          ..has((token) => token.stop, 'stop').equals(buffer.length);
+          ..has('buffer', (token) => token.buffer).equals(buffer)
+          ..has('start', (token) => token.start).equals(0)
+          ..has('stop', (token) => token.stop).equals(buffer.length);
       });
       test('empty', () {
         check(() => Token.join([])).throws<ArgumentError>();

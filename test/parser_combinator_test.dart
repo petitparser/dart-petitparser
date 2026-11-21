@@ -294,9 +294,9 @@ void main() {
       expectParserInvariants(parser);
       test('default', () {
         check(parser.children).matchesInOrder([
-          (it) => it.isA<EpsilonParser<void>>(),
-          (it) => it.equals(inner),
-          (it) => it.isA<EpsilonParser<void>>(),
+          .it()..isA<EpsilonParser<void>>(),
+          .it()..equals(inner),
+          .it()..isA<EpsilonParser<void>>(),
         ]);
         check(parser).parseSuccess('1', result: '1');
         check(parser).parseSuccess('2', result: '2');
@@ -308,9 +308,9 @@ void main() {
       expectParserInvariants(parser);
       test('default', () {
         check(parser.children).matchesInOrder([
-          (it) => it.equals(before),
-          (it) => it.equals(inner),
-          (it) => it.isA<EpsilonParser<void>>(),
+          .it()..equals(before),
+          .it()..equals(inner),
+          .it()..isA<EpsilonParser<void>>(),
         ]);
         check(parser).parseSuccess('<1', result: '1');
         check(parser).parseSuccess('<2', result: '2');
@@ -326,9 +326,9 @@ void main() {
       expectParserInvariants(parser);
       test('default', () {
         check(parser.children).matchesInOrder([
-          (it) => it.isA<EpsilonParser<void>>(),
-          (it) => it.equals(inner),
-          (it) => it.equals(after),
+          .it()..isA<EpsilonParser<void>>(),
+          .it()..equals(inner),
+          .it()..equals(after),
         ]);
         check(parser).parseSuccess('1>', result: '1');
         check(parser).parseSuccess('2>', result: '2');

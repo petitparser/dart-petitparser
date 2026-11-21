@@ -403,18 +403,14 @@ Future<void> generateTest() async {
     out.writeln('});');
     out.writeln('test(\'equals\', () {');
     out.writeln('check(record).equals(record);');
-    out.writeln('check(record).not((it) => it.equals(other));');
-    out.writeln('check(other).not((it) => it.equals(record));');
+    out.writeln('check(record).not(.it()..equals(other));');
+    out.writeln('check(other).not(.it()..equals(record));');
     out.writeln('check(other).equals(other);');
     out.writeln('});');
     out.writeln('test(\'hashCode\', () {');
     out.writeln('check(record.hashCode).equals(record.hashCode);');
-    out.writeln(
-      'check(record.hashCode).not((it) => it.equals(other.hashCode));',
-    );
-    out.writeln(
-      'check(other.hashCode).not((it) => it.equals(record.hashCode));',
-    );
+    out.writeln('check(record.hashCode).not(.it()..equals(other.hashCode));');
+    out.writeln('check(other.hashCode).not(.it()..equals(record.hashCode));');
     out.writeln('check(other.hashCode).equals(other.hashCode);');
     out.writeln('});');
     out.writeln('test(\'toString\', () {');
