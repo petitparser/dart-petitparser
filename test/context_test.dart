@@ -97,6 +97,14 @@ void main() {
       check(Token.lineAndColumnOf(multiline, 10)).deepEquals([4, 1]);
       check(Token.lineAndColumnOf(multiline, 14)).deepEquals([4, 5]);
     });
+    test('lineAndColumnOf (boundaries)', () {
+      check(Token.lineAndColumnOf('a\r\nb', -1)).deepEquals([1, 0]);
+      check(Token.lineAndColumnOf('a\r\nb', 2)).deepEquals([1, 3]);
+      check(Token.lineAndColumnOf('a\r\nb', 3)).deepEquals([2, 1]);
+      check(Token.lineAndColumnOf('a\r\nb', 10)).deepEquals([2, 8]);
+      check(Token.lineAndColumnOf('a\r', 2)).deepEquals([2, 1]);
+      check(Token.lineAndColumnOf('a\n', 2)).deepEquals([2, 1]);
+    });
     test('positionString', () {
       check(Token.positionString('', 0)).equals('1:1');
       check(Token.positionString(buffer, 0)).equals('1:1');

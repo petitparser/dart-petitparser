@@ -311,4 +311,23 @@ void main() {
       check(indent.stack).isEmpty;
     });
   });
+  group('deprecated increase & decrease', () {
+    test('increase and decrease manage stack', () {
+      final indent = Indent();
+      // ignore: deprecated_member_use_from_same_package
+      final inc = indent.increase;
+      // ignore: deprecated_member_use_from_same_package
+      final dec = indent.decrease;
+      final parser = seq4(
+        inc,
+        indent.same,
+        char('a'),
+        dec,
+      ).map4((_, _, ch, _) => ch);
+      check(parser).parseSuccess(' a', result: 'a');
+      check(indent.current).equals('');
+      check(indent.stack).isEmpty;
+      check(dec).parseFailure('');
+    });
+  });
 }
