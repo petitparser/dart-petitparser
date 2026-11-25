@@ -56,11 +56,12 @@ List<Parser> computeCycleChildren({
   required Parser parser,
   required Map<Parser, Set<Parser>> firstSets,
 }) {
-  if (isSequence(parser)) {
+  final steps = sequenceSteps(parser);
+  if (steps != null) {
     final children = <Parser>[];
-    for (final child in parser.children) {
-      children.add(child);
-      if (!firstSets[child]!.any(isNullable)) {
+    for (final step in steps) {
+      children.add(step.parser);
+      if (!step.optional && !firstSets[step.parser]!.any(isNullable)) {
         break;
       }
     }

@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:meta/meta.dart';
 
 import '../../core/parser.dart';
@@ -68,4 +70,66 @@ Iterable<ParserPath> depthFirstSearch(
       }
     }
   }
+}
+
+@internal
+ParserPath? breadthFirstSearch(Parser source, Predicate<ParserPath> predicate) {
+  final queue = Queue<ParserPath>.of([
+    ParserPath([source], []),
+  ]);
+  while (queue.isNotEmpty) {
+    final path = queue.removeFirst();
+    if (predicate(path)) {
+      return path;
+    }
+    final children = path.target.children;
+    for (var i = 0; i < children.length; i++) {
+      final child = children[i];
+      if (!path.parsers.contains(child)) {
+        queue.add(ParserPath([...path.parsers, child], [...path.indexes, i]));
+      }
+    }
+  }
+  return null;
+}
+
+@internal
+ParserPath? breadthFirstSearchTarget(
+  Parser source,
+  Predicate<Parser> predicate,
+) {
+  if (predicate(source)) {
+    return ParserPath([source], []);
+  }
+  final queue = Queue<Parser>.of([source]);
+  final parents = <Parser, (Parser parent, int index)?>{source: null};
+  while (queue.isNotEmpty) {
+    final current = queue.removeFirst();
+    final children = current.children;
+    for (var i = 0; i < children.length; i++) {
+      final child = children[i];
+      if (!parents.containsKey(child)) {
+        parents[child] = (current, i);
+        if (predicate(child)) {
+          final parsers = <Parser>[child];
+          final indexes = <int>[];
+          var node = child;
+          var entry = parents[node];
+          while (entry != null) {
+            final (parent, index) = entry;
+            parsers.add(parent);
+            indexes.add(index);
+            node = parent;
+            entry = parents[node];
+          }
+          return ParserPath(
+            parsers.reversed.toList(),
+            indexes.reversed.toList(),
+          );
+        }
+        queue.add(child);
+      }
+    }
+  }
+  return null;
 }

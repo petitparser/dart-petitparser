@@ -15,16 +15,20 @@ class CharacterRepeater extends OptimizeRule {
 
   @override
   void run<R>(Analyzer analyzer, Parser<R> parser, ReplaceParser<R> replace) {
-    if (parser case FlattenParser(delegate: final repeating)) {
+    if (parser case FlattenParser(
+      message: final message,
+      delegate: final repeating,
+    )) {
       if (repeating case PossessiveRepeatingParser<String>(
         delegate: final character,
       )) {
-        if (character case SingleCharacterParser()) {
+        if (character case SingleCharacterParser()
+            when message == null || repeating.min <= 1) {
           replace(
             parser,
             RepeatingCharacterParser(
               character.predicate,
-              character.message,
+              message ?? character.message,
               repeating.min,
               repeating.max,
             ) as Parser<R>,

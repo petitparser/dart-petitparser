@@ -40,19 +40,15 @@ class Analyzer {
   /// Returns the shortest path from [source] that satisfies the given
   /// [predicate], if any.
   ParserPath? findPath(Parser source, Predicate<ParserPath> predicate) {
-    ParserPath? path;
-    for (final current in findAllPaths(source, predicate)) {
-      if (path == null || current.length < path.length) {
-        path = current;
-      }
-    }
-    return path;
+    assert(parsers.contains(source), 'source is not part of the analyzer');
+    return breadthFirstSearch(source, predicate);
   }
 
   /// Returns the shortest path from [source] to [target], if any.
   ParserPath? findPathTo(Parser source, Parser target) {
+    assert(parsers.contains(source), 'source is not part of the analyzer');
     assert(parsers.contains(target), 'target is not part of the analyzer');
-    return findPath(source, (path) => path.target == target);
+    return breadthFirstSearchTarget(source, (each) => each == target);
   }
 
   /// Returns all paths starting at [source] that satisfy the given [predicate].

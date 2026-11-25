@@ -24,6 +24,7 @@ import '../../parser/utils/resolvable.dart';
 import '../analyzer.dart';
 import '../linter.dart';
 import 'formatting.dart';
+import 'path.dart';
 import 'utilities.dart';
 
 class CharacterRepeater extends LinterRule {
@@ -56,13 +57,20 @@ class DuplicateParser extends LinterRule {
 
   @override
   void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
-    final duplicates = analyzer.parsers.where(parser.isEqualTo).toList();
-    if (duplicates.length > 1 && duplicates.first == parser) {
+    var count = 0;
+    Parser? first;
+    for (final each in analyzer.parsers) {
+      if (parser.isEqualTo(each)) {
+        first ??= each;
+        count++;
+      }
+    }
+    if (count > 1 && first == parser) {
       callback(
         LinterIssue(
           this,
           parser,
-          '${duplicates.length} instances of the same parser exist in this '
+          '$count instances of the same parser exist in this '
           'grammar. If possible, reuse the same parser instances to reduce '
           'memory footprint and increase performance.',
         ),
@@ -97,7 +105,7 @@ class NestedChoice extends LinterRule {
   @override
   void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
     if (parser case ChoiceParser(children: final children)) {
-      for (var i = 0; i < children.length - 1; i++) {
+      for (var i = 0; i < children.length; i++) {
         final child = children[i];
         if (child case ChoiceParser()) {
           callback(
@@ -312,10 +320,7 @@ class UnusedResult extends LinterRule {
       final deepChildren = analyzer.allChildren(parser);
       final ignoredResults = deepChildren.where(isResultProducing).toSet();
       if (ignoredResults.isNotEmpty) {
-        final path = analyzer.findPath(
-          parser,
-          (path) => ignoredResults.contains(path.target),
-        )!;
+        final path = breadthFirstSearchTarget(parser, ignoredResults.contains)!;
         callback(
           LinterIssue(
             this,

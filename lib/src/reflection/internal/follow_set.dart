@@ -1,5 +1,4 @@
 import '../../core/parser.dart';
-import '../../parser/repeater/repeating.dart';
 import 'utilities.dart';
 
 Map<Parser, Set<Parser>> computeFollowSets({
@@ -30,55 +29,41 @@ bool expandFollowSet({
   required Map<Parser, Set<Parser>> followSets,
   required Map<Parser, Set<Parser>> firstSets,
 }) {
-  if (isSequence(parser)) {
+  final steps = followSteps(parser);
+  if (steps != null) {
     return expandFollowSetOfSequence(
       parser: parser,
-      children: parser.children,
+      steps: steps,
       followSets: followSets,
       firstSets: firstSets,
     );
-  } else if (parser is RepeatingParser) {
-    return expandFollowSetOfSequence(
-      parser: parser,
-      children: [parser.children[0], ...parser.children],
-      followSets: followSets,
-      firstSets: firstSets,
-    );
-  } else {
-    var changed = false;
-    for (final child in parser.children) {
-      changed |= addAll(followSets[child]!, followSets[parser]!);
-    }
-    return changed;
   }
+  var changed = false;
+  for (final child in parser.children) {
+    changed |= addAll(followSets[child]!, followSets[parser]!);
+  }
+  return changed;
 }
 
 bool expandFollowSetOfSequence({
   required Parser parser,
-  required List<Parser> children,
+  required List<SequenceStep> steps,
   required Map<Parser, Set<Parser>> followSets,
   required Map<Parser, Set<Parser>> firstSets,
 }) {
   var changed = false;
-  for (var i = 0; i < children.length; i++) {
-    if (i == children.length - 1) {
-      changed |= addAll(followSets[children[i]]!, followSets[parser]!);
-    } else {
-      final firstSet = <Parser>{};
-      var j = i + 1;
-      for (; j < children.length; j++) {
-        firstSet.addAll(firstSets[children[j]]!);
-        if (!firstSets[children[j]]!.any(isNullable)) {
-          break;
-        }
+  for (var i = 0; i < steps.length; i++) {
+    final follow = followSets[steps[i].parser]!;
+    var j = i + 1;
+    for (; j < steps.length; j++) {
+      final nextFirst = firstSets[steps[j].parser]!;
+      changed |= addAllNonNullable(follow, nextFirst);
+      if (!steps[j].optional && !nextFirst.any(isNullable)) {
+        break;
       }
-      if (j == children.length) {
-        changed |= addAll(followSets[children[i]]!, followSets[parser]!);
-      }
-      changed |= addAll(
-        followSets[children[i]]!,
-        firstSet.where((each) => !isNullable(each)),
-      );
+    }
+    if (j == steps.length) {
+      changed |= addAll(follow, followSets[parser]!);
     }
   }
   return changed;

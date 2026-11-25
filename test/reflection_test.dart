@@ -254,6 +254,23 @@ void main() {
         final analyzer = Analyzer(parser);
         check(analyzer.findAllPaths(analyzer.root, (target) => false)).isEmpty;
       });
+      test('deep diamond DAG', () {
+        var node = char('x');
+        for (var i = 0; i < 25; i++) {
+          node = [node, node].toChoiceParser();
+        }
+        final target = node.children.first;
+        var leaf = node as Parser<dynamic>;
+        while (leaf.children.isNotEmpty) {
+          leaf = leaf.children.first;
+        }
+        final analyzer = Analyzer(node);
+        final path = analyzer.findPathTo(node, leaf)!;
+        check(path.length).equals(26);
+        check(path.target).equals(leaf);
+        check(analyzer.findPath(node, (p) => p.target == target)!.target)
+            .equals(target);
+      });
     });
     group('isNullable', () {
       test('plus', () {
@@ -338,6 +355,17 @@ void main() {
         final analyzer = Analyzer(parser);
         check(analyzer.isNullable(parser)).isFalse;
       });
+      test('empty string', () {
+        final parser = string('');
+        final analyzer = Analyzer(parser);
+        check(analyzer.isNullable(parser)).isTrue;
+      });
+      test('trimming', () {
+        final nonNullable = char('a').trim(char(' '), char('!'));
+        final nullable = char('a').optional().trim(char(' '), char('!'));
+        check(Analyzer(nonNullable).isNullable(nonNullable)).isFalse;
+        check(Analyzer(nullable).isNullable(nullable)).isTrue;
+      });
     });
     group('first-set', () {
       test('plus', () {
@@ -421,6 +449,21 @@ void main() {
         final parser = createSelfReference();
         final analyzer = Analyzer(parser);
         expectTerminals(analyzer.firstSet(parser), []);
+      });
+      test('empty string', () {
+        final parser = string('');
+        final analyzer = Analyzer(parser);
+        expectTerminals(analyzer.firstSet(parser), ['']);
+      });
+      test('trimming (non-nullable delegate)', () {
+        final parser = char('a').trim(char(' '), char('!'));
+        final analyzer = Analyzer(parser);
+        expectTerminals(analyzer.firstSet(parser), [' ', 'a']);
+      });
+      test('trimming (nullable delegate)', () {
+        final parser = char('a').optional().trim(char(' '), char('!'));
+        final analyzer = Analyzer(parser);
+        expectTerminals(analyzer.firstSet(parser), [' ', 'a', '!', '']);
       });
     });
     group('follow-set', () {
@@ -519,6 +562,43 @@ void main() {
         final analyzer = Analyzer(parser);
         expectTerminals(analyzer.followSet(parser), ['']);
       });
+      test('trimming (non-nullable delegate)', () {
+        final left = char(' ');
+        final delegate = char('a');
+        final right = char('!');
+        final parser = delegate.trim(left, right) & char('z');
+        final analyzer = Analyzer(parser);
+        expectTerminals(analyzer.followSet(left), [' ', 'a']);
+        expectTerminals(analyzer.followSet(delegate), ['!', 'z']);
+        expectTerminals(analyzer.followSet(right), ['!', 'z']);
+      });
+      test('trimming (nullable delegate)', () {
+        final left = char(' ');
+        final delegate = char('a').optional();
+        final right = char('!');
+        final parser = delegate.trim(left, right) & char('z');
+        final analyzer = Analyzer(parser);
+        expectTerminals(analyzer.followSet(left), [' ', 'a', '!', 'z']);
+        expectTerminals(analyzer.followSet(delegate), ['!', 'z']);
+        expectTerminals(analyzer.followSet(right), ['!', 'z']);
+      });
+      test('separated repeating', () {
+        final element = char('a');
+        final separator = char(',');
+        final parser = element.plusSeparated(separator) & char('z');
+        final analyzer = Analyzer(parser);
+        expectTerminals(analyzer.followSet(element), [',', 'z']);
+        expectTerminals(analyzer.followSet(separator), ['a']);
+      });
+      test('separated repeating (nullable element)', () {
+        final element = epsilon();
+        final separator = char(',');
+        final parser = element.plusSeparated(separator);
+        final analyzer = Analyzer(parser);
+        check(analyzer.isNullable(parser)).isTrue;
+        expectTerminals(analyzer.firstSet(parser), [',', '']);
+        expectTerminals(analyzer.followSet(separator), [',', '']);
+      });
     });
     group('cycle-set', () {
       test('übersetzerbau grammar', () {
@@ -571,6 +651,13 @@ void main() {
         check(analyzer.cycleSet(parser))
           ..length.equals(1)
           ..contains(parser);
+      });
+      test('trimming left recursion', () {
+        final rec = undefined<void>();
+        final trimmed = char('a').trim(rec, char('b'));
+        rec.set(trimmed);
+        final analyzer = Analyzer(trimmed);
+        check(analyzer.cycleSet(trimmed)).contains(trimmed);
       });
     });
   });
@@ -752,6 +839,20 @@ void main() {
             char('1'),
             [char('2'), char('3')].toChoiceParser(),
             char('4'),
+          ].toChoiceParser();
+          final results = linter(parser, rules: rules);
+          check(results).matchesInOrder([
+            isLinterIssue(
+              parser: parser,
+              type: LinterType.info,
+              title: 'Nested choice',
+            ),
+          ]);
+        });
+        test('with issue at end', () {
+          final parser = [
+            char('1'),
+            [char('2'), char('3')].toChoiceParser(),
           ].toChoiceParser();
           final results = linter(parser, rules: rules);
           check(results).matchesInOrder([
@@ -977,6 +1078,20 @@ void main() {
         check(linter(epsilon().starSeparated(any()), rules: rules)).isEmpty;
         check(linter(any().starSeparated(epsilon()), rules: rules)).isEmpty;
       });
+      test('empty string nullability in linter rules', () {
+        check(
+          linter(
+            string('').star(),
+            rules: const [linter_rules.NullableRepeater()],
+          ),
+        ).matchesInOrder([isLinterIssue(title: 'Nullable repeater')]);
+        check(
+          linter(
+            string('') | char('a'),
+            rules: const [linter_rules.UnreachableChoice()],
+          ),
+        ).matchesInOrder([isLinterIssue(title: 'Unreachable choice')]);
+      });
     });
   });
   group('transform', () {
@@ -1135,6 +1250,20 @@ void main() {
           final result = optimize(parser, rules: rules);
           check(identical(result, parser)).isTrue;
         });
+        test('with custom message and min <= 1', () {
+          final parser = char('a').plus().flatten(message: 'letters');
+          final result = optimize(parser, rules: rules);
+          check(result).isA<RepeatingCharacterParser>()
+            ..has('min', (p) => p.min).equals(1)
+            ..has('message', (p) => p.message).equals('letters');
+          check(result).parseFailure('', message: 'letters');
+        });
+        test('skips optimization with custom message and min > 1', () {
+          final parser = char('a').repeat(2, 3).flatten(message: 'two a');
+          final result = optimize(parser, rules: rules);
+          check(identical(result, parser)).isTrue;
+          check(result).parseFailure('a', position: 0, message: 'two a');
+        });
       });
       group('nested choice', () {
         const rules = [optimize_rules.FlattenChoice()];
@@ -1228,6 +1357,24 @@ void main() {
             callback: (source, target) => fail('No replacement expected'),
           );
           check(identical(result.children.first, result.children.last)).isFalse;
+        });
+      });
+      group('chained rules', () {
+        test('FlattenChoice and RemoveDelegate', () {
+          final inner = [char('2'), char('3')].toChoiceParser();
+          final parser = [char('1'), inner].toChoiceParser().settable();
+          final result = optimize(parser);
+          check(result).isA<ChoiceParser<String>>();
+          check(result.children.length).equals(3);
+          check(result).parseSuccess('2', result: '2');
+        });
+        test('RemoveDelegate and RemoveDuplicate', () {
+          final a1 = digit().settable();
+          final a2 = digit().settable();
+          final parser = seq2(a1, a2);
+          final result = optimize(parser);
+          check(identical(result.children.first, result.children.last)).isTrue;
+          check(result.children.first).isA<CharacterParser>();
         });
       });
     });

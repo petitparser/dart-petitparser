@@ -4,8 +4,7 @@ import '../core/parser.dart';
 import 'analyzer.dart';
 import 'internal/optimize_rules.dart';
 
-/// Function signature of a linter callback that is called whenever a linter
-/// rule identifies an issue.
+/// Callback invoked to replace [source] with [target] during optimization.
 typedef ReplaceParser<R> = void Function(Parser<R> source, Parser<R> target);
 
 /// Encapsulates a single optimization rule.
@@ -18,7 +17,7 @@ abstract class OptimizeRule {
   void run<R>(Analyzer analyzer, Parser<R> parser, ReplaceParser<R> replace);
 }
 
-// All default optimizer rules to be run.
+/// All default optimizer rules to be run.
 const allOptimizerRules = [
   CharacterRepeater(),
   FlattenChoice(),
@@ -47,12 +46,26 @@ Parser<R> optimize<R>(
     });
   }
   if (replacements.isNotEmpty) {
-    for (final parser in analyzer.parsers) {
-      for (final replacement in replacements.entries) {
-        parser.replace(replacement.key, replacement.value);
+    final resolvedReplacements = <Parser, Parser>{};
+    for (final key in replacements.keys) {
+      var target = replacements[key]!;
+      final visited = <Parser>{key};
+      while (replacements.containsKey(target) && visited.add(target)) {
+        target = replacements[target]!;
+      }
+      if (key != target) {
+        resolvedReplacements[key] = target;
       }
     }
-    return replacements[parser] as Parser<R>? ?? parser;
+    if (resolvedReplacements.isNotEmpty) {
+      final targets = {...analyzer.parsers, ...resolvedReplacements.values};
+      for (final target in targets) {
+        for (final replacement in resolvedReplacements.entries) {
+          target.replace(replacement.key, replacement.value);
+        }
+      }
+      return resolvedReplacements[parser] as Parser<R>? ?? parser;
+    }
   }
   return parser;
 }

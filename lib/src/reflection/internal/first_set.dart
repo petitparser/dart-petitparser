@@ -33,17 +33,12 @@ bool expandFirstSet({
 }) {
   var changed = false;
   final firstSet = firstSets[parser]!;
-  if (isSequence(parser)) {
-    for (final child in parser.children) {
-      var nullable = false;
-      for (final first in firstSets[child]!) {
-        if (isNullable(first)) {
-          nullable = true;
-        } else {
-          changed |= firstSet.add(first);
-        }
-      }
-      if (!nullable) {
+  final steps = sequenceSteps(parser);
+  if (steps != null) {
+    for (final step in steps) {
+      final childFirst = firstSets[step.parser]!;
+      changed |= addAllNonNullable(firstSet, childFirst);
+      if (!step.optional && !childFirst.any(isNullable)) {
         return changed;
       }
     }
