@@ -4,7 +4,7 @@ import 'package:meta/meta.dart';
 
 import '../core/exception.dart';
 import '../core/parser.dart';
-import '../core/result.dart';
+import 'callbacks.dart';
 import 'parse_decoder_sink.dart';
 import 'parse_iterable.dart';
 
@@ -79,19 +79,13 @@ class ParseDecoder<R> extends Converter<String, List<R>> {
   final bool contiguous;
 
   /// Callback invoked when a match is produced.
-  final void Function(
-    R value, {
-    required int start,
-    required int stop,
-    required String buffer,
-  })?
-  onMatch;
+  final ParseMatchCallback<R>? onMatch;
 
   /// Callback invoked when a parse failure occurs.
-  final void Function(Failure failure)? onError;
+  final ParseErrorCallback? onError;
 
   /// Callback invoked when conversion finishes or closes.
-  final void Function({required int position, required String buffer})? onClose;
+  final ParseCloseCallback? onClose;
 
   @override
   List<R> convert(String input, [int start = 0, int? end]) {

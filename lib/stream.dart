@@ -31,6 +31,7 @@ import 'src/stream/parse_decoder_sink.dart';
 import 'src/stream/parse_iterable.dart';
 import 'src/stream/stream_extensions.dart';
 
+export 'src/stream/callbacks.dart';
 export 'src/stream/parse_decoder.dart';
 export 'src/stream/parse_decoder_sink.dart';
 export 'src/stream/parse_iterable.dart';

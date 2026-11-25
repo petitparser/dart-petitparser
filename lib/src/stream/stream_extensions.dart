@@ -1,7 +1,7 @@
-import 'dart:convert';
+import 'package:meta/meta.dart';
 
 import '../core/parser.dart';
-import '../core/result.dart';
+import 'callbacks.dart';
 import 'parse_decoder.dart';
 import 'parse_iterable.dart';
 
@@ -25,19 +25,14 @@ extension StreamParserExtension<R> on Parser<R> {
   /// final tokens = parser.parseIterable('foo bar baz', contiguous: false);
   /// print(tokens.toList()); // ['foo', 'bar', 'baz']
   /// ```
+  @useResult
   Iterable<R> parseIterable(
     String input, {
     Parser<dynamic>? delimiter,
     bool contiguous = true,
-    void Function(
-      R value, {
-      required int start,
-      required int stop,
-      required String buffer,
-    })?
-    onMatch,
-    void Function(Failure failure)? onError,
-    void Function({required int position, required String buffer})? onClose,
+    ParseMatchCallback<R>? onMatch,
+    ParseErrorCallback? onError,
+    ParseCloseCallback? onClose,
   }) => ParseIterable<R>(
     this,
     input,
@@ -68,19 +63,14 @@ extension StreamParserExtension<R> on Parser<R> {
   ///   print(word);
   /// }
   /// ```
+  @useResult
   Stream<R> parseStream(
     String input, {
     Parser<dynamic>? delimiter,
     bool contiguous = true,
-    void Function(
-      R value, {
-      required int start,
-      required int stop,
-      required String buffer,
-    })?
-    onMatch,
-    void Function(Failure failure)? onError,
-    void Function({required int position, required String buffer})? onClose,
+    ParseMatchCallback<R>? onMatch,
+    ParseErrorCallback? onError,
+    ParseCloseCallback? onClose,
   }) => Stream<R>.fromIterable(
     parseIterable(
       input,
@@ -106,26 +96,21 @@ extension StreamParserExtension<R> on Parser<R> {
   /// For example:
   ///
   /// ```dart
-  /// final parser = char('@').seq(word()).flatten();
+  /// final parser = char('@').seq(word().plus()).flatten();
   /// final chunks = Stream.fromIterable(['@al', 'pha @be', 'ta']);
   /// final results = await parser
   ///     .parseStreamChunks(chunks, delimiter: char('@'))
   ///     .toList();
   /// print(results); // ['@alpha', '@beta']
   /// ```
+  @useResult
   Stream<R> parseStreamChunks(
     Stream<String> stream, {
     Parser<dynamic>? delimiter,
     bool contiguous = true,
-    void Function(
-      R value, {
-      required int start,
-      required int stop,
-      required String buffer,
-    })?
-    onMatch,
-    void Function(Failure failure)? onError,
-    void Function({required int position, required String buffer})? onClose,
+    ParseMatchCallback<R>? onMatch,
+    ParseErrorCallback? onError,
+    ParseCloseCallback? onClose,
   }) => stream
       .transform(
         toConverter(
@@ -138,7 +123,7 @@ extension StreamParserExtension<R> on Parser<R> {
       )
       .expand((elements) => elements);
 
-  /// Returns a [Converter] that decodes a [String] stream into batches of [R].
+  /// Returns a [ParseDecoder] that decodes a [String] stream into batches of [R].
   ///
   /// If [delimiter] is provided, candidate match positions are located by
   /// searching for matches of [delimiter], skipping unparsed content in
@@ -156,18 +141,13 @@ extension StreamParserExtension<R> on Parser<R> {
   /// final converter = parser.toConverter(contiguous: false);
   /// print(converter.convert('foo bar')); // ['foo', 'bar']
   /// ```
-  Converter<String, List<R>> toConverter({
+  @useResult
+  ParseDecoder<R> toConverter({
     Parser<dynamic>? delimiter,
     bool contiguous = true,
-    void Function(
-      R value, {
-      required int start,
-      required int stop,
-      required String buffer,
-    })?
-    onMatch,
-    void Function(Failure failure)? onError,
-    void Function({required int position, required String buffer})? onClose,
+    ParseMatchCallback<R>? onMatch,
+    ParseErrorCallback? onError,
+    ParseCloseCallback? onClose,
   }) => ParseDecoder<R>(
     this,
     delimiter: delimiter,
@@ -199,19 +179,14 @@ extension ParseStreamStringExtension on Stream<String> {
   /// final results = await stream.parseWith(parser, contiguous: false).toList();
   /// print(results); // ['foo', 'bar']
   /// ```
+  @useResult
   Stream<R> parseWith<R>(
     Parser<R> parser, {
     Parser<dynamic>? delimiter,
     bool contiguous = true,
-    void Function(
-      R value, {
-      required int start,
-      required int stop,
-      required String buffer,
-    })?
-    onMatch,
-    void Function(Failure failure)? onError,
-    void Function({required int position, required String buffer})? onClose,
+    ParseMatchCallback<R>? onMatch,
+    ParseErrorCallback? onError,
+    ParseCloseCallback? onClose,
   }) => parser.parseStreamChunks(
     this,
     delimiter: delimiter,

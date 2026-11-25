@@ -4,6 +4,7 @@ import '../core/context.dart';
 import '../core/exception.dart';
 import '../core/parser.dart';
 import '../core/result.dart';
+import 'callbacks.dart';
 import 'delimiter.dart';
 
 /// An [Iterable] that parses results of type [R] from an input [String].
@@ -81,19 +82,13 @@ class ParseIterable<R> extends Iterable<R> {
   final bool contiguous;
 
   /// Callback invoked when a match is produced.
-  final void Function(
-    R value, {
-    required int start,
-    required int stop,
-    required String buffer,
-  })?
-  onMatch;
+  final ParseMatchCallback<R>? onMatch;
 
   /// Callback invoked when a parse failure occurs.
-  final void Function(Failure failure)? onError;
+  final ParseErrorCallback? onError;
 
   /// Callback invoked when iteration finishes or closes.
-  final void Function({required int position, required String buffer})? onClose;
+  final ParseCloseCallback? onClose;
 
   @override
   Iterator<R> get iterator => ParseIterator<R>(
@@ -156,19 +151,13 @@ class ParseIterator<R> implements Iterator<R> {
   final bool contiguous;
 
   /// Callback invoked when a match is produced.
-  final void Function(
-    R value, {
-    required int start,
-    required int stop,
-    required String buffer,
-  })?
-  onMatch;
+  final ParseMatchCallback<R>? onMatch;
 
   /// Callback invoked when a parse failure occurs.
-  final void Function(Failure failure)? onError;
+  final ParseErrorCallback? onError;
 
   /// Callback invoked when iteration finishes or closes.
-  final void Function({required int position, required String buffer})? onClose;
+  final ParseCloseCallback? onClose;
 
   int _position = 0;
   bool _closed = false;

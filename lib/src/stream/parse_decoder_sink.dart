@@ -5,6 +5,7 @@ import '../core/context.dart';
 import '../core/exception.dart';
 import '../core/parser.dart';
 import '../core/result.dart';
+import 'callbacks.dart';
 import 'delimiter.dart';
 
 /// A [StringConversionSinkBase] that converts chunks of [String] into [List] of [R].
@@ -22,12 +23,19 @@ import 'delimiter.dart';
 ///    fails at a candidate position, it is treated as a false alarm and search
 ///    resumes at the next delimiter candidate.
 ///
+/// Note that greedy unbounded parsers (such as `letter().plus()` without a
+/// terminating delimiter) succeed at the end of a chunk and emit immediately
+/// rather than waiting for subsequent chunks.
+///
 /// For example:
 ///
 /// ```dart
 /// final items = <String>[];
 /// final parser = letter().plus().flatten();
-/// final sink = ParseDecoderSink(parser, Sink.of(items.addAll), contiguous: false);
+/// final out = ChunkedConversionSink<List<String>>.withCallback(
+///   (chunks) => chunks.forEach(items.addAll),
+/// );
+/// final sink = ParseDecoderSink(parser, out, contiguous: false);
 /// sink.add('foo bar');
 /// sink.close();
 /// ```
@@ -51,7 +59,10 @@ class ParseDecoderSink<R> extends StringConversionSinkBase {
     this.onClose,
   }) : _delimiterSearcher = delimiter != null
            ? DelimiterSearcher(delimiter)
-           : null;
+           : null,
+       _tailOverlap = delimiter == null && !contiguous
+           ? maxAtomicOverlap(parser)
+           : 0;
 
   /// The parser used to produce elements of type [R].
   final Parser<R> parser;
@@ -75,6 +86,7 @@ class ParseDecoderSink<R> extends StringConversionSinkBase {
   final Parser<dynamic>? delimiter;
 
   final DelimiterSearcher? _delimiterSearcher;
+  final int _tailOverlap;
 
   /// Whether matches must be adjacent without unparsed input between them.
   ///
@@ -87,19 +99,13 @@ class ParseDecoderSink<R> extends StringConversionSinkBase {
   final bool contiguous;
 
   /// Callback invoked when a match is produced.
-  final void Function(
-    R value, {
-    required int start,
-    required int stop,
-    required String buffer,
-  })?
-  onMatch;
+  final ParseMatchCallback<R>? onMatch;
 
   /// Callback invoked when a parse failure occurs.
-  final void Function(Failure failure)? onError;
+  final ParseErrorCallback? onError;
 
   /// Callback invoked when conversion finishes or closes.
-  final void Function({required int position, required String buffer})? onClose;
+  final ParseCloseCallback? onClose;
 
   String _carry = '';
   int _offset = 0;
@@ -114,7 +120,10 @@ class ParseDecoderSink<R> extends StringConversionSinkBase {
       return;
     }
 
-    final buffer = _carry + str.substring(start, end);
+    final slice = (start == 0 && end == str.length)
+        ? str
+        : str.substring(start, end);
+    final buffer = _carry.isEmpty ? slice : '$_carry$slice';
     _carry = '';
     final items = <R>[];
 
@@ -124,7 +133,7 @@ class ParseDecoderSink<R> extends StringConversionSinkBase {
         ? _processContiguous(buffer, items, isLast)
         : _processScanned(buffer, items, isLast);
 
-    _carry = buffer.substring(carryStart);
+    _carry = carryStart >= buffer.length ? '' : buffer.substring(carryStart);
     _offset += carryStart;
 
     if (items.isNotEmpty) {
@@ -207,7 +216,7 @@ class ParseDecoderSink<R> extends StringConversionSinkBase {
       final result = parser.parseOn(Context(buffer, pos));
       if (result is Success<R>) {
         pos = _recordMatch(buffer, pos, result, items);
-      } else if (isLast || result.position < buffer.length) {
+      } else if (isLast || result.position + _tailOverlap < buffer.length) {
         pos++;
       } else {
         carryStart = pos;

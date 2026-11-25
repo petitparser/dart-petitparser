@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:checks/checks.dart';
 import 'package:petitparser/core.dart';
@@ -328,11 +327,9 @@ void main() {
     test('explicit sink.close() drains carried data in contiguous mode', () {
       final token = char('<').seq(letter().plus()).seq(char('>')).flatten();
       final items = <String>[];
-      final sink =
-          token
-                  .toConverter(contiguous: true)
-                  .startChunkedConversion(_TestSink(items.addAll))
-              as StringConversionSink;
+      final sink = token
+          .toConverter(contiguous: true)
+          .startChunkedConversion(_TestSink(items.addAll));
       sink.addSlice('<foo', 0, 4, false);
       sink.addSlice('>junk', 0, 1, false);
       check(items).deepEquals(['<foo>']);
@@ -345,11 +342,9 @@ void main() {
       () {
         final token = char('<').seq(letter().plus()).seq(char('>')).flatten();
         final items = <String>[];
-        final sink =
-            token
-                    .toConverter(contiguous: true)
-                    .startChunkedConversion(_TestSink(items.addAll))
-                as StringConversionSink;
+        final sink = token
+            .toConverter(contiguous: true)
+            .startChunkedConversion(_TestSink(items.addAll));
         sink.addSlice('<foo', 0, 4, false);
         check(items).isEmpty;
         check(sink.close).throws<ParserException>();
@@ -408,17 +403,23 @@ void main() {
       check(starts).deepEquals([79]);
     });
 
-    test('empty chunked streams', () async {
+    test('empty chunked stream (delimited)', () async {
       check(
         await entry
             .parseStreamChunks(const Stream.empty(), delimiter: char('@'))
             .toList(),
       ).isEmpty;
+    });
+
+    test('empty chunked stream (scanned)', () async {
       check(
         await entry
             .parseStreamChunks(const Stream.empty(), contiguous: false)
             .toList(),
       ).isEmpty;
+    });
+
+    test('empty chunked stream (contiguous)', () async {
       check(
         await entry
             .parseStreamChunks(const Stream.empty(), contiguous: true)
@@ -566,25 +567,29 @@ void main() {
       check(closed).isTrue;
     });
 
-    test('parseWith in contiguous and delimited modes', () async {
-      final stream1 = Stream.fromIterable(['<foo>', '<bar>']);
-      final r1 = await stream1
+    test('parseWith in contiguous mode', () async {
+      final stream = Stream.fromIterable(['<foo>', '<bar>']);
+      final results = await stream
           .parseWith(
             char('<').seq(letter().plus()).seq(char('>')).flatten(),
             contiguous: true,
           )
           .toList();
-      check(r1).deepEquals(['<foo>', '<bar>']);
+      check(results).deepEquals(['<foo>', '<bar>']);
+    });
 
-      final stream2 = Stream.fromIterable(['ignore @val{1} ignore @val{2}']);
+    test('parseWith in delimited mode', () async {
+      final stream = Stream.fromIterable(['ignore @val{1} ignore @val{2}']);
       final entry = char('@')
           .seq(letter().plus())
           .seq(char('{'))
           .seq(digit())
           .seq(char('}'))
           .flatten();
-      final r2 = await stream2.parseWith(entry, delimiter: char('@')).toList();
-      check(r2).deepEquals(['@val{1}', '@val{2}']);
+      final results = await stream
+          .parseWith(entry, delimiter: char('@'))
+          .toList();
+      check(results).deepEquals(['@val{1}', '@val{2}']);
     });
   });
 
@@ -937,6 +942,143 @@ void main() {
         check(results).deepEquals(['a1', 'b2']);
       },
     );
+
+    test('StringParser split across chunks in scanned mode', () async {
+      final chunks = Stream.fromIterable(['xxfo', 'oyy', 'fo', 'o']);
+      final results = await string('foo')
+          .parseStreamChunks(chunks, contiguous: false)
+          .toList();
+      check(results).deepEquals(['foo', 'foo']);
+    });
+
+    test('PredicateParser split across chunks in scanned mode', () async {
+      final parser = predicate(3, (s) => s == 'foo', 'foo expected');
+      final chunks = Stream.fromIterable(['xxfo', 'oyy']);
+      final results = await parser
+          .parseStreamChunks(chunks, contiguous: false)
+          .toList();
+      check(results).deepEquals(['foo']);
+    });
+
+    test(
+      'UnicodeCharacterParser surrogate pair delimiter split across chunks',
+      () async {
+        final delim = char('🙄', unicode: true);
+        final parser = delim.seq(word().plus()).flatten();
+        final chunks = Stream.fromIterable(['noise \uD83D', '\uDE44foo tail']);
+        final results = await parser
+            .parseStreamChunks(chunks, delimiter: delim)
+            .toList();
+        check(results).deepEquals(['🙄foo']);
+      },
+    );
+
+    test(
+      'typed SequenceParser2 delimiter split across chunk boundaries',
+      () async {
+        final delim = char('<').then(char('-'));
+        final parser = delim.then(word().plus()).flatten();
+        final chunks = Stream.fromIterable(['pre <', '-foo post']);
+        final results = await parser
+            .parseStreamChunks(chunks, delimiter: delim)
+            .toList();
+        check(results).deepEquals(['<-foo']);
+      },
+    );
+
+    test('SkipParser delimiter split across chunk boundaries', () async {
+      final delim = char('<').skip(after: string('--'));
+      final parser = string('<--').seq(word().plus()).flatten();
+      final chunks = Stream.fromIterable(['pre <-', '-foo post']);
+      final results = await parser
+          .parseStreamChunks(chunks, delimiter: delim)
+          .toList();
+      check(results).deepEquals(['<--foo']);
+    });
+
+    test('NewlineParser delimiter split across CR-LF', () async {
+      final delim = newline();
+      final parser = delim.seq(word().plus()).flatten();
+      final chunks = Stream.fromIterable(['noise \r', '\nfoo']);
+      final results = await parser
+          .parseStreamChunks(chunks, delimiter: delim)
+          .toList();
+      check(results).deepEquals(['\r\nfoo']);
+    });
+
+    test('cyclic delimiter does not stack overflow', () async {
+      final delim = undefined<String>();
+      final wrapper = char('@').seq(delim.optional()).flatten();
+      delim.set(wrapper);
+      final parser = wrapper.seq(word().plus()).flatten();
+      final chunks = Stream.fromIterable(['noise ', '@foo']);
+      final results = await parser
+          .parseStreamChunks(chunks, delimiter: wrapper)
+          .toList();
+      check(results).deepEquals(['@foo']);
+
+      final pureCycle = undefined<String>();
+      pureCycle.set(pureCycle.cast<String>());
+      check(ParseDecoder(char('a'), delimiter: pureCycle))
+          .isA<ParseDecoder<String>>();
+    });
+
+    test('empty-matching delimiters do not throw RangeError', () async {
+      final parser = char('a').optional();
+      for (final delim in [string(''), epsilon()]) {
+        check(parser.parseIterable('a', delimiter: delim).toList())
+            .deepEquals(['a', null]);
+        final streamed = await parser
+            .parseStreamChunks(Stream.fromIterable(['a']), delimiter: delim)
+            .toList();
+        check(streamed).deepEquals(['a']);
+      }
+      check(parser.parseIterable('a', delimiter: endOfInput()).toList())
+          .deepEquals([null]);
+      final endStreamed = await parser
+          .parseStreamChunks(
+            Stream.fromIterable(['a']),
+            delimiter: endOfInput(),
+          )
+          .toList();
+      check(endStreamed).deepEquals([null]);
+      final nonEmpty = await char('a')
+          .parseStreamChunks(
+            Stream.fromIterable(['a', 'b']),
+            delimiter: endOfInput(),
+          )
+          .toList();
+      check(nonEmpty).isEmpty;
+    });
+
+    test('callback typedefs are exported and usable', () async {
+      final matches = <String>[];
+      final errors = <Failure>[];
+      int? closedAt;
+      Stream<String> run({
+        required ParseMatchCallback<String> onMatch,
+        required ParseErrorCallback onError,
+        required ParseCloseCallback onClose,
+      }) => char('a').parseStreamChunks(
+        Stream.fromIterable(['a!a']),
+        onMatch: onMatch,
+        onError: onError,
+        onClose: onClose,
+      );
+      final results = await run(
+        onMatch: (value, {required start, required stop, required buffer}) {
+          matches.add('$start:$stop:$value');
+        },
+        onError: errors.add,
+        onClose: ({required position, required buffer}) {
+          closedAt = position;
+        },
+      ).toList();
+      check(results).deepEquals(['a', 'a']);
+      check(matches).deepEquals(['0:1:a', '2:3:a']);
+      check(errors.length).equals(1);
+      check(closedAt).equals(3);
+    });
   });
 }
 
