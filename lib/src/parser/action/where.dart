@@ -32,9 +32,11 @@ extension WhereParserExtension<R> on Parser<R> {
     Predicate<R> predicate, {
     String? message,
     FailureFactory<R>? factory,
-  }) => WhereParser<R>(this, predicate, factory ?? defaultFactory_(message));
+  }) => WhereParser<R>(this, predicate, factory ?? _defaultFactory(message));
 }
 
+/// Callback that constructs a [Failure] result when [WhereParser] rejects a
+/// parsed value.
 typedef FailureFactory<R> = Result<R> Function(
   Context context,
   Success<R> success,
@@ -44,7 +46,10 @@ typedef FailureFactory<R> = Result<R> Function(
 class WhereParser<R> extends DelegateParser<R, R> {
   new(super.parser, this.predicate, this.factory);
 
+  /// Predicate tested against the successful result of [delegate].
   final Predicate<R> predicate;
+
+  /// Factory producing the [Failure] result when [predicate] returns `false`.
   final FailureFactory<R> factory;
 
   @override
@@ -57,7 +62,7 @@ class WhereParser<R> extends DelegateParser<R, R> {
   }
 
   @override
-  Parser<R> copy() => WhereParser<R>(delegate, predicate, factory);
+  WhereParser<R> copy() => WhereParser<R>(delegate, predicate, factory);
 
   @override
   bool hasEqualProperties(WhereParser<R> other) =>
@@ -67,6 +72,6 @@ class WhereParser<R> extends DelegateParser<R, R> {
 }
 
 /// Creates a default [FailureFactory] with an optional error [message].
-FailureFactory<R> defaultFactory_<R>(String? message) =>
+FailureFactory<R> _defaultFactory<R>(String? message) =>
     (context, success) =>
         context.failure(message ?? 'unexpected "${success.value}"');

@@ -80,8 +80,8 @@ extension RepeatingCharacterParserExtension on Parser<String> {
   }
 }
 
-/// An abstract parser that repeatedly parses between 'min' and 'max' instances
-/// of its delegate.
+/// A parser that repeatedly parses between [min] and [max] characters
+/// matching [predicate].
 class RepeatingCharacterParser extends Parser<String> {
   new(this.predicate, this.message, this.min, this.max)
     : assert(0 <= min, 'min must be at least 0, but got $min'),

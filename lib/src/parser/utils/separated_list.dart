@@ -29,10 +29,12 @@ class SeparatedList<R, S> {
   /// calling [callback] on all consecutive elements with the corresponding
   /// `separator`.
   ///
+  /// Throws a [StateError] if [elements] is empty.
+  ///
   /// For example, if the elements are numbers and the separators are
   /// subtraction operations sequential values `1 - 2 - 3` are grouped like
   /// `(1 - 2) - 3`.
-  R foldLeft(R Function(R left, S seperator, R right) callback) {
+  R foldLeft(R Function(R left, S separator, R right) callback) {
     var result = elements.first;
     for (var i = 1; i < elements.length; i++) {
       result = callback(result, separators[i - 1], elements[i]);
@@ -44,10 +46,12 @@ class SeparatedList<R, S> {
   /// calling [callback] on all consecutive elements with the corresponding
   /// `separator`.
   ///
+  /// Throws a [StateError] if [elements] is empty.
+  ///
   /// For example, if the elements are numbers and the separators are
   /// exponentiation operations sequential values `1 ^ 2 ^ 3` are grouped like
   /// `1 ^ (2 ^ 3)`.
-  R foldRight(R Function(R left, S seperator, R right) callback) {
+  R foldRight(R Function(R left, S separator, R right) callback) {
     var result = elements.last;
     for (var i = elements.length - 2; i >= 0; i--) {
       result = callback(elements[i], separators[i], result);

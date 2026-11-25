@@ -51,11 +51,17 @@ void main() {
       check(parser).parseFailure('', message: 'newline expected');
       check(parser).parseFailure('\f', message: 'newline expected');
     });
+    test('isEqualTo checks message', () {
+      check(newline(message: 'a')).isDeepEqualTo(newline(message: 'a'));
+      check(newline(message: 'a').isEqualTo(newline(message: 'b'))).isFalse;
+    });
   });
   group('position', () {
     expectParserInvariants(position());
     test('default', () {
-      final parser = (any().star() & position()).pick(-1);
+      final pos = position();
+      check(pos).isA<Parser<int>>();
+      final parser = (any().star() & pos).pick(-1);
       check(parser).parseSuccess('', result: 0);
       check(parser).parseSuccess('a', result: 1);
       check(parser).parseSuccess('aa', result: 2);

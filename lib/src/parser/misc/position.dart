@@ -9,7 +9,7 @@ import '../../core/result.dart';
 /// For example, the parser `position()` returns the current index in the
 /// input string.
 @useResult
-Parser position() => PositionParser();
+Parser<int> position() => PositionParser();
 
 /// A parser that reports the current input position.
 class PositionParser extends Parser<int> {

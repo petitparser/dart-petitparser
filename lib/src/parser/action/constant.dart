@@ -18,6 +18,7 @@ extension ConstantParserExtension<R> on Parser<R> {
 class ConstantParser<R, S> extends DelegateParser<R, S> {
   new(super.delegate, this.value);
 
+  /// Constant value returned on success.
   final S value;
 
   @override

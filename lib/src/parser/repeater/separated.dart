@@ -110,6 +110,10 @@ class SeparatedRepeatingParser<R, S>
         if (elements.isNotEmpty) separators.removeLast();
         return previous.success(SeparatedList(elements, separators));
       }
+      assert(
+        elements.isEmpty || previous.position < result.position,
+        '$delegate and $separator must consume',
+      );
       current = result;
       elements.add(result.value);
     }
@@ -140,6 +144,10 @@ class SeparatedRepeatingParser<R, S>
       }
       final result = delegate.fastParseOn(buffer, current);
       if (result < 0) return previous;
+      assert(
+        count == 0 || previous < result,
+        '$delegate and $separator must consume',
+      );
       count++;
       current = result;
     }

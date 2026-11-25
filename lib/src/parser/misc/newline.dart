@@ -16,6 +16,7 @@ Parser<String> newline({String message = 'newline expected'}) =>
 class NewlineParser extends Parser<String> {
   new(this.message);
 
+  /// Error message to annotate parse failures with.
   final String message;
 
   @override
@@ -69,4 +70,8 @@ class NewlineParser extends Parser<String> {
 
   @override
   NewlineParser copy() => NewlineParser(message);
+
+  @override
+  bool hasEqualProperties(NewlineParser other) =>
+      super.hasEqualProperties(other) && message == other.message;
 }

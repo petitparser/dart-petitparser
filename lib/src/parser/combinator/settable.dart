@@ -39,7 +39,7 @@ class SettableParser<R> extends DelegateParser<R, R>
   new(super.delegate);
 
   /// Sets the receiver to delegate to [parser].
-  void set(Parser<R> parser) => replace(children[0], parser);
+  void set(Parser<R> parser) => replace(delegate, parser);
 
   @override
   Parser<R> resolve() => delegate;

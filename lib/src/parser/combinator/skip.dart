@@ -12,7 +12,7 @@ extension SkipParserExtension<R> on Parser<R> {
   /// but discards the parse results of [before] and [after] and only returns
   /// the result of the receiver.
   ///
-  /// For example, the parser `digit().skip(char('['), char(']'))`
+  /// For example, the parser `digit().skip(before: char('['), after: char(']'))`
   /// returns `'3'` for the input `'[3]'`.
   @useResult
   Parser<R> skip({Parser<void>? before, Parser<void>? after}) => SkipParser<R>(
@@ -27,7 +27,10 @@ extension SkipParserExtension<R> on Parser<R> {
 class SkipParser<R> extends DelegateParser<R, R> implements SequentialParser {
   new(super.delegate, {required this.before, required this.after});
 
+  /// Parser that consumes input before [delegate].
   Parser<void> before;
+
+  /// Parser that consumes input after [delegate].
   Parser<void> after;
 
   @override

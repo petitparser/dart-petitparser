@@ -168,6 +168,14 @@ void main() {
       check(parser).parseFailure('1', position: 1, message: 'letter expected');
       check(parser).parseFailure('12', position: 1, message: 'letter expected');
     });
+    test('equality and immutability', () {
+      final indexes = [1, 0];
+      final parser = digit().seq(letter()).permute(indexes);
+      indexes[0] = 0;
+      check(parser).parseSuccess('1a', result: ['a', '1']);
+      check(parser).isDeepEqualTo(digit().seq(letter()).permute([1, 0]));
+      check(parser.isEqualTo(digit().seq(letter()).permute([0, 1]))).isFalse;
+    });
   });
   group('pick', () {
     expectParserInvariants(any().star().pick(-1));
@@ -378,6 +386,16 @@ void main() {
       check(parser).parseSuccess('861', result: 861);
       check(parser).parseFailure('', message: 'digit expected');
       check(parser).parseFailure('865', message: '865 is not divisible by 7');
+    });
+    test('copy preserves concrete type', () {
+      final parser = WhereParser<String>(
+        any(),
+        (value) => true,
+        (context, success) => context.failure('err'),
+      );
+      final copy = parser.copy();
+      check(copy).isA<WhereParser<String>>();
+      check(copy).parseSuccess('x', result: 'x');
     });
   });
 }

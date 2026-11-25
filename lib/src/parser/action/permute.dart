@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart' show ListEquality;
 import 'package:meta/meta.dart';
 
 import '../../core/context.dart';
@@ -22,7 +23,8 @@ extension PermuteParserExtension<R> on Parser<List<R>> {
 /// A parser that performs a transformation with a given function on the
 /// successful parse result of the delegate.
 class PermuteParser<R> extends DelegateParser<List<R>, List<R>> {
-  new(super.delegate, this.indexes);
+  new(super.delegate, List<int> indexes)
+    : indexes = List<int>.of(indexes, growable: false);
 
   /// Indicates which elements to return from the parsed list.
   final List<int> indexes;
@@ -51,5 +53,6 @@ class PermuteParser<R> extends DelegateParser<List<R>, List<R>> {
 
   @override
   bool hasEqualProperties(PermuteParser<R> other) =>
-      super.hasEqualProperties(other) && indexes == other.indexes;
+      super.hasEqualProperties(other) &&
+      const ListEquality<int>().equals(indexes, other.indexes);
 }

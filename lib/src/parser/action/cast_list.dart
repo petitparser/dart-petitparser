@@ -6,7 +6,7 @@ import '../../core/result.dart';
 import '../combinator/delegate.dart';
 
 extension CastListParserExtension<R> on Parser<R> {
-  /// Returns a parser that casts itself to `Parser<List<R>>`.
+  /// Returns a parser that casts itself to `Parser<List<S>>`.
   ///
   /// Assumes this parser to be of type `Parser<List>`.
   ///

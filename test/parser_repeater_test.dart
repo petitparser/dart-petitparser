@@ -453,6 +453,35 @@ void main() {
         position: 7,
       );
     });
+    test('nullable element with consuming separator', () {
+      final parser = epsilon().starSeparated(char(','));
+      check(parser).parseSuccess(
+        ',,',
+        result: isSeparatedList<void, String>(
+          elements: [null, null, null],
+          separators: [',', ','],
+        ),
+      );
+    });
+    test('consuming element with nullable separator', () {
+      final parser = any().starSeparated(epsilon());
+      check(parser).parseSuccess(
+        'ab',
+        result: isSeparatedList<String, void>(
+          elements: ['a', 'b'],
+          separators: [null],
+        ),
+      );
+    });
+    test('infinite loop', () {
+      final parser = epsilon().starSeparated(epsilon());
+      check(() => parser.parse('')).throwsAssertionError(
+        message: 'EpsilonParser<void>[null] and EpsilonParser<void>[null] must consume',
+      );
+      check(() => parser.fastParseOn('', 0)).throwsAssertionError(
+        message: 'EpsilonParser<void>[null] and EpsilonParser<void>[null] must consume',
+      );
+    }, skip: !hasAssertionsEnabled());
     test('plus', () {
       final parser = digit().plusSeparated(letter());
       check(parser).parseFailure('', message: 'digit expected');
@@ -512,6 +541,35 @@ void main() {
         position: 7,
       );
     });
+    test('nullable element with consuming separator', () {
+      final parser = epsilon().starSeparated(char(','));
+      check(parser).parseSuccess(
+        ',,',
+        result: isSeparatedList<void, String>(
+          elements: [null, null, null],
+          separators: [',', ','],
+        ),
+      );
+    });
+    test('consuming element with nullable separator', () {
+      final parser = any().starSeparated(epsilon());
+      check(parser).parseSuccess(
+        'ab',
+        result: isSeparatedList<String, void>(
+          elements: ['a', 'b'],
+          separators: [null],
+        ),
+      );
+    });
+    test('infinite loop', () {
+      final parser = epsilon().starSeparated(epsilon());
+      check(() => parser.parse('')).throwsAssertionError(
+        message: 'EpsilonParser<void>[null] and EpsilonParser<void>[null] must consume',
+      );
+      check(() => parser.fastParseOn('', 0)).throwsAssertionError(
+        message: 'EpsilonParser<void>[null] and EpsilonParser<void>[null] must consume',
+      );
+    }, skip: !hasAssertionsEnabled());
     test('times', () {
       final parser = digit().timesSeparated(letter(), 3);
       check(parser).parseFailure('', message: 'digit expected');

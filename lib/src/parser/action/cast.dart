@@ -7,7 +7,7 @@ import '../combinator/delegate.dart';
 
 /// Extension on [Parser] to cast its result type.
 extension CastParserExtension<R> on Parser<R> {
-  /// Returns a parser that casts itself to `Parser<R>`.
+  /// Returns a parser that casts itself to `Parser<S>`.
   ///
   /// For example, the parser `digit().map(int.parse).cast<num>()` returns the
   /// integer value of the parsed digit as a [num].
@@ -15,7 +15,7 @@ extension CastParserExtension<R> on Parser<R> {
   Parser<S> cast<S>() => CastParser<R, S>(this);
 }
 
-/// A parser that casts a [Result] to a `Result<R>`.
+/// A parser that casts a [Result] to a `Result<S>`.
 class CastParser<R, S> extends DelegateParser<R, S> {
   new(super.delegate);
 

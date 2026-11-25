@@ -89,6 +89,7 @@ extension ChoiceIterableExtension<R> on Iterable<Parser<R>> {
   /// // Inferred as ChoiceParser<String>:
   /// final keywords = [string('if'), string('else')].toChoiceParser();
   /// ```
+  @useResult
   ChoiceParser<R> toChoiceParser({FailureJoiner? failureJoiner}) =>
       ChoiceParser<R>(this, failureJoiner: failureJoiner);
 }
