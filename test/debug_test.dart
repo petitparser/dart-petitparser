@@ -57,6 +57,19 @@ void main() {
         .it()..isProfileFrame(parser: identifier.children[1].children[0]),
       ]);
     });
+    test('recursive', () {
+      final frames = <ProfileFrame>[];
+      final rec = undefined<String>();
+      rec.set(
+        [(char('(') & rec & char(')')).flatten(), char('a')].toChoiceParser(),
+      );
+      final profiled = profile(rec, output: frames.add);
+      check(profiled.parse('((a))')).isSuccess(value: '((a))');
+      check(frames.first.count).equals(3);
+      final before = frames.first.elapsed;
+      // Elapsed must be stopped when parse completes.
+      check(frames.first.elapsed).equals(before);
+    });
   });
   group('progress', () {
     test('success', () {

@@ -43,9 +43,13 @@ Parser<R> profile<R>(
       frames.add(frame);
       return parser.callCC((continuation, context) {
         frame.count++;
-        frame.stopwatch.start();
+        if (frame.nesting++ == 0) {
+          frame.stopwatch.start();
+        }
         final result = continuation(context);
-        frame.stopwatch.stop();
+        if (--frame.nesting == 0) {
+          frame.stopwatch.stop();
+        }
         return result;
       });
     } else {
@@ -73,6 +77,7 @@ abstract class ProfileFrame {
 class _ProfileFrame extends ProfileFrame {
   new(this.parser);
 
+  int nesting = 0;
   final stopwatch = Stopwatch();
 
   @override

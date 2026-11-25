@@ -76,14 +76,21 @@ abstract class TraceEvent {
   Result<dynamic>? get result;
 
   /// The nesting level of this event.
-  int get level => parent != null ? parent!.level + 1 : 0;
+  int get level => switch (parent) {
+    final parent? => parent.level + 1,
+    null => 0,
+  };
 }
 
 class _TraceEvent extends TraceEvent {
-  new(this.parent, this.parser, this.context, [this.result]);
+  new(this.parent, this.parser, this.context, [this.result])
+    : level = parent == null ? 0 : parent.level + 1;
 
   @override
   final TraceEvent? parent;
+
+  @override
+  final int level;
 
   @override
   final Parser parser;
