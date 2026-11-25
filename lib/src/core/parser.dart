@@ -62,14 +62,38 @@ abstract class Parser<R> {
   /// [hasEqualProperties] and [children].
   @nonVirtual
   bool isEqualTo(Parser other, [Set<Parser>? seen]) {
+    if (seen == null) {
+      return _isEqualTo(other, <(Parser, Parser)>{});
+    }
     if (this == other) {
       return true;
     }
     if (runtimeType != other.runtimeType || !hasEqualProperties(other)) {
       return false;
     }
-    seen ??= {};
     return !seen.add(this) || hasEqualChildren(other, seen);
+  }
+
+  bool _isEqualTo(Parser other, Set<(Parser, Parser)> seen) {
+    if (this == other) {
+      return true;
+    }
+    if (runtimeType != other.runtimeType || !hasEqualProperties(other)) {
+      return false;
+    }
+    if (!seen.add((this, other))) {
+      return true;
+    }
+    final thisChildren = children, otherChildren = other.children;
+    if (thisChildren.length != otherChildren.length) {
+      return false;
+    }
+    for (var i = 0; i < thisChildren.length; i++) {
+      if (!thisChildren[i]._isEqualTo(otherChildren[i], seen)) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /// Compares the properties of this parser with [other].
@@ -122,9 +146,9 @@ abstract class Parser<R> {
   /// or more digits:
   ///
   /// ```dart
-  /// final letter = letter();
-  /// final example = letter.plus();
-  /// example.replace(letter, digit());
+  /// final inner = letter();
+  /// final example = inner.plus();
+  /// example.replace(inner, digit());
   /// ```
   ///
   /// Override this method and [children] in all subclasses that reference other
