@@ -266,6 +266,20 @@ void main() {
       reject: ['a', 'b', 'c', '🤔', '🤐'],
       message: 'none of "abc🤔🤐" expected',
     );
+    variation<AnySingleCharacterParser>(
+      'empty',
+      noneOf(''),
+      accept: ['a', '0', '\x00'],
+      message: 'none of "" expected',
+      predicate: ConstantCharPredicate.any,
+    );
+    variation<AnyUnicodeCharacterParser>(
+      'empty, unicode',
+      noneOf('', unicode: true),
+      accept: ['a', '🙄'],
+      message: 'none of "" expected',
+      predicate: ConstantCharPredicate.any,
+    );
   });
   group('pattern', () {
     group('single', () {
@@ -584,6 +598,22 @@ void main() {
       reject: ['😀', '😅', '9'],
       message: '[😁-😄] expected',
       predicate: const RangeCharPredicate(128513, 128516),
+    );
+    variation<SingleCharacterParser>(
+      'ignore-case',
+      range('b', 'd', ignoreCase: true),
+      accept: ['b', 'c', 'd', 'B', 'C', 'D'],
+      reject: ['a', 'A', 'e', 'E', '1'],
+      message: '[b-d] (case-insensitive) expected',
+      whichPredicate: .it()..isA<LookupCharPredicate>(),
+    );
+    variation<UnicodeCharacterParser>(
+      'unicode, ignore-case',
+      range('а', 'в', ignoreCase: true, unicode: true),
+      accept: ['а', 'б', 'в', 'А', 'Б', 'В'],
+      reject: ['г', 'Г', 'a', 'A'],
+      message: '[а-в] (case-insensitive) expected',
+      whichPredicate: .it()..isA<LookupCharPredicate>(),
     );
     test('invalid range', () {
       check(() => range('o', 'e')).throwsAssertionError();

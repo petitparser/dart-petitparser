@@ -83,3 +83,30 @@ CharacterPredicate optimizedRanges(
     return LookupCharPredicate.fromRanges(mergedRanges);
   }
 }
+
+/// Expands [ranges] to include lower- and upper-case variants of each code
+/// point.
+Iterable<RangeCharPredicate> expandCaseRanges(
+  Iterable<RangeCharPredicate> ranges, {
+  required bool unicode,
+}) sync* {
+  for (final range in ranges) {
+    yield range;
+    if (range.start <= 0 && range.stop >= (unicode ? 0x10ffff : 0xffff)) {
+      continue;
+    }
+    for (var code = range.start; code <= range.stop; code++) {
+      final char = String.fromCharCode(code);
+      final lower = char.toLowerCase();
+      final upper = char.toUpperCase();
+      final lowerCodes = unicode ? lower.runes : lower.codeUnits;
+      if (lower != char && lowerCodes.length == 1) {
+        yield RangeCharPredicate(lowerCodes.first, lowerCodes.first);
+      }
+      final upperCodes = unicode ? upper.runes : upper.codeUnits;
+      if (upper != char && upperCodes.length == 1) {
+        yield RangeCharPredicate(upperCodes.first, upperCodes.first);
+      }
+    }
+  }
+}

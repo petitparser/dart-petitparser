@@ -177,6 +177,16 @@ void main() {
       check(parser).parseFailure('fo', message: 'special expected');
       check(parser).parseFailure('Foc', message: 'special expected');
     });
+    test('ascii boundaries and non-ascii', () {
+      check(string('@[`{', ignoreCase: true))
+        ..parseSuccess('@[`{', result: '@[`{')
+        ..parseFailure('`{`{')
+        ..parseFailure('@[@{');
+      check(string('ä', ignoreCase: true))
+        ..parseSuccess('ä', result: 'ä')
+        ..parseFailure('Ä');
+      check(string('', ignoreCase: true)).parseSuccess('', result: '');
+    });
   });
   group('predicate', () {
     final parser = predicate(3, (value) => value == 'foo', 'foo expected');
@@ -292,6 +302,20 @@ void main() {
       check(parser).parseSuccess('Foo', result: 'Foo');
       check(parser)
           .parseFailure('bar', message: '"foo" (case-insensitive) expected');
+    });
+    test('deprecated caseInsensitive', () {
+      // ignore: deprecated_member_use_from_same_package
+      final charParser = 'a'.toParser(caseInsensitive: true);
+      check(charParser).parseSuccess('A', result: 'A');
+      // ignore: deprecated_member_use_from_same_package
+      final patternParser = 'a-c'.toParser(
+        isPattern: true,
+        caseInsensitive: true,
+      );
+      check(patternParser).parseSuccess('B', result: 'B');
+      // ignore: deprecated_member_use_from_same_package
+      final stringParser = 'foo'.toParser(caseInsensitive: true);
+      check(stringParser).parseSuccess('FOO', result: 'FOO');
     });
   });
 }

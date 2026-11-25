@@ -1,4 +1,3 @@
-import 'package:collection/collection.dart' show equalsIgnoreAsciiCase;
 import 'package:meta/meta.dart' show useResult;
 
 import '../../core/context.dart';
@@ -71,24 +70,32 @@ class StringIgnoreCaseParser extends StringParser {
   Result<String> parseOn(Context context) {
     final buffer = context.buffer;
     final position = context.position;
-    final stop = position + literal.length;
-    if (stop <= buffer.length) {
-      final result = buffer.substring(position, stop);
-      if (equalsIgnoreAsciiCase(literal, result)) {
-        return context.success(result, stop);
-      }
+    if (_matchesAt(buffer, position)) {
+      final stop = position + literal.length;
+      return context.success(buffer.substring(position, stop), stop);
     }
     return context.failure(message);
   }
 
   @override
   @noBoundsChecks
-  int fastParseOn(String buffer, int position) {
-    final stop = position + literal.length;
-    return stop <= buffer.length &&
-            equalsIgnoreAsciiCase(literal, buffer.substring(position, stop))
-        ? stop
-        : -1;
+  int fastParseOn(String buffer, int position) =>
+      _matchesAt(buffer, position) ? position + literal.length : -1;
+
+  @preferInline
+  @noBoundsChecks
+  bool _matchesAt(String buffer, int position) {
+    final length = literal.length;
+    if (position + length > buffer.length) return false;
+    for (var i = 0; i < length; i++) {
+      final a = literal.codeUnitAt(i);
+      final b = buffer.codeUnitAt(position + i);
+      if (a == b) continue;
+      final lower = a | 0x20;
+      if (0x61 <= lower && lower <= 0x7a && lower == (b | 0x20)) continue;
+      return false;
+    }
+    return true;
   }
 
   @override
