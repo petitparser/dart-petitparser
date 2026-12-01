@@ -2,11 +2,19 @@
 
 ## 7.2.0 (Unpublished)
 
+- Dart 3.14 requirement.
 - Add generic streaming and iteration infrastructure (`package:petitparser/stream.dart`):
   - `parseIterable` on `Parser` for pull-based lazy sequence matching with contiguous, scanned, and delimiter-accelerated modes.
   - `parseStream` and `parseStreamChunks` on `Parser` and `parseWith` on `Stream<String>` for progressive and chunked asynchronous parsing.
   - Standard `Converter` support via `toConverter` (`ParseDecoder`) and `ParseDecoderSink` for chunked stream conversion with rolling carry buffers and delimiter lookahead disambiguation.
   - Zero-allocation candidate fast parsing and SIMD-accelerated delimiter searching.
+- Add `ignoreCase` support to `range`, and optimize `noneOf` and `StringIgnoreCaseParser`.
+- Add class modifiers (`base`, `final`, `abstract final`, `abstract interface`) to public types and rename `AcceptParser` to `AcceptParserExtension`.
+- Fix cyclic parser equality (`Parser.isEqualTo`) and reference dereferencing.
+- Fix recursive `profile()` accounting and cache `TraceEvent.level`.
+- Fix parser equality, immutability, types, and infinite-loop assertions.
+- Fix reflection analysis, path search, linting, and optimization rules.
+- Fix operator precedence for prefix operators and exponentiation in `ExpressionBuilder` documentation and `example/calc.dart`.
 
 ## 7.1.0
 
