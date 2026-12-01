@@ -62,7 +62,9 @@ Parser<R> trace<R>(
 }
 
 /// Encapsulates the entry and exit data around a parser trace.
-abstract class TraceEvent {
+abstract final class TraceEvent {
+  const new _();
+
   /// The parent trace event.
   TraceEvent? get parent;
 
@@ -76,15 +78,13 @@ abstract class TraceEvent {
   Result<dynamic>? get result;
 
   /// The nesting level of this event.
-  int get level => switch (parent) {
-    final parent? => parent.level + 1,
-    null => 0,
-  };
+  int get level;
 }
 
-class _TraceEvent extends TraceEvent {
+final class _TraceEvent extends TraceEvent {
   new(this.parent, this.parser, this.context, [this.result])
-    : level = parent == null ? 0 : parent.level + 1;
+    : level = parent == null ? 0 : parent.level + 1,
+      super._();
 
   @override
   final TraceEvent? parent;

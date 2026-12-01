@@ -23,7 +23,7 @@ import '../parser/utils/failure_joiner.dart';
 /// ```
 ///
 /// Based on https://stackoverflow.com/a/56926044/82303.
-class Indent {
+final class Indent {
   /// Creates an indentation handler with an optional indentation [parser] and
   /// error [message].
   new({Parser<String>? parser, String? message})

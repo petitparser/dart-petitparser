@@ -63,7 +63,9 @@ Parser<R> profile<R>(
 }
 
 /// Encapsulates the data around a parser profile.
-abstract class ProfileFrame {
+abstract final class ProfileFrame {
+  const new _();
+
   /// The parser of this frame.
   Parser get parser;
 
@@ -74,8 +76,8 @@ abstract class ProfileFrame {
   Duration get elapsed;
 }
 
-class _ProfileFrame extends ProfileFrame {
-  new(this.parser);
+final class _ProfileFrame extends ProfileFrame {
+  new(this.parser) : super._();
 
   int nesting = 0;
   final stopwatch = Stopwatch();

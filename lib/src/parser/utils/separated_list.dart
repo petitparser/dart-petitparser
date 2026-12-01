@@ -1,7 +1,7 @@
 import 'dart:math';
 
 /// A list of [elements] and its [separators].
-class SeparatedList<R, S> {
+final class SeparatedList<R, S> {
   new(this.elements, this.separators)
     : assert(
         max(0, elements.length - 1) == separators.length,

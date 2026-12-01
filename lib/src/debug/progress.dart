@@ -50,7 +50,9 @@ Parser<R> progress<R>(
 });
 
 /// Encapsulates the data around a parser progress.
-abstract class ProgressFrame {
+abstract final class ProgressFrame {
+  const new _();
+
   /// The parser of this frame.
   Parser get parser;
 
@@ -61,8 +63,8 @@ abstract class ProgressFrame {
   int get position => context.position;
 }
 
-class _ProgressFrame extends ProgressFrame {
-  new(this.parser, this.context);
+final class _ProgressFrame extends ProgressFrame {
+  new(this.parser, this.context) : super._();
 
   @override
   final Parser parser;

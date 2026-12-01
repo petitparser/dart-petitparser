@@ -6,7 +6,7 @@ import 'token.dart';
 
 /// An immutable parse context.
 @immutable
-class Context {
+base class Context {
   /// Creates a [Context] at [position] in the [buffer].
   @preferInline
   const new(this.buffer, this.position);

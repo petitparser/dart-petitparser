@@ -10,7 +10,7 @@ import 'result.dart';
 import 'utils.dart';
 
 /// Models a group of operators of the same precedence.
-class ExpressionGroup<T> {
+final class ExpressionGroup<T> {
   @internal
   new(this._loopback);
 

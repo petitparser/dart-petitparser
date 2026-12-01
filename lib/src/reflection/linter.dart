@@ -30,7 +30,7 @@ abstract class LinterRule {
 
 /// Encapsulates a single linter issue.
 @immutable
-class LinterIssue {
+final class LinterIssue {
   /// Constructs a new linter issue.
   const new(this.rule, this.parser, this.description);
 

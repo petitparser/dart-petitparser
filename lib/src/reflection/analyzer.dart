@@ -8,7 +8,7 @@ import 'internal/path.dart';
 import 'iterable.dart';
 
 /// Helper to reflect on properties of a grammar.
-class Analyzer {
+final class Analyzer {
   /// Constructs an analyzer on the parser graph starting at [root].
   new(this.root);
 
