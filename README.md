@@ -456,10 +456,21 @@ For incremental, lazy, and chunked processing across streams or large text input
 
 - `parser.parseIterable(input)`: Lazily yields parsed tokens from a string as an `Iterable`.
 - `parser.parseStream(input)`: Emits parsed results as an asynchronous `Stream`.
-- `parser.parseStreamChunks(stream)`: Transforms a chunked `Stream<String>` (e.g. from network sockets or files) into parsed elements, carrying partial tokens across chunk boundaries.
-- `parser.toConverter()`: Produces a standard Dart `Converter<String, List<R>>` for chunked stream pipelines.
+- `parser.parseStreamChunks(stream)` / `stream.parseWith(parser)`: Transforms a chunked `Stream<String>` (e.g. from network sockets or files) into parsed elements across chunk boundaries.
+- `parser.toConverter()`: Produces a standard Dart `Converter<String, List<R>>` (`ParseDecoder`) for chunked stream pipelines.
 
-Candidate selection can be accelerated with `delimiter:` to skip irrelevant input rapidly and recover from false alarms.
+Matches are parsed contiguously, and unmatched input triggers `onError` or throws a `ParserException`. Tokens meant to span chunk boundaries should have an explicit closing boundary, as greedy parsers emit as soon as they succeed at the end of a chunk:
+
+```dart
+import 'package:petitparser/petitparser.dart';
+import 'package:petitparser/stream.dart';
+
+final tag = seq3(char('<'), word().plus(), char('>')).flatten();
+final chunks = Stream.fromIterable(['<al', 'pha><be', 'ta>']);
+final results = await chunks.parseWith(tag).toList();
+
+print(results); // ['<alpha>', '<beta>']
+```
 
 ### 🩺 Grammar Linter
 

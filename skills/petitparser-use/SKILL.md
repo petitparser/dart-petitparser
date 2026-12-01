@@ -81,6 +81,36 @@ final numbers = integer.allMatches('item 10 costs \$25 and 99 cents');
   - Automatically advances through the input, skipping non-matching characters until a match is found.
   - Set `overlapping: true` to attempt matches at every consecutive index rather than advancing past matched tokens.
 
+### Streaming & Chunked Parsing (`package:petitparser/stream.dart`)
+
+Use `package:petitparser/stream.dart` instead of `allMatches()` when you need lazy contiguous token iteration, `Stream<String>` chunk-boundary buffering, or `Converter<String, List<R>>` pipelines (for non-contiguous string scanning, use `allMatches()`):
+
+- **In-memory iteration & async streams**:
+  - `parser.parseIterable(input, {onMatch, onError, onClose})`
+  - `parser.parseStream(input, {onMatch, onError, onClose})`
+  - `ParseIterator<R>` for direct `Iterator<R>` wrappers over in-memory strings.
+- **Chunked `Stream<String>` pipelines**:
+  - `parser.parseStreamChunks(stream, {onMatch, onError, onClose})` or `stream.parseWith(parser, {onMatch, onError, onClose})`
+  - `parser.toConverter({onMatch, onError, onClose})` (`ParseDecoder`) and `ParseDecoderSink` for `Stream.transform(...)` pipelines.
+
+Matches are parsed contiguously; unmatched input invokes `onError` or throws `ParserException`. To skip noise or comments in a stream, model them explicitly in a choice parser with `.trim()` or an explicit skipping branch and filter the parsed values.
+
+```dart
+import 'package:petitparser/petitparser.dart';
+import 'package:petitparser/stream.dart';
+
+final tag = seq3(char('<'), word().plus(), char('>')).flatten();
+final chunks = Stream.fromIterable(['<al', 'pha><be', 'ta>']);
+final results = await chunks.parseWith(tag).toList();
+// results == ['<alpha>', '<beta>']
+```
+
+- **Chunk-Boundary Grammar Rules**:
+  - Parsers that succeed at the end of a non-final chunk (e.g. `letter().plus()`) emit immediately without waiting for subsequent chunks. Give multi-chunk tokens an explicit closing delimiter (e.g. `'}'`, `'>'`, `';'`).
+  - Avoid bare catch-all fallbacks (e.g. `any()`) after multi-chunk tokens in a choice grammar, as they consume the opening prefix of a truncated token at chunk boundaries; disambiguate skipped branches with a positive non-matching character.
+  - Never append `.end()` to parsers used in chunked streaming (`endOfInput()` triggers at each chunk boundary).
+  - In chunked `onMatch` / `onError` callbacks, `start`, `stop`, and `Failure.position` are global stream offsets, while `buffer` is only the active chunk window—do not index `buffer` with those offsets.
+
 ### Dart Standard Library `Pattern` Interoperability
 
 Convert any parser into a standard Dart `Pattern` using `toPattern()`:
