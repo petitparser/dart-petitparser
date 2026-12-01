@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 /// Abstract class for character predicates.
 @immutable
 abstract class CharacterPredicate {
+  /// Constructs a [CharacterPredicate].
   const new();
 
   /// Tests if the [charCode] satisfies the predicate.

@@ -13,6 +13,7 @@ Parser<int> position() => PositionParser();
 
 /// A parser that reports the current input position.
 class PositionParser extends Parser<int> {
+  /// Constructs a [PositionParser].
   new();
 
   @override

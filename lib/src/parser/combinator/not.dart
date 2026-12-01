@@ -7,6 +7,7 @@ import '../character/any.dart';
 import 'delegate.dart';
 import 'skip.dart';
 
+/// Extension on [Parser] for negative lookahead and character negation.
 extension NotParserExtension<R> on Parser<R> {
   /// Returns a parser (logical not-predicate) that succeeds with the [Failure]
   /// whenever the receiver fails, but never consumes input.
@@ -34,6 +35,7 @@ extension NotParserExtension<R> on Parser<R> {
 /// The not-predicate, a parser that succeeds whenever its delegate does not,
 /// but consumes no input.
 class NotParser<R> extends DelegateParser<R, Failure> {
+  /// Constructs a [NotParser] failing with [message] when `delegate` succeeds.
   new(super.delegate, this.message);
 
   /// Error message to annotate parse failures with.

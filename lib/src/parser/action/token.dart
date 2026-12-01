@@ -6,6 +6,7 @@ import '../../core/result.dart';
 import '../../core/token.dart';
 import '../combinator/delegate.dart';
 
+/// Extension on [Parser] to wrap results in a [Token].
 extension TokenParserExtension<R> on Parser<R> {
   /// Returns a parser that returns a [Token].
   ///
@@ -21,6 +22,7 @@ extension TokenParserExtension<R> on Parser<R> {
 
 /// A parser that creates a token of the result its delegate parses.
 class TokenParser<R> extends DelegateParser<R, Token<R>> {
+  /// Constructs a [TokenParser] wrapping `delegate` results in a [Token].
   new(super.delegate);
 
   @override

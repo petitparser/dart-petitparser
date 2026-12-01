@@ -17,6 +17,7 @@ Parser<R> epsilonWith<R>(R result) => EpsilonParser<R>(result);
 
 /// A parser that consumes nothing and succeeds.
 class EpsilonParser<R> extends Parser<R> {
+  /// Constructs an [EpsilonParser] returning [result].
   new(this.result);
 
   /// Value to be returned when the parser is activated.

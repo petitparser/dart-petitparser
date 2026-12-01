@@ -14,6 +14,7 @@ typedef ContinuationHandler<R, S> = Result<S> Function(
 /// Continuation function of the [ContinuationHandler].
 typedef ContinuationFunction<R> = Result<R> Function(Context context);
 
+/// Extension on [Parser] to intercept activation with a continuation handler.
 extension ContinuationParserExtension<R> on Parser<R> {
   /// Returns a parser that when activated captures a continuation function
   /// and passes it together with the current context into the handler.
@@ -42,6 +43,7 @@ extension ContinuationParserExtension<R> on Parser<R> {
 /// Continuation parser that when activated captures a continuation function
 /// and passes it together with the current context into the handler.
 class ContinuationParser<R, S> extends DelegateParser<R, S> {
+  /// Constructs a [ContinuationParser] with `delegate` and [handler].
   new(super.delegate, this.handler);
 
   /// Activation handler of the continuation.

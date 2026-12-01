@@ -32,7 +32,7 @@ Alternatively import the more specific packages:
 
 ### Predicate Matchers
 
-- `pattern('0-9a-fA-F')`: Character class range/set syntax. Supports negation prefix (`pattern('^0-9')`), `unicode: true`, and custom error `message:`.
+- `pattern('0-9a-fA-F')`: Character class range/set syntax. Supports negation prefix (`pattern('^0-9')`), `ignoreCase: true`, `unicode: true`, and custom error `message:`.
 - `anyOf('+-*/')`: Matches any single character in the string. Supports `ignoreCase: true`, `unicode: true`, and custom error `message:`.
 - `noneOf('\r\n')`: Matches any single character not in the string. Supports `ignoreCase: true`, `unicode: true`, and custom error `message:`.
 

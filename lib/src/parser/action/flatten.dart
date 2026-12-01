@@ -5,6 +5,7 @@ import '../../core/parser.dart';
 import '../../core/result.dart';
 import '../combinator/delegate.dart';
 
+/// Extension on [Parser] to flatten parsed output into a [String].
 extension FlattenParserExtension on Parser {
   /// Returns a parser that discards the result of the receiver and answers
   /// the sub-string its delegate consumes.
@@ -23,6 +24,7 @@ extension FlattenParserExtension on Parser {
 /// A parser that discards the result of the delegate and answers the
 /// sub-string its delegate consumes.
 class FlattenParser extends DelegateParser<void, String> {
+  /// Constructs a [FlattenParser] with `delegate` and optional error [message].
   new(super.delegate, [this.message]);
 
   /// Error message to indicate parse failures with.

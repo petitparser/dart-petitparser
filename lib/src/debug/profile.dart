@@ -18,8 +18,8 @@ import '../shared/types.dart';
 /// prints the following output:
 ///
 /// ```text
-///      1  2006  SequenceParser
-///      1   697  PossessiveRepeatingParser[0..*]
+///      1  2006  SequenceParser<dynamic>
+///      1   697  PossessiveRepeatingParser<String>[0..*]
 ///     11   406  SingleCharacterParser[letter or digit expected]
 ///      1   947  SingleCharacterParser[letter expected]
 /// ```

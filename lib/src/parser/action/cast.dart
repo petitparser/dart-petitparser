@@ -17,6 +17,7 @@ extension CastParserExtension<R> on Parser<R> {
 
 /// A parser that casts a [Result] to a `Result<S>`.
 class CastParser<R, S> extends DelegateParser<R, S> {
+  /// Constructs a [CastParser] delegating to `delegate`.
   new(super.delegate);
 
   @override

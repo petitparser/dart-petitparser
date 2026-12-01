@@ -5,6 +5,7 @@ import '../../core/parser.dart';
 import '../../core/result.dart';
 import '../combinator/skip.dart';
 
+/// Extension on [Parser] to match the end of input.
 extension EndOfInputParserExtension<R> on Parser<R> {
   /// Returns a parser that succeeds only if the receiver consumes the complete
   /// input, otherwise return a failure with the optional [message].
@@ -24,6 +25,7 @@ Parser<void> endOfInput({String message = 'end of input expected'}) =>
 
 /// A parser that succeeds at the end of input.
 class EndOfInputParser extends Parser<void> {
+  /// Constructs an [EndOfInputParser] failing with [message].
   new(this.message);
 
   /// Error message to annotate parse failures with.

@@ -18,6 +18,7 @@ export 'generated/sequence_7.dart';
 export 'generated/sequence_8.dart';
 export 'generated/sequence_9.dart';
 
+/// Extension on [Parser] for sequential combinators.
 extension SequenceParserExtension<R1> on Parser<R1> {
   /// Returns a parser that accepts the receiver followed by [other].
   ///
@@ -75,6 +76,7 @@ extension SequenceParserExtension<R1> on Parser<R1> {
       SequenceParser2<R1, R2>(this, other);
 }
 
+/// Extension on [Iterable] of [Parser]s to build a sequence.
 extension SequenceIterableExtension<R> on Iterable<Parser<R>> {
   /// Combines this iterable of parsers into a single [SequenceParser].
   ///
@@ -97,6 +99,7 @@ extension SequenceIterableExtension<R> on Iterable<Parser<R>> {
 /// A parser that parses a sequence of parsers.
 class SequenceParser<R> extends ListParser<R, List<R>>
     implements SequentialParser {
+  /// Constructs a [SequenceParser] from `children`.
   new(super.children);
 
   @override

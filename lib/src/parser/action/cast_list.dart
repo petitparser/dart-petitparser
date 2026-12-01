@@ -5,6 +5,7 @@ import '../../core/parser.dart';
 import '../../core/result.dart';
 import '../combinator/delegate.dart';
 
+/// Extension on [Parser] to cast list results.
 extension CastListParserExtension<R> on Parser<R> {
   /// Returns a parser that casts itself to `Parser<List<S>>`.
   ///
@@ -18,6 +19,7 @@ extension CastListParserExtension<R> on Parser<R> {
 
 /// A parser that casts a `Result<List>` to a `Result<List<S>>`.
 class CastListParser<R, S> extends DelegateParser<R, List<S>> {
+  /// Constructs a [CastListParser] delegating to `delegate`.
   new(super.delegate);
 
   @override

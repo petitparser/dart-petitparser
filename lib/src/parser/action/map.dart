@@ -6,6 +6,7 @@ import '../../core/result.dart';
 import '../../shared/types.dart';
 import '../combinator/delegate.dart';
 
+/// Extension on [Parser] to transform parsed results.
 extension MapParserExtension<R> on Parser<R> {
   /// Returns a parser that evaluates a [callback] as the production action
   /// on success of the receiver.
@@ -27,6 +28,7 @@ extension MapParserExtension<R> on Parser<R> {
 /// A parser that performs a transformation with a given function on the
 /// successful parse result of the delegate.
 class MapParser<R, S> extends DelegateParser<R, S> {
+  /// Constructs a [MapParser] applying [callback] to `delegate` results.
   new(super.delegate, this.callback, {this.hasSideEffects = false});
 
   /// The production action to be called.

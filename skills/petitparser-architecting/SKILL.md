@@ -210,7 +210,7 @@ Strongly prefer pure, functional parsers without side-effects:
 
 #### State Rollback Workaround (Learnings from `Indent`)
 
-If external state is strictly unavoidable (as in [`Indent`](package:petitparser/indent.dart)):
+If external state is strictly unavoidable (as in `Indent` from `package:petitparser/indent.dart`):
 
 1. **Never use naive symmetric sequences**: `seq3(before, body, after)` leaves state corrupted when `body` fails because `after` is never reached.
 2. **Encapsulate rollback in a choice**: Wrap `body` in a `ChoiceParser` with `failureJoiner: selectFirst` so the fallback alternative runs `after` and fails with the original error:
@@ -225,7 +225,7 @@ Parser<R> scoped<R>(Parser<void> before, Parser<R> body, Parser<void> after) =>
 - **Success**: `body` matches; trailing `after` performs normal exit cleanup.
 - **Failure**: Choice executes `failure<R>().skip(before: after)`, restoring state via `after` while `selectFirst` preserves the original error position and message from `body`.
 
-In [`Indent`](package:petitparser/indent.dart), this pattern is built directly into [`Indent.during`]. Combine `indent.same` to verify line indentation and `indent.during` to scope indented blocks.
+In `Indent` (`package:petitparser/indent.dart`), this pattern is built directly into `Indent.during`. Combine `indent.same` to verify line indentation and `indent.during` to scope indented blocks.
 
 ### Direct Value Synthesis vs. AST Construction
 

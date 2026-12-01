@@ -65,6 +65,7 @@ extension RecordOfParsersExtension7<R1, R2, R3, R4, R5, R6, R7>
 class SequenceParser7<R1, R2, R3, R4, R5, R6, R7>
     extends Parser<(R1, R2, R3, R4, R5, R6, R7)>
     implements SequentialParser {
+  /// Constructs a [SequenceParser7] from the given parsers.
   new(
     this.parser1,
     this.parser2,

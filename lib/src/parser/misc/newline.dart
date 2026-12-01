@@ -14,6 +14,7 @@ Parser<String> newline({String message = 'newline expected'}) =>
 
 /// A parser that consumes newlines platform independently.
 class NewlineParser extends Parser<String> {
+  /// Constructs a [NewlineParser] failing with [message].
   new(this.message);
 
   /// Error message to annotate parse failures with.

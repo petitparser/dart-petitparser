@@ -8,6 +8,7 @@ import 'limited.dart';
 import 'possessive.dart';
 import 'unbounded.dart';
 
+/// Extension on [Parser] for greedy limited repetition.
 extension GreedyRepeatingParserExtension<R> on Parser<R> {
   /// Returns a parser that parses the receiver zero or more times until it
   /// reaches a [limit].
@@ -61,6 +62,7 @@ extension GreedyRepeatingParserExtension<R> on Parser<R> {
 /// It aggressively consumes as much input as possible and then backtracks to
 /// meet the 'limit' condition.
 class GreedyRepeatingParser<R> extends LimitedRepeatingParser<R> {
+  /// Constructs a [GreedyRepeatingParser] with `parser`, `limit`, `min`, and `max`.
   new(super.parser, super.limit, super.min, super.max);
 
   @override

@@ -6,6 +6,7 @@ import '../character/pattern.dart';
 import '../misc/epsilon.dart';
 import 'string.dart';
 
+/// Extension on [String] to convert string literals and patterns to parsers.
 extension ToParserStringExtension on String {
   /// Converts this string to a corresponding parser.
   ///

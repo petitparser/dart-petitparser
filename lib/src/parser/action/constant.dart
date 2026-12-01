@@ -5,6 +5,7 @@ import '../../core/parser.dart';
 import '../../core/result.dart';
 import '../combinator/delegate.dart';
 
+/// Extension on [Parser] to return a constant value.
 extension ConstantParserExtension<R> on Parser<R> {
   /// Returns a parser that returns a constant value.
   ///
@@ -16,6 +17,7 @@ extension ConstantParserExtension<R> on Parser<R> {
 
 /// A parser that returns a constant value.
 class ConstantParser<R, S> extends DelegateParser<R, S> {
+  /// Constructs a [ConstantParser] returning [value] on success of `delegate`.
   new(super.delegate, this.value);
 
   /// Constant value returned on success.

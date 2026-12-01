@@ -8,6 +8,7 @@ import 'repeating.dart';
 /// Subclasses provide repeating behavior as typically seen in regular
 /// expression implementations (non-blind).
 abstract class LimitedRepeatingParser<R> extends RepeatingParser<R, List<R>> {
+  /// Constructs a [LimitedRepeatingParser] with `delegate`, [limit], `min`, and `max`.
   new(Parser<R> delegate, this.limit, int min, int max)
     : super(delegate, min, max);
 

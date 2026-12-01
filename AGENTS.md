@@ -58,4 +58,4 @@
 - Use the Dart `checks` framework (`package:checks` and `package:test/scaffolding.dart`, avoid `package:test/expect.dart`) to assert expected behavior (e.g., `check(result).equals('expected')`, `check(list).isEmpty()`).
 - Create reusable domain specific checks where it makes sense.
 - Group tests by functionality using `group('description', () { ... })`. Avoid declaring a single top-level group in a file.
-- All unit tests must pass, both with the VM and JavaScript (run `dart test --platform=vm,node`).
+- All unit tests must pass across all supported platforms (`dart test --platform=vm,chrome,node` and `dart test --platform=chrome --compiler=dart2wasm`).

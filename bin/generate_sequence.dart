@@ -133,6 +133,9 @@ Future<void> generateImplementation(int index) async {
     'implements SequentialParser {',
   );
   out.writeln(
+    '/// Constructs a [SequenceParser$index] from the given parsers.',
+  );
+  out.writeln(
     'new('
     '${parserNames.map((each) => 'this.$each').join(', ')});',
   );

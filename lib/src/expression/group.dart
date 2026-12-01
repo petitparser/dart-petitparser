@@ -11,6 +11,7 @@ import 'utils.dart';
 
 /// Models a group of operators of the same precedence.
 final class ExpressionGroup<T> {
+  /// Constructs an [ExpressionGroup] with a [Parser] loopback reference.
   @internal
   new(this._loopback);
 

@@ -8,6 +8,7 @@ import '../../core/result.dart';
 /// any implementation of [Pattern], but can lead to very inefficient parsers
 /// when not used carefully.
 class PatternParser extends Parser<Match> {
+  /// Constructs a [PatternParser] matching [pattern] or failing with [message].
   new(this.pattern, this.message);
 
   /// The [Pattern] matcher this parser uses.

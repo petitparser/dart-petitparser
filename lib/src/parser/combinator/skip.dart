@@ -7,6 +7,7 @@ import '../../parser/misc/epsilon.dart';
 import '../utils/sequential.dart';
 import 'delegate.dart';
 
+/// Extension on [Parser] to skip parsers before and after it.
 extension SkipParserExtension<R> on Parser<R> {
   /// Returns a parser that consumes input [before] and [after] the receiver,
   /// but discards the parse results of [before] and [after] and only returns
@@ -25,6 +26,7 @@ extension SkipParserExtension<R> on Parser<R> {
 /// A parser that silently consumes input of another parser before and after
 /// its delegate.
 class SkipParser<R> extends DelegateParser<R, R> implements SequentialParser {
+  /// Constructs a [SkipParser] consuming [before] and [after] around `delegate`.
   new(super.delegate, {required this.before, required this.after});
 
   /// Parser that consumes input before [delegate].

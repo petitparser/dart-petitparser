@@ -10,6 +10,7 @@ import '../predicate/single_character.dart';
 import 'possessive.dart';
 import 'unbounded.dart';
 
+/// Extension on `Parser<String>` for fast repeating character parsers.
 extension RepeatingCharacterParserExtension on Parser<String> {
   /// Returns a parser that accepts the receiver zero or more times.
   ///
@@ -83,6 +84,7 @@ extension RepeatingCharacterParserExtension on Parser<String> {
 /// A parser that repeatedly parses between [min] and [max] characters
 /// matching [predicate].
 class RepeatingCharacterParser extends Parser<String> {
+  /// Constructs a [RepeatingCharacterParser] matching [predicate] between [min] and [max] times.
   new(this.predicate, this.message, this.min, this.max)
     : assert(0 <= min, 'min must be at least 0, but got $min'),
       assert(min <= max, 'max must be at least $min, but got $max');

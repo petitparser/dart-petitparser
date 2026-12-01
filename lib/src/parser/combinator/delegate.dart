@@ -3,6 +3,7 @@ import '../../core/parser.dart';
 /// An abstract parser that delegates to a parser of type [T] and returns a
 /// result of type [R].
 abstract class DelegateParser<T, R> extends Parser<R> {
+  /// Constructs a [DelegateParser] wrapping [delegate].
   new(this.delegate);
 
   /// The parser this parser delegates to.

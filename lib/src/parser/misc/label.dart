@@ -6,6 +6,7 @@ import '../../core/result.dart';
 import '../../parser/utils/labeled.dart';
 import '../combinator/delegate.dart';
 
+/// Extension on [Parser] to attach a debug label.
 extension LabelParserExtension<R> on Parser<R> {
   /// Returns a parser that simply defers to its delegate, but that
   /// has a [label] for debugging purposes.
@@ -19,6 +20,7 @@ extension LabelParserExtension<R> on Parser<R> {
 /// A parser that always defers to its delegate, but that also holds a label
 /// for debugging purposes.
 class LabelParser<R> extends DelegateParser<R, R> implements LabeledParser<R> {
+  /// Constructs a [LabelParser] wrapping `delegate` with [label].
   new(super.delegate, this.label);
 
   /// Label of this parser.

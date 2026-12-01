@@ -5,6 +5,7 @@ import '../../core/parser.dart';
 import '../../core/result.dart';
 import 'delegate.dart';
 
+/// Extension on [Parser] for positive lookahead predicates.
 extension AndParserExtension<R> on Parser<R> {
   /// Returns a parser (logical and-predicate) that succeeds whenever the
   /// receiver does, but never consumes input.
@@ -20,6 +21,7 @@ extension AndParserExtension<R> on Parser<R> {
 /// The and-predicate, a parser that succeeds whenever its delegate does, but
 /// does not consume the input stream.
 class AndParser<R> extends DelegateParser<R, R> {
+  /// Constructs an [AndParser] with positive lookahead on `delegate`.
   new(super.delegate);
 
   @override

@@ -81,6 +81,7 @@ extension RecordOfParsersExtension9<R1, R2, R3, R4, R5, R6, R7, R8, R9>
 class SequenceParser9<R1, R2, R3, R4, R5, R6, R7, R8, R9>
     extends Parser<(R1, R2, R3, R4, R5, R6, R7, R8, R9)>
     implements SequentialParser {
+  /// Constructs a [SequenceParser9] from the given parsers.
   new(
     this.parser1,
     this.parser2,

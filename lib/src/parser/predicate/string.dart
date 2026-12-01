@@ -27,6 +27,7 @@ Parser<String> string(
 
 /// A parser for a literal string.
 class StringParser extends Parser<String> {
+  /// Constructs a [StringParser] matching [literal] or failing with [message].
   new(this.literal, this.message);
 
   /// The literal to match.
@@ -63,6 +64,7 @@ class StringParser extends Parser<String> {
 
 /// A parser for a literal string, case-insensitive.
 class StringIgnoreCaseParser extends StringParser {
+  /// Constructs a [StringIgnoreCaseParser] matching `input` case-insensitively.
   new(super.input, super.message);
 
   @override

@@ -4,6 +4,7 @@ import 'unbounded.dart';
 /// An abstract parser that repeatedly parses between 'min' and 'max' instances
 /// of its delegate.
 abstract class RepeatingParser<T, R> extends DelegateParser<T, R> {
+  /// Constructs a [RepeatingParser] repeating `parser` between [min] and [max] times.
   new(super.parser, this.min, this.max)
     : assert(0 <= min, 'min must be at least 0, but got $min'),
       assert(min <= max, 'max must be at least $min, but got $max');

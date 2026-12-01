@@ -5,6 +5,7 @@ import '../../core/parser.dart';
 import '../../core/result.dart';
 import '../combinator/delegate.dart';
 
+/// Extension on [Parser] to pick an element from a parsed list.
 extension PickParserExtension<R> on Parser<List<R>> {
   /// Returns a parser that transforms a successful parse result by returning
   /// the element at [index] of a list.
@@ -21,6 +22,7 @@ extension PickParserExtension<R> on Parser<List<R>> {
 /// A parser that performs a transformation with a given function on the
 /// successful parse result of the delegate.
 class PickParser<R> extends DelegateParser<List<R>, R> {
+  /// Constructs a [PickParser] selecting element [index] from `delegate` results.
   new(super.delegate, this.index);
 
   /// Indicates which element to return from the parsed list.

@@ -19,9 +19,9 @@ import '../shared/types.dart';
 /// prints the following output:
 ///
 /// ```text
-/// * SequenceParser
+/// * SequenceParser<dynamic>
 /// * SingleCharacterParser[letter expected]
-/// ** PossessiveRepeatingParser[0..*]
+/// ** PossessiveRepeatingParser<String>[0..*]
 /// ** SingleCharacterParser[letter or digit expected]
 /// *** SingleCharacterParser[letter or digit expected]
 /// **** SingleCharacterParser[letter or digit expected]

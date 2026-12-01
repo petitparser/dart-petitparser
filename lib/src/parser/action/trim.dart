@@ -8,6 +8,7 @@ import '../character/whitespace.dart';
 import '../combinator/delegate.dart';
 import '../utils/sequential.dart';
 
+/// Extension on [Parser] to trim surrounding input.
 extension TrimmingParserExtension<R> on Parser<R> {
   /// Returns a parser that consumes input before and after the receiver,
   /// discards the excess input and only returns the result of the receiver.
@@ -27,6 +28,7 @@ extension TrimmingParserExtension<R> on Parser<R> {
 /// its delegate.
 class TrimmingParser<R> extends DelegateParser<R, R>
     implements SequentialParser {
+  /// Constructs a [TrimmingParser] trimming [left] and [right] around `delegate`.
   new(super.delegate, this.left, this.right);
 
   /// Parser that consumes input before the delegate.

@@ -6,6 +6,7 @@ import '../../core/parser.dart';
 import '../../core/result.dart';
 import '../combinator/delegate.dart';
 
+/// Extension on [Parser] to permute parsed list elements.
 extension PermuteParserExtension<R> on Parser<List<R>> {
   /// Returns a parser that transforms a successful parse result by returning
   /// the permuted elements at [indexes] of a list.
@@ -23,6 +24,7 @@ extension PermuteParserExtension<R> on Parser<List<R>> {
 /// A parser that performs a transformation with a given function on the
 /// successful parse result of the delegate.
 class PermuteParser<R> extends DelegateParser<List<R>, List<R>> {
+  /// Constructs a [PermuteParser] selecting [indexes] from `delegate` results.
   new(super.delegate, List<int> indexes)
     : indexes = List<int>.of(indexes, growable: false);
 

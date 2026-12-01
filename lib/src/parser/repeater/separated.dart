@@ -8,6 +8,7 @@ import '../utils/sequential.dart';
 import 'repeating.dart';
 import 'unbounded.dart';
 
+/// Extension on [Parser] for separated repetition combinators.
 extension SeparatedRepeatingParserExtension<R> on Parser<R> {
   /// Returns a parser that consumes the receiver zero or more times separated
   /// by the [separator] parser.
@@ -75,6 +76,7 @@ extension SeparatedRepeatingParserExtension<R> on Parser<R> {
 class SeparatedRepeatingParser<R, S>
     extends RepeatingParser<R, SeparatedList<R, S>>
     implements SequentialParser {
+  /// Constructs a [SeparatedRepeatingParser] with `delegate`, [separator], `min`, and `max`.
   new(super.delegate, this.separator, super.min, super.max);
 
   /// Parser consuming input between the repeated elements.

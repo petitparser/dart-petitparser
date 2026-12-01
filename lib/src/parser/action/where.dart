@@ -6,6 +6,7 @@ import '../../core/result.dart';
 import '../../shared/types.dart';
 import '../combinator/delegate.dart';
 
+/// Extension on [Parser] to filter parsed values with a predicate.
 extension WhereParserExtension<R> on Parser<R> {
   /// Returns a parser that evaluates the [predicate] with the successful
   /// parse result.
@@ -44,6 +45,7 @@ typedef FailureFactory<R> = Result<R> Function(
 
 /// A parser that evaluates a predicate on the successful result of its delegate.
 class WhereParser<R> extends DelegateParser<R, R> {
+  /// Constructs a [WhereParser] checking [predicate] and reporting failures via [factory].
   new(super.parser, this.predicate, this.factory);
 
   /// Predicate tested against the successful result of [delegate].

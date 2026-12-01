@@ -6,6 +6,7 @@ import '../../core/result.dart';
 import 'repeating.dart';
 import 'unbounded.dart';
 
+/// Extension on [Parser] for possessive repetition combinators.
 extension PossessiveRepeatingParserExtension<R> on Parser<R> {
   /// Returns a parser that accepts the receiver zero or more times.
   ///
@@ -61,6 +62,7 @@ extension PossessiveRepeatingParserExtension<R> on Parser<R> {
 /// A greedy parser that repeatedly parses between 'min' and 'max' instances of
 /// its delegate.
 class PossessiveRepeatingParser<R> extends RepeatingParser<R, List<R>> {
+  /// Constructs a [PossessiveRepeatingParser] with `parser`, `min`, and `max`.
   new(super.parser, super.min, super.max);
 
   @override

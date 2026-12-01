@@ -82,6 +82,7 @@ import 'resolve.dart';
 /// ```
 @optionalTypeArgs
 abstract class GrammarDefinition<R> {
+  /// Constructs a [GrammarDefinition].
   const new();
 
   /// Returns the starting production of this definition.

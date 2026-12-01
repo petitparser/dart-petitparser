@@ -17,6 +17,7 @@ Parser<String> predicate(
 
 /// A parser for a literal satisfying a predicate.
 class PredicateParser extends Parser<String> {
+  /// Constructs a [PredicateParser] matching [length] characters satisfying [predicate].
   new(this.length, this.predicate, this.message)
     : assert(length > 0, 'length must be positive');
 

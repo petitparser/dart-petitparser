@@ -8,6 +8,7 @@ import 'limited.dart';
 import 'possessive.dart';
 import 'unbounded.dart';
 
+/// Extension on [Parser] for lazy limited repetition.
 extension LazyRepeatingParserExtension<R> on Parser<R> {
   /// Returns a parser that parses the receiver zero or more times until it
   /// reaches a [limit].
@@ -61,6 +62,7 @@ extension LazyRepeatingParserExtension<R> on Parser<R> {
 /// It limits its consumption to meet the 'limit' condition as early as
 /// possible.
 class LazyRepeatingParser<R> extends LimitedRepeatingParser<R> {
+  /// Constructs a [LazyRepeatingParser] with `parser`, `limit`, `min`, and `max`.
   new(super.parser, super.limit, super.min, super.max);
 
   @override

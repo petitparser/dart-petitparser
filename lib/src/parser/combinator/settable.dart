@@ -7,6 +7,7 @@ import '../combinator/delegate.dart';
 import '../misc/failure.dart';
 import '../utils/resolvable.dart';
 
+/// Extension on [Parser] to wrap it in a mutable [SettableParser].
 extension SettableParserExtension<R> on Parser<R> {
   /// Returns a parser that points to the receiver, but can be changed to point
   /// to something else at a later point in time.
@@ -36,6 +37,7 @@ SettableParser<R> undefined<R>({String message = 'undefined parser'}) =>
 /// point in time.
 class SettableParser<R> extends DelegateParser<R, R>
     implements ResolvableParser<R> {
+  /// Constructs a [SettableParser] initially delegating to `delegate`.
   new(super.delegate);
 
   /// Sets the receiver to delegate to [parser].

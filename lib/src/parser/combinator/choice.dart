@@ -7,6 +7,7 @@ import '../../shared/pragma.dart';
 import '../utils/failure_joiner.dart';
 import 'list.dart';
 
+/// Extension on [Parser] for ordered choice combinators.
 extension ChoiceParserExtension on Parser {
   /// Returns a parser that accepts the receiver or [other] (ordered choice).
   ///
@@ -64,6 +65,7 @@ extension ChoiceParserExtension on Parser {
   ChoiceParser<dynamic> operator |(Parser other) => or(other);
 }
 
+/// Extension on [Iterable] of [Parser]s to build an ordered choice.
 extension ChoiceIterableExtension<R> on Iterable<Parser<R>> {
   /// Combines this iterable of parsers into a single [ChoiceParser].
   ///
@@ -96,6 +98,7 @@ extension ChoiceIterableExtension<R> on Iterable<Parser<R>> {
 
 /// A parser that uses the first parser that succeeds.
 class ChoiceParser<R> extends ListParser<R, R> {
+  /// Constructs a [ChoiceParser] from `children` and an optional [failureJoiner].
   new(super.children, {FailureJoiner? failureJoiner})
     : assert(children.isNotEmpty, 'Choice parser cannot be empty'),
       failureJoiner = failureJoiner ?? selectLast;

@@ -5,6 +5,7 @@ import '../../core/parser.dart';
 import '../../core/result.dart';
 import 'delegate.dart';
 
+/// Extension on [Parser] for optional matching.
 extension OptionalParserExtension<R> on Parser<R> {
   /// Returns a new parser that accepts the receiver, if possible.
   ///
@@ -31,6 +32,7 @@ extension OptionalParserExtension<R> on Parser<R> {
 
 /// A parser that optionally parses its delegate, or answers `null`.
 class OptionalParser<R> extends DelegateParser<R, R> {
+  /// Constructs an [OptionalParser] returning [otherwise] when `delegate` fails.
   new(super.delegate, this.otherwise);
 
   /// The value returned if the [delegate] cannot be parsed.
