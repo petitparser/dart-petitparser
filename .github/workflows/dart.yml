@@ -35,6 +35,8 @@ jobs:
         run: dart test --platform vm
       - name: "Chrome Tests"
         run: dart test --platform chrome
+      - name: "Wasm Tests"
+        run: dart test --platform chrome --compiler dart2wasm
       - name: "Collect coverage"
         run: |
           dart pub global activate coverage
