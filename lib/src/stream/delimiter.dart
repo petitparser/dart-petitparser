@@ -34,7 +34,7 @@ class DelimiterSearcher {
       _overlap = _parserOverlap(delimiter, <Parser>{});
 
   /// The delimiter parser.
-  final Parser<dynamic> delimiter;
+  final Parser<void> delimiter;
 
   /// Precomputed literal string or single character for fast searching.
   final String? _literal;

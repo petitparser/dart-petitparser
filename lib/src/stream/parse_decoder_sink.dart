@@ -39,7 +39,7 @@ import 'delimiter.dart';
 /// sink.add('foo bar');
 /// sink.close();
 /// ```
-class ParseDecoderSink<R> extends StringConversionSinkBase {
+final class ParseDecoderSink<R> extends StringConversionSinkBase {
   /// Creates a [ParseDecoderSink] that outputs to [sink].
   ///
   /// If [delimiter] is provided, candidate match positions are located by
@@ -83,7 +83,7 @@ class ParseDecoderSink<R> extends StringConversionSinkBase {
   ///   position; any unmatched character triggers an error.
   /// - If [contiguous] is `false`, matching scans sequentially through the
   ///   input, advancing one character at a time until [parser] succeeds.
-  final Parser<dynamic>? delimiter;
+  final Parser<void>? delimiter;
 
   final DelimiterSearcher? _delimiterSearcher;
   final int _tailOverlap;

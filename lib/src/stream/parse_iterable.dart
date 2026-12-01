@@ -30,7 +30,7 @@ import 'delimiter.dart';
 /// print(iterable.toList()); // ['foo', 'bar', 'baz']
 /// ```
 @immutable
-class ParseIterable<R> extends Iterable<R> {
+final class ParseIterable<R> extends Iterable<R> {
   /// Creates a [ParseIterable] on [input] using [parser].
   ///
   /// If [delimiter] is provided, candidate match positions are located by
@@ -69,7 +69,7 @@ class ParseIterable<R> extends Iterable<R> {
   ///   position; any unmatched character triggers an error.
   /// - If [contiguous] is `false`, matching scans sequentially through the
   ///   input, advancing one character at a time until [parser] succeeds.
-  final Parser<dynamic>? delimiter;
+  final Parser<void>? delimiter;
 
   /// Whether matches must be adjacent without unparsed input between them.
   ///
@@ -91,7 +91,7 @@ class ParseIterable<R> extends Iterable<R> {
   final ParseCloseCallback? onClose;
 
   @override
-  Iterator<R> get iterator => ParseIterator<R>(
+  Iterator<R> get iterator => _ParseIterator<R>(
     parser,
     input,
     delimiter: delimiter,
@@ -103,8 +103,8 @@ class ParseIterable<R> extends Iterable<R> {
 }
 
 /// An [Iterator] that parses results of type [R] from an input [String].
-class ParseIterator<R> implements Iterator<R> {
-  /// Creates a [ParseIterator] on [input] using [parser].
+final class _ParseIterator<R> implements Iterator<R> {
+  /// Creates a [_ParseIterator] on [input] using [parser].
   new(
     this.parser,
     this.input, {
@@ -136,7 +136,7 @@ class ParseIterator<R> implements Iterator<R> {
   ///   position; any unmatched character triggers an error.
   /// - If [contiguous] is `false`, matching scans sequentially through the
   ///   input, advancing one character at a time until [parser] succeeds.
-  final Parser<dynamic>? delimiter;
+  final Parser<void>? delimiter;
 
   final DelimiterSearcher? _delimiterSearcher;
 

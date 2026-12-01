@@ -31,7 +31,7 @@ import 'parse_iterable.dart';
 /// print(decoder.convert('foo bar baz')); // ['foo', 'bar', 'baz']
 /// ```
 @immutable
-class ParseDecoder<R> extends Converter<String, List<R>> {
+final class ParseDecoder<R> extends Converter<String, List<R>> {
   /// Creates a [ParseDecoder] using [parser].
   ///
   /// If [delimiter] is provided, candidate match positions are located by
@@ -66,7 +66,7 @@ class ParseDecoder<R> extends Converter<String, List<R>> {
   ///   position; any unmatched character triggers an error.
   /// - If [contiguous] is `false`, matching scans sequentially through the
   ///   input, advancing one character at a time until [parser] succeeds.
-  final Parser<dynamic>? delimiter;
+  final Parser<void>? delimiter;
 
   /// Whether matches must be adjacent without unparsed input between them.
   ///

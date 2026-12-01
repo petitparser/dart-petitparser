@@ -383,6 +383,15 @@ void main() {
       check(results).deepEquals(['<-foo->']);
     });
 
+    test('parseStreamChunks doc example', () async {
+      final parser = seq3(char('<'), word().plus(), char('>')).flatten();
+      final chunks = Stream.fromIterable(['<al', 'pha> <be', 'ta>']);
+      final results = await parser
+          .parseStreamChunks(chunks, delimiter: char('<'))
+          .toList();
+      check(results).deepEquals(['<alpha>', '<beta>']);
+    });
+
     test('false alarm across chunk boundary before next valid entry', () async {
       final chunks = Stream.fromIterable([
         'some @invalid token that is not an entry ',

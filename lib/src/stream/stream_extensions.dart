@@ -28,7 +28,7 @@ extension StreamParserExtension<R> on Parser<R> {
   @useResult
   Iterable<R> parseIterable(
     String input, {
-    Parser<dynamic>? delimiter,
+    Parser<void>? delimiter,
     bool contiguous = true,
     ParseMatchCallback<R>? onMatch,
     ParseErrorCallback? onError,
@@ -66,7 +66,7 @@ extension StreamParserExtension<R> on Parser<R> {
   @useResult
   Stream<R> parseStream(
     String input, {
-    Parser<dynamic>? delimiter,
+    Parser<void>? delimiter,
     bool contiguous = true,
     ParseMatchCallback<R>? onMatch,
     ParseErrorCallback? onError,
@@ -96,17 +96,17 @@ extension StreamParserExtension<R> on Parser<R> {
   /// For example:
   ///
   /// ```dart
-  /// final parser = char('@').seq(word().plus()).flatten();
-  /// final chunks = Stream.fromIterable(['@al', 'pha @be', 'ta']);
+  /// final parser = seq3(char('<'), word().plus(), char('>')).flatten();
+  /// final chunks = Stream.fromIterable(['<al', 'pha> <be', 'ta>']);
   /// final results = await parser
-  ///     .parseStreamChunks(chunks, delimiter: char('@'))
+  ///     .parseStreamChunks(chunks, delimiter: char('<'))
   ///     .toList();
-  /// print(results); // ['@alpha', '@beta']
+  /// print(results); // ['<alpha>', '<beta>']
   /// ```
   @useResult
   Stream<R> parseStreamChunks(
     Stream<String> stream, {
-    Parser<dynamic>? delimiter,
+    Parser<void>? delimiter,
     bool contiguous = true,
     ParseMatchCallback<R>? onMatch,
     ParseErrorCallback? onError,
@@ -143,7 +143,7 @@ extension StreamParserExtension<R> on Parser<R> {
   /// ```
   @useResult
   ParseDecoder<R> toConverter({
-    Parser<dynamic>? delimiter,
+    Parser<void>? delimiter,
     bool contiguous = true,
     ParseMatchCallback<R>? onMatch,
     ParseErrorCallback? onError,
@@ -182,7 +182,7 @@ extension ParseStreamStringExtension on Stream<String> {
   @useResult
   Stream<R> parseWith<R>(
     Parser<R> parser, {
-    Parser<dynamic>? delimiter,
+    Parser<void>? delimiter,
     bool contiguous = true,
     ParseMatchCallback<R>? onMatch,
     ParseErrorCallback? onError,
