@@ -317,6 +317,15 @@ void main() {
       rec2.set(char('a') & rec2);
       check(rec1).isDeepEqualTo(rec2);
     });
+    test('isEqualTo with explicit seen set', () {
+      final p1 = char('a') & char('b');
+      final p2 = char('a') & char('b');
+      final p3 = char('a') & char('c');
+      final p4 = char('a') & char('b') & char('c');
+      check(p1.isEqualTo(p2, <Parser>{})).isTrue;
+      check(p1.isEqualTo(p3, <Parser>{})).isFalse;
+      check(p1.isEqualTo(p4, <Parser>{})).isFalse;
+    });
   });
   group('skip', () {
     final inner = digit();

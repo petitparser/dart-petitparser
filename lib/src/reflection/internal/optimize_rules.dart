@@ -86,10 +86,7 @@ class RemoveDuplicate extends OptimizeRule {
 
   @override
   void run<R>(Analyzer analyzer, Parser<R> parser, ReplaceParser<R> replace) {
-    final other = analyzer.parsers.firstWhere(
-      (each) => parser.isEqualTo(each),
-      orElse: () => parser,
-    );
+    final other = analyzer.parsers.firstWhere((each) => parser.isEqualTo(each));
     if (parser != other) {
       replace(parser, other as Parser<R>);
     }

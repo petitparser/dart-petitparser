@@ -1088,6 +1088,62 @@ void main() {
       check(errors.length).equals(1);
       check(closedAt).equals(3);
     });
+
+    test('PredicateParser delimiter split across chunk boundaries', () async {
+      final delim = predicate(3, (s) => s == '---', '--- expected');
+      final parser = delim.seq(word().plus()).flatten();
+      final chunks = Stream.fromIterable(['noise --', '-foo tail']);
+      final results = await parser
+          .parseStreamChunks(chunks, delimiter: delim)
+          .toList();
+      check(results).deepEquals(['---foo']);
+    });
+
+    test(
+      'sequence delimiter with ChoiceParser and BMP UnicodeCharacterParser',
+      () async {
+        final delim = seq2(
+          [string('--'), string('===')].toChoiceParser(),
+          char(':', unicode: true),
+        );
+        final parser = delim.then(word().plus()).flatten();
+        final chunks = Stream.fromIterable(['noise ==', '=:foo tail']);
+        final results = await parser
+            .parseStreamChunks(chunks, delimiter: delim)
+            .toList();
+        check(results).deepEquals(['===:foo']);
+      },
+    );
+
+    test(
+      'scanned chunked stream with UnicodeCharacterParser and NewlineParser',
+      () async {
+        final bmpResults = await char('a', unicode: true)
+            .parseStreamChunks(
+              Stream.fromIterable(['x', 'a', 'y']),
+              contiguous: false,
+            )
+            .toList();
+        check(bmpResults).deepEquals(['a']);
+
+        final emojiResults = await char('🙄', unicode: true)
+            .parseStreamChunks(
+              Stream.fromIterable(['x\uD83D', '\uDE44y']),
+              contiguous: false,
+            )
+            .toList();
+        check(emojiResults).deepEquals(['🙄']);
+
+        final newlineResults = await seq2(newline(), char('b'))
+            .flatten()
+            .parseStreamChunks(
+              Stream.fromIterable(['a\r', '\nb']),
+              contiguous: false,
+            )
+            .toList();
+        check(newlineResults).deepEquals(['\r\nb']);
+      },
+    );
   });
 }
 

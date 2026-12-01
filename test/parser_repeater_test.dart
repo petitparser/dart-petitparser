@@ -482,6 +482,11 @@ void main() {
         message: 'EpsilonParser<void>[null] and EpsilonParser<void>[null] must consume',
       );
     }, skip: !hasAssertionsEnabled());
+    test('inconsistent elements and separators assertion', () {
+      check(() => SeparatedList(['a', 'b'], const [])).throwsAssertionError(
+        message: 'Inconsistent number of elements ([a, b]) and separators ([])',
+      );
+    }, skip: !hasAssertionsEnabled());
     test('plus', () {
       final parser = digit().plusSeparated(letter());
       check(parser).parseFailure('', message: 'digit expected');

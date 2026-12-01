@@ -16,8 +16,6 @@ class RangesCharPredicate extends CharacterPredicate {
     }
   }
 
-  const new(this.ranges);
-
   final Uint32List ranges;
 
   @override
