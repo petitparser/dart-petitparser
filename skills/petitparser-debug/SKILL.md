@@ -42,7 +42,7 @@ Success<(String, String)>[1:3]: (f, 1)
 ### Profiling and Progress Tracking
 
 - **`profile(parser)`**:
-  - Counts invocations, successes, failures, and elapsed execution time for every parser in the graph.
+  - Counts activations (`count`) and elapsed execution time (`elapsed`) for every parser in the graph.
   - Pinpoints catastrophic backtracking hotspots.
 
   ```dart
@@ -53,7 +53,7 @@ Success<(String, String)>[1:3]: (f, 1)
   ```
 
 - **`progress(parser)`**:
-  - Visualizes parsing progress and high-water mark position through the input stream.
+  - Visualizes parsing progress by printing the current input position on each parser activation (note that position moves backward when backtracking).
 
 ### Failure Diagnostics & Coordinate Mapping
 
@@ -72,7 +72,7 @@ When a parse returns `Failure`:
 
 ### Zero-Width Repetition Loops (Nullable Repeaters)
 
-A major cause of execution hangs is wrapping a zero-width (nullable) matcher inside a repetition combinator (`star`, `plus`, `repeat`):
+A major cause of hangs (or an `AssertionError` when assertions are enabled in debug mode) is wrapping a zero-width (nullable) matcher inside a repetition combinator (`star`, `plus`, `repeat`):
 
 ```dart
 // BUG: Non-terminating loop! optional() matches "" with 0 characters consumed.
@@ -111,7 +111,7 @@ Alternatively, use `ExpressionBuilder` for operator expressions (see `petitparse
 
 #### Indirect Left-Recursion
 
-Rule `A` calls `B`, and `B` calls `A` without consuming input (`A -> B; B -> A`). Run the PetitParser linter (`linter(grammar.build())`) to statically detect indirect left-recursive cycles before execution.
+Direct reference cycles (`A -> ref0(B); B -> ref0(A)`) throw a `StateError` in `resolve()` during `build()`. When cycles pass through combinators (`A -> seq2(ref0(B), ...)`), `build()` succeeds and loops at runtime; run `linter(grammar.build())` from `package:petitparser/reflection.dart` to statically detect indirect left-recursive cycles before execution.
 
 ### Prefix Shadowing in Ordered Choice
 

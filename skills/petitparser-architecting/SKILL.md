@@ -99,7 +99,7 @@ mixin DartLexicalGrammar on GrammarDefinition<CompilationUnitNode> {
       seq2(string(name), pattern('a-zA-Z0-9_').not())
           .flatten(message: '$name expected')
           .token()
-          .trim();
+          .trim(ref0(hiddenWhitespace));
 }
 
 // 2. Statement mixin
@@ -184,8 +184,10 @@ Parser<ExpressionNode> expression() {
     ..left(char('+').trim(), (left, op, right) => AddNode(left, right))
     ..left(char('-').trim(), (left, op, right) => SubtractNode(left, right));
 
-  builder.group()
-    ..right(char('=').trim(), (left, op, right) => AssignNode(left, right));
+  builder.group().right(
+    char('=').trim(),
+    (left, op, right) => AssignNode(left, right),
+  );
 
   return builder.build();
 }
@@ -197,7 +199,7 @@ Parser<ExpressionNode> expression() {
 - Always `.trim()` operators inside `builder.group()`.
 - Group from highest precedence to lowest precedence.
 - Disambiguate overlapping symbols (e.g. prefix `-` vs binary `-`) by placing them in distinct method calls (`prefix` vs `left`).
-- To model implicit concatenation/juxtaposition (e.g. in regex or command expressions), use `epsilon()` as an infix operator in a group: `builder.group()..left(epsilon(), (left, _, right) => ConcatNode(left, right));`.
+- To model implicit concatenation/juxtaposition (e.g. in regex or command expressions), use `epsilon()` as an infix operator in a group: `builder.group().left(epsilon(), (left, _, right) => ConcatNode(left, right));`.
 
 ### Avoid Stateful Parsing
 
@@ -205,7 +207,7 @@ Strongly prefer pure, functional parsers without side-effects:
 
 - **Rely on Grammar Structure**: Model nesting (brackets, blocks, scopes) through recursive grammar rules rather than external counters or flags.
 - **Synthesize Values Downstream**: Transform and accumulate data via `.map()`, `.mapN()`, or fold combinators instead of mutating external variables during parsing.
-- **The `hasSideEffects` Flag**: `map()` and `mapN()` assume callbacks are pure functions without side effects. In fast-path parsing (`fastParseOn()`, used by `accept()` and lookaheads), callbacks are skipped to avoid allocations. If a callback mutates external state, pass `hasSideEffects: true` to prevent fast parsing from skipping it.
+- **The `hasSideEffects` Flag**: `map()` and `mapN()` assume callbacks are pure functions without side effects and must not throw during parsing. In fast-path parsing (`fastParseOn()`, used by `accept()`, `flatten(message: ...)`, `trim()`, `toPattern()`, and `allMatches()`), callbacks are skipped to avoid allocations. If a callback mutates external state, pass `hasSideEffects: true` to prevent fast parsing from skipping it.
 - **The Backtracking State Pitfall**: Combinators backtrack by resetting `Context.position`; they cannot automatically roll back external mutable state mutated during a failed speculative choice branch.
 
 #### State Rollback Workaround (Learnings from `Indent`)
@@ -262,19 +264,16 @@ When AST nodes must track source coordinates for syntax highlighters, linters, o
 
 - Define optional `final int? start, stop;` (or `final Token? token;`) on the base AST node class.
 - Prefer `const` constructors on AST nodes where possible (`const Node({this.start, this.stop, ...})`).
-- **Exclude source positions from `operator ==` and `hashCode`**: Compare only semantic and structural payload fields in equality checks. This allows clean, deterministic test assertions (`expect(node, LiteralNode(42))`) without requiring exact token offset coordinates in test expectations.
+- **Exclude source positions from `operator ==` and `hashCode`**: Compare only semantic and structural payload fields in equality checks. This allows clean, deterministic test assertions (`check(node).equals(LiteralNode(42))`) without requiring exact token offset coordinates in test expectations.
 
-### Handling Semantic Validation & Evaluation Errors
+### Handling Semantic Validation
 
-Depending on the application context, choose the appropriate error strategy:
+Parsers and semantic action callbacks must not throw exceptions during parsing; treat semantic errors either as standard parse failures or as diagnostic AST nodes:
 
-1. **Throwing Exceptions in Actions**:
-   - Valid for self-evaluating calculators or CLI tools where the caller catches and reports errors.
-   - Example: throwing `ArgumentError` or `FormatException` on unknown operators or arithmetic errors.
-2. **Backtracking via `.where()`**:
+1. **Backtracking via `.where()`**:
    - Valid when semantic invalidity should be treated as a standard parse failure.
    - Example: `parser.where((val) => isValidIdentifier(val), message: 'reserved keyword cannot be identifier')`. Allows the parser to backtrack and attempt alternative choice branches.
-3. **Deferred / Unresolved AST Nodes**:
+2. **Deferred / Unresolved AST Nodes**:
    - Valid in multi-pass compilers and analyzers.
    - Construct placeholder nodes (e.g. `UnresolvedFunctionNode`, `ErrorNode`) so syntax parsing completes successfully, deferring diagnostics to a dedicated semantic analysis pass.
 

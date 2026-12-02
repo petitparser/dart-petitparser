@@ -1,6 +1,6 @@
 ---
 name: petitparser-use
-description: Executes, evaluates, and integrates PetitParser combinators within Dart application code, covering parsing, fast validation, occurrence scanning, and Pattern interoperability.
+description: Executes, evaluates, and integrates PetitParser combinators within Dart application code, covering parsing, fast validation, occurrence scanning, Pattern interoperability, and chunked streaming via package:petitparser/stream.dart.
 ---
 
 # Parser Execution & Pattern Integration

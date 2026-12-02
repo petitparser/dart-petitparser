@@ -477,12 +477,14 @@ print(results); // ['<alpha>', '<beta>']
 Grammars can contain subtle issues such as unreachable branches, infinite loops, or accidental left-recursions. PetitParser provides a built-in linter in `package:petitparser/reflection.dart` that you can run in your tests:
 
 ```dart
+import 'package:checks/checks.dart';
+import 'package:petitparser/petitparser.dart';
 import 'package:petitparser/reflection.dart';
-import 'package:test/test.dart';
+import 'package:test/scaffolding.dart';
 
 test('grammar verification', () {
   final parser = letter().plus();
-  expect(linter(parser), isEmpty);
+  check(linter(parser)).isEmpty;
 });
 ```
 
@@ -491,6 +493,9 @@ test('grammar verification', () {
 When a parser behaves unexpectedly on a particular input, wrap it with `trace` to see each step it takes:
 
 ```dart
+import 'package:petitparser/debug.dart';
+import 'package:petitparser/petitparser.dart';
+
 final parser = letter().then(digit());
 trace(parser).parse('a1');
 ```

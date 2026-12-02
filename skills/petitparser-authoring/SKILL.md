@@ -33,6 +33,7 @@ Alternatively import the more specific packages:
 ### Predicate Matchers
 
 - `pattern('0-9a-fA-F')`: Character class range/set syntax. Supports negation prefix (`pattern('^0-9')`), `ignoreCase: true`, `unicode: true`, and custom error `message:`.
+- `range('a', 'z')`: Matches a single character in the inclusive code-unit/code-point range from `'a'` to `'z'`. Supports `ignoreCase: true`, `unicode: true`, and custom error `message:`.
 - `anyOf('+-*/')`: Matches any single character in the string. Supports `ignoreCase: true`, `unicode: true`, and custom error `message:`.
 - `noneOf('\r\n')`: Matches any single character not in the string. Supports `ignoreCase: true`, `unicode: true`, and custom error `message:`.
 
@@ -55,7 +56,7 @@ final caseInsensitiveKeyword = string('select', ignoreCase: true);
 - Record extension: `(p1, p2).toSequenceParser()` converts a record of parsers into `Parser<(R1, R2)>`.
 - Chaining: `p1.then(p2).then(p3)` flattens typed parsers into a typed record `Parser<(R1, R2, R3)>`.
 - List sequence: `[p1, p2, p3].toSequenceParser()` combines an iterable of parsers into `Parser<List<R>>` of their common supertype.
-- Avoid dynamic `&` / `seq()` which decay to `SequenceParser<List<dynamic>>`.
+- Avoid dynamic `&` / `seq()` which decay to `SequenceParser<dynamic>` (`Parser<List<dynamic>>`).
 
 ### Ordered Choice
 
@@ -98,7 +99,7 @@ final caseInsensitiveKeyword = string('select', ignoreCase: true);
 - `parser.optionalWith(defaultValue)`: Returns `defaultValue` if absent.
 - `parser.and()`: Positive lookahead without consuming input.
 - `parser.not({String message = 'success not expected'})`: Negative lookahead without consuming input.
-- `parser.neg({String message = 'input not expected'})`: Inverts a character parser, consuming any character not matched.
+- `parser.neg({String message = 'input not expected'})`: Negates any `Parser<R>`, consuming a single character whenever the receiver fails at the current position.
 - `parser.end({String message = 'end of input expected'})`: Matches end of input.
 
 ### Delimiter Stripping with `.skip()`
@@ -149,7 +150,7 @@ final unicodeChar = seq2(
   pattern('0-9a-fA-F').timesString(4, message: '4-digit hex expected'),
 ).map2((_, hex) => String.fromCharCode(int.parse(hex, radix: 16)));
 
-final normalChar = pattern(r'^"\\');
+final normalChar = noneOf('"\\');
 
 final stringContent = [normalChar, escapedChar, unicodeChar].toChoiceParser();
 final stringLiteral = stringContent.star().skip(before: char('"'), after: char('"')).map((chars) => chars.join());
@@ -164,7 +165,7 @@ final rawQuotedString = pattern('^"').starString().skip(before: char('"'), after
 ## Production Actions & Mapping
 
 - `seq2(p1, p2).map2((a, b) => ...)` through `map9`: Strongly-typed positional mapping for record sequences.
-- `parser.map((val) => ..., {bool hasSideEffects = false})`: Transforms output value. If the callback mutates external state, set `hasSideEffects: true` so fast-path parsers (`accept()`, lookaheads) do not skip execution.
+- `parser.map((val) => ..., {bool hasSideEffects = false})`: Transforms output value. Callbacks must not throw during parsing. If the callback mutates external state, set `hasSideEffects: true` so fast-path parsers (`accept()`, `flatten(message: ...)`, `trim()`, `toPattern()`, `allMatches()`) do not skip execution.
 - `parser.where((val) => condition, message: '...')`: Filters parsed values with an optional failure message, turning invalid values into backtrackable parse failures.
 
 ```dart

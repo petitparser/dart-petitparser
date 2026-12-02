@@ -17,8 +17,9 @@ description: Builds comprehensive, deterministic, and rigorous automated test su
 Do not test all grammar rules exclusively through the top-level `start()` entrypoint. Compile and test sub-rules in total isolation using `buildFrom`:
 
 ```dart
+import 'package:checks/checks.dart';
 import 'package:petitparser/petitparser.dart';
-import 'package:test/test.dart';
+import 'package:test/scaffolding.dart';
 
 void main() {
   final grammar = MyGrammarDefinition();
@@ -29,13 +30,13 @@ void main() {
 
   group('identifier', () {
     test('valid identifiers', () {
-      expect(identifier.parse('foo'), isA<Success>());
-      expect(identifier.parse('_bar123'), isA<Success>());
+      check(identifier.parse('foo')).isA<Success>();
+      check(identifier.parse('_bar123')).isA<Success>();
     });
 
     test('invalid identifiers', () {
-      expect(identifier.parse('123foo'), isA<Failure>());
-      expect(identifier.parse(''), isA<Failure>());
+      check(identifier.parse('123foo')).isA<Failure>();
+      check(identifier.parse('')).isA<Failure>();
     });
   });
 }
@@ -50,20 +51,21 @@ Every test suite must assert both valid input acceptance and invalid input rejec
 
 ```dart
 // Success: assert value and successful parsing
-expect(parser.parse('42').value, 42);
-expect(parser.accept('42'), isTrue);
+check(parser.parse('42'))
+    .isA<Success>()
+    .has('value', (s) => s.value)
+    .equals(42);
+check(parser.accept('42')).isTrue;
 
 // Failure: assert Failure type or rejection
-expect(parser.parse('abc'), isA<Failure>());
-expect(parser.accept('abc'), isFalse);
+check(parser.parse('abc')).isA<Failure>();
+check(parser.accept('abc')).isFalse;
 
 // Detailed failure checks when needed:
-expect(
-  parser.parse('abc'),
-  isA<Failure>()
-      .having((f) => f.position, 'position', 0)
-      .having((f) => f.message, 'message', 'digit expected'),
-);
+check(parser.parse('abc'))
+    .isA<Failure>()
+  ..has('position', (f) => f.position).equals(0)
+  ..has('message', (f) => f.message).equals('digit expected');
 ```
 
 ### Semantic AST Assertions
@@ -73,13 +75,19 @@ Assert the complete structure and types of returned AST nodes, not just boolean 
 ```dart
 test('parses binary expression AST', () {
   final result = exprParser.parse('1 + 2');
-  expect(result, isA<Success>());
+  check(result).isA<Success>();
 
   final node = result.value;
-  expect(node, isA<BinaryExpressionNode>()
-    .having((n) => n.operator, 'operator', '+')
-    .having((n) => n.left, 'left', isA<LiteralNode>().having((l) => l.value, 'value', 1))
-    .having((n) => n.right, 'right', isA<LiteralNode>().having((l) => l.value, 'value', 2)));
+  check(node).isA<BinaryExpressionNode>()
+    ..has('operator', (n) => n.operator).equals('+')
+    ..has('left', (n) => n.left)
+        .isA<LiteralNode>()
+        .has('value', (l) => l.value)
+        .equals(1)
+    ..has('right', (n) => n.right)
+        .isA<LiteralNode>()
+        .has('value', (l) => l.value)
+        .equals(2);
 });
 ```
 
@@ -88,36 +96,38 @@ test('parses binary expression AST', () {
 PetitParser includes a built-in static grammar analyzer via `linter(parser)`. Add a dedicated test verifying the grammar is free of structural defects:
 
 ```dart
+import 'package:checks/checks.dart';
 import 'package:petitparser/reflection.dart';
-import 'package:test/test.dart';
+import 'package:test/scaffolding.dart';
 
 test('grammar linter passes without issues', () {
   final parser = MyGrammarDefinition().build();
   final issues = linter(parser);
 
-  expect(issues, isEmpty, reason: issues.join('\n'));
+  check(issues).isEmpty;
 });
 ```
 
-The linter automatically checks for:
+By default, `linter()` runs error and warning rules (`LinterType.error` and `LinterType.warning`) and excludes `LinterType.info` rules:
 
-- Unreachable / unreferenced parsers.
-- Left-recursive cycles that cause infinite call stacks.
-- Repetition over nullable / zero-width parsers.
-- Redundant and nested wrapper parsers.
-- Duplicate parsers.
+- Error rules: unresolved settables, left-recursive cycles, and repetition or trimming over nullable / zero-width parsers.
+- Warning rules: unreachable choices, repeated choices, unoptimized character repeaters, and unnecessary flatten or resolvable wrappers.
+- Info rules (enabled with `excludedTypes: const {}`): duplicate parsers, overlapping choices, nested choices, unoptimized flatten, and unused results.
 
 #### Pragmatic Linter Exclusions
 
 While grammars should strive to pass all linter checks cleanly, certain rules can be legitimately ignored depending on grammar design:
 
-- **`Duplicate parser`**: Often triggered when parameterized helper rules (e.g. `ref1(token, ',')`) or terminal tokens are independently generated across multiple productions. If consolidating them adds unnecessary coupling or complexity, exclude the rule pragmatically:
+- **`Duplicate parser`**: An info-level rule often triggered when parameterized helper rules (e.g. `ref1(token, ',')`) or terminal tokens are independently generated across multiple productions. If enabling info rules and consolidating them adds unnecessary coupling or complexity, exclude the rule pragmatically:
 
   ```dart
-  expect(
-    linter(parser, excludedRules: {'Duplicate parser'}),
-    isEmpty,
-  );
+  check(
+    linter(
+      parser,
+      excludedTypes: const {},
+      excludedRules: const {'Duplicate parser'},
+    ),
+  ).isEmpty;
   ```
 
 - Always document the rationale when passing `excludedRules` to `linter()`.
@@ -136,6 +146,6 @@ When debugging complex test failures, isolate the failure into a minimal test pa
 
 ## Critical Heuristics & Anti-Patterns
 
-- **Dual-Verification Mandatory**: Never only test `isSuccess`. Testing invalid inputs with `isFailure` is essential to prevent false-positive over-matching.
+- **Dual-Verification Mandatory**: Never only test `Success` (`check(result).isA<Success>()`). Testing invalid inputs with `Failure` (`check(result).isA<Failure>()`) is essential to prevent false-positive over-matching.
 - **Isolate Sub-Rules**: Test each production in isolation (`buildFrom`) to minimize search space when grammar rules break.
 - **Verify Clean Linter**: Run `linter(parser)` as part of continuous integration, documenting any intentional exclusions.
