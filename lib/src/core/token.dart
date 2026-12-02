@@ -13,7 +13,7 @@ import 'parser.dart';
 /// and the start and stop position in the input buffer. It provides many
 /// convenience methods to access the state of the token.
 @immutable
-final class Token<R> {
+class Token<R> {
   /// Constructs a token from the parsed value, the input buffer, and the
   /// start and stop position in the input buffer.
   const new(this.value, this.buffer, this.start, this.stop);

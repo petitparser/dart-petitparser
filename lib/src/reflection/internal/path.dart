@@ -3,10 +3,9 @@ import 'dart:collection';
 import 'package:meta/meta.dart';
 
 import '../../core/parser.dart';
-import '../../shared/types.dart';
 
 /// A continuous path through the parser graph.
-class ParserPath {
+final class ParserPath {
   /// Constructs a path from a list of parsers and indexes.
   new(this.parsers, this.indexes)
     : assert(parsers.isNotEmpty, 'parsers cannot be empty'),
@@ -55,7 +54,7 @@ class ParserPath {
 @internal
 Iterable<ParserPath> depthFirstSearch(
   ParserPath path,
-  Predicate<ParserPath> predicate,
+  bool Function(ParserPath path) predicate,
 ) sync* {
   if (predicate(path)) {
     yield ParserPath(List.from(path.parsers), List.from(path.indexes));
@@ -73,7 +72,10 @@ Iterable<ParserPath> depthFirstSearch(
 }
 
 @internal
-ParserPath? breadthFirstSearch(Parser source, Predicate<ParserPath> predicate) {
+ParserPath? breadthFirstSearch(
+  Parser source,
+  bool Function(ParserPath path) predicate,
+) {
   final queue = Queue<ParserPath>.of([
     ParserPath([source], []),
   ]);
@@ -96,7 +98,7 @@ ParserPath? breadthFirstSearch(Parser source, Predicate<ParserPath> predicate) {
 @internal
 ParserPath? breadthFirstSearchTarget(
   Parser source,
-  Predicate<Parser> predicate,
+  bool Function(Parser parser) predicate,
 ) {
   if (predicate(source)) {
     return ParserPath([source], []);

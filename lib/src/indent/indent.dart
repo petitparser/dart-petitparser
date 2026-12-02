@@ -105,6 +105,7 @@ final class Indent {
   /// ```dart
   /// final block = indent.during(statement.plus());
   /// ```
+  @useResult
   Parser<R> during<R>(Parser<R> parser) =>
       [parser, failure<R>().skip(before: decrease)]
           .toChoiceParser(failureJoiner: selectFirst)

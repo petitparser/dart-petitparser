@@ -4,7 +4,6 @@ import '../core/context.dart';
 import '../core/parser.dart';
 import '../parser/action/continuation.dart';
 import '../reflection/transform.dart';
-import '../shared/types.dart';
 
 /// Returns a transformed [Parser] that, when used to read input, visually
 /// prints its progress.
@@ -36,8 +35,8 @@ import '../shared/types.dart';
 @useResult
 Parser<R> progress<R>(
   Parser<R> root, {
-  VoidCallback<ProgressFrame> output = print,
-  Predicate<Parser>? predicate,
+  void Function(ProgressFrame frame) output = print,
+  bool Function(Parser parser)? predicate,
 }) => transformParser(root, <P>(parser) {
   if (predicate == null || predicate(parser)) {
     return parser.callCC((continuation, context) {

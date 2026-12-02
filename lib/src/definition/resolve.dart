@@ -1,3 +1,5 @@
+import 'package:meta/meta.dart';
+
 import '../core/parser.dart';
 import '../parser/combinator/settable.dart';
 import '../parser/utils/resolvable.dart';
@@ -11,6 +13,7 @@ import 'reference.dart';
 /// of [ResolvableParser]). This includes, but is not limited to, parsers
 /// created with [ref0], [ref1], [ref2], ..., [undefined], or
 /// [SettableParserExtension].
+@useResult
 Parser<R> resolve<R>(Parser<R> parser) {
   final mapping = <ResolvableParser<dynamic>, Parser>{};
   parser = _dereference(parser, mapping);

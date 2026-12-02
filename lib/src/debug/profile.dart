@@ -3,7 +3,6 @@ import 'package:meta/meta.dart';
 import '../core/parser.dart';
 import '../parser/action/continuation.dart';
 import '../reflection/transform.dart';
-import '../shared/types.dart';
 
 /// Returns a transformed [Parser] that, when used, measures the activation
 /// count and total time of each parser.
@@ -33,8 +32,8 @@ import '../shared/types.dart';
 @useResult
 Parser<R> profile<R>(
   Parser<R> root, {
-  VoidCallback<ProfileFrame> output = print,
-  Predicate<Parser>? predicate,
+  void Function(ProfileFrame frame) output = print,
+  bool Function(Parser parser)? predicate,
 }) {
   final frames = <ProfileFrame>[];
   return transformParser(root, <P>(parser) {
@@ -46,6 +45,7 @@ Parser<R> profile<R>(
         if (frame.nesting++ == 0) {
           frame.stopwatch.start();
         }
+        // Parsers and user callbacks are assumed not to throw during parsing.
         final result = continuation(context);
         if (--frame.nesting == 0) {
           frame.stopwatch.stop();

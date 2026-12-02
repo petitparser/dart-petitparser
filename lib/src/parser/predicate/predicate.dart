@@ -4,14 +4,13 @@ import '../../core/context.dart';
 import '../../core/parser.dart';
 import '../../core/result.dart';
 import '../../shared/pragma.dart';
-import '../../shared/types.dart';
 
 /// Returns a parser that reads input of the specified [length], accepts
 /// it if the [predicate] matches, or fails with the given [message].
 @useResult
 Parser<String> predicate(
   int length,
-  Predicate<String> predicate,
+  bool Function(String value) predicate,
   String message,
 ) => PredicateParser(length, predicate, message);
 
@@ -25,7 +24,7 @@ class PredicateParser extends Parser<String> {
   final int length;
 
   /// The predicate function testing the input.
-  final Predicate<String> predicate;
+  final bool Function(String value) predicate;
 
   /// Error message to annotate parse failures with.
   final String message;

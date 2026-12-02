@@ -3,7 +3,6 @@ import 'package:meta/meta.dart';
 import '../../core/context.dart';
 import '../../core/parser.dart';
 import '../../core/result.dart';
-import '../../shared/types.dart';
 import '../combinator/delegate.dart';
 
 /// Extension on [Parser] to filter parsed values with a predicate.
@@ -30,7 +29,7 @@ extension WhereParserExtension<R> on Parser<R> {
   /// ```
   @useResult
   Parser<R> where(
-    Predicate<R> predicate, {
+    bool Function(R value) predicate, {
     String? message,
     FailureFactory<R>? factory,
   }) => WhereParser<R>(this, predicate, factory ?? _defaultFactory(message));
@@ -49,7 +48,7 @@ class WhereParser<R> extends DelegateParser<R, R> {
   new(super.parser, this.predicate, this.factory);
 
   /// Predicate tested against the successful result of [delegate].
-  final Predicate<R> predicate;
+  final bool Function(R value) predicate;
 
   /// Factory producing the [Failure] result when [predicate] returns `false`.
   final FailureFactory<R> factory;

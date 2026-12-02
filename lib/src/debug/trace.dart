@@ -5,7 +5,6 @@ import '../core/parser.dart';
 import '../core/result.dart';
 import '../parser/action/continuation.dart';
 import '../reflection/transform.dart';
-import '../shared/types.dart';
 
 /// Returns a transformed [Parser] that, when used to read input, prints a trace
 /// of all activated parsers and their respective parse results.
@@ -41,8 +40,8 @@ import '../shared/types.dart';
 @useResult
 Parser<R> trace<R>(
   Parser<R> root, {
-  VoidCallback<TraceEvent> output = print,
-  Predicate<Parser>? predicate,
+  void Function(TraceEvent event) output = print,
+  bool Function(Parser parser)? predicate,
 }) {
   TraceEvent? parent;
   return transformParser(root, <P>(parser) {
@@ -50,6 +49,7 @@ Parser<R> trace<R>(
       return parser.callCC((continuation, context) {
         final currentParent = parent;
         output(parent = _TraceEvent(currentParent, parser, context));
+        // Parsers and user callbacks are assumed not to throw during parsing.
         final result = continuation(context);
         output(_TraceEvent(currentParent, parser, context, result));
         parent = currentParent;

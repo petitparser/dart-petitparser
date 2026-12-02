@@ -3,7 +3,6 @@ import 'package:meta/meta.dart';
 import '../../core/context.dart';
 import '../../core/parser.dart';
 import '../../core/result.dart';
-import '../../shared/types.dart';
 import '../combinator/delegate.dart';
 
 /// Extension on [Parser] to transform parsed results.
@@ -21,8 +20,10 @@ extension MapParserExtension<R> on Parser<R> {
   /// the number `1` for the input string `'1'`. If the delegate fails, the
   /// production action is not executed and the failure is passed on.
   @useResult
-  Parser<S> map<S>(Callback<R, S> callback, {bool hasSideEffects = false}) =>
-      MapParser<R, S>(this, callback, hasSideEffects: hasSideEffects);
+  Parser<S> map<S>(
+    S Function(R value) callback, {
+    bool hasSideEffects = false,
+  }) => MapParser<R, S>(this, callback, hasSideEffects: hasSideEffects);
 }
 
 /// A parser that performs a transformation with a given function on the
@@ -32,7 +33,7 @@ class MapParser<R, S> extends DelegateParser<R, S> {
   new(super.delegate, this.callback, {this.hasSideEffects = false});
 
   /// The production action to be called.
-  final Callback<R, S> callback;
+  final S Function(R value) callback;
 
   /// Whether the [callback] has side-effects.
   final bool hasSideEffects;

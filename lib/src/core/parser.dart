@@ -15,6 +15,9 @@ abstract class Parser<R> {
   /// Overridden in concrete subclasses to implement the parser-specific logic.
   /// Takes a parse [context] and returns the resulting context, which is either
   /// a [Success] or [Failure] context.
+  ///
+  /// Parsers and user callbacks invoked during parsing must not throw
+  /// exceptions; parse errors are returned as a [Failure].
   Result<R> parseOn(Context context);
 
   /// Parses [buffer] starting at [position] without allocating a [Result].

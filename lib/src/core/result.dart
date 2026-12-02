@@ -20,7 +20,7 @@ sealed class Result<R> extends Context {
 }
 
 /// An immutable successful parse result.
-final class Success<R> extends Result<R> {
+class Success<R> extends Result<R> {
   /// Creates a [Success] parse result with [value] at [position] in the [buffer].
   @preferInline
   const new(super.buffer, super.position, this.value);
@@ -37,7 +37,7 @@ final class Success<R> extends Result<R> {
 }
 
 /// An immutable failed parse result.
-final class Failure extends Result<Never> {
+class Failure extends Result<Never> {
   /// Creates a [Failure] parse result with [message] at [position] in the [buffer].
   @preferInline
   const new(super.buffer, super.position, this.message);

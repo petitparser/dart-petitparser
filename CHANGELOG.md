@@ -8,7 +8,6 @@
   - `parseStream` and `parseStreamChunks` on `Parser` and `parseWith` on `Stream<String>` for progressive and chunked asynchronous parsing.
   - Standard `Converter` support via `toConverter` (`ParseDecoder`) and `ParseDecoderSink` for chunked stream conversion with rolling carry buffers.
 - Add `ignoreCase` support to `range`, and optimize `noneOf` and `StringIgnoreCaseParser`.
-- Add class modifiers (`base`, `final`, `abstract final`, `abstract interface`) to public types and rename `AcceptParser` to `AcceptParserExtension`.
 - Fix cyclic parser equality (`Parser.isEqualTo`) and reference dereferencing.
 - Fix recursive `profile()` accounting and cache `TraceEvent.level`.
 - Fix parser equality, immutability, types, and infinite-loop assertions.

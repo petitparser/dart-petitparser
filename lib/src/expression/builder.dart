@@ -78,7 +78,7 @@ import 'utils.dart';
 /// parser.parse('2^2^3').value;   // 256
 /// parser.parse('-2^2').value;    // -4
 /// ```
-final class ExpressionBuilder<T> {
+class ExpressionBuilder<T> {
   final List<Parser<T>> _primitives = [];
   final List<ExpressionGroup<T>> _groups = [];
   final SettableParser<T> _loopback = undefined();

@@ -1,3 +1,5 @@
+import 'package:meta/meta.dart';
+
 import '../core/parser.dart';
 
 /// Returns a lazy iterable over all parsers reachable from [root] using
@@ -13,6 +15,7 @@ import '../core/parser.dart';
 ///   print(each);
 /// });
 /// ```
+@useResult
 Iterable<Parser> allParser(Parser root) => _ParserIterable(root);
 
 class _ParserIterable extends Iterable<Parser> {

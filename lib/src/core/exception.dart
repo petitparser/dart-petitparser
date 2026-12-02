@@ -4,7 +4,7 @@ import 'result.dart';
 
 /// An exception raised in case of a parse error.
 @immutable
-final class ParserException implements FormatException {
+class ParserException implements FormatException {
   /// Creates a [ParserException] with the provided [failure].
   const new(this.failure);
 

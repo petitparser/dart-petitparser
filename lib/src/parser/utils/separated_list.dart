@@ -1,11 +1,9 @@
-import 'dart:math';
-
 /// A list of [elements] and its [separators].
 final class SeparatedList<R, S> {
   /// Constructs a [SeparatedList] with [elements] and [separators].
   new(this.elements, this.separators)
     : assert(
-        max(0, elements.length - 1) == separators.length,
+        (elements.isEmpty ? 0 : elements.length - 1) == separators.length,
         'Inconsistent number of elements ($elements) and separators ($separators)',
       );
 

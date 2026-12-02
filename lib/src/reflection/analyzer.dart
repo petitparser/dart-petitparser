@@ -1,6 +1,5 @@
 import '../core/parser.dart';
 import '../parser/misc/epsilon.dart';
-import '../shared/types.dart';
 import 'internal/cycle_set.dart';
 import 'internal/first_set.dart';
 import 'internal/follow_set.dart';
@@ -39,7 +38,10 @@ final class Analyzer {
 
   /// Returns the shortest path from [source] that satisfies the given
   /// [predicate], if any.
-  ParserPath? findPath(Parser source, Predicate<ParserPath> predicate) {
+  ParserPath? findPath(
+    Parser source,
+    bool Function(ParserPath path) predicate,
+  ) {
     assert(parsers.contains(source), 'source is not part of the analyzer');
     return breadthFirstSearch(source, predicate);
   }
@@ -54,7 +56,7 @@ final class Analyzer {
   /// Returns all paths starting at [source] that satisfy the given [predicate].
   Iterable<ParserPath> findAllPaths(
     Parser source,
-    Predicate<ParserPath> predicate,
+    bool Function(ParserPath path) predicate,
   ) {
     assert(parsers.contains(source), 'source is not part of the analyzer');
     return depthFirstSearch(ParserPath([source], []), predicate);

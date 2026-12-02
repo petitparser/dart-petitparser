@@ -1,3 +1,5 @@
+import 'package:meta/meta.dart';
+
 import '../core/parser.dart';
 import 'matches/matches_iterable.dart';
 
@@ -20,6 +22,7 @@ extension MatchesParserExtension<T> on Parser<T> {
   /// `parser.allMatches('abc de')` results in the iterable `['abc', 'de']`; and
   /// `parser.allMatches('abc de', overlapping: true)` results in the iterable
   /// `['abc', 'bc', 'c', 'de', 'e']`.
+  @useResult
   Iterable<T> allMatches(
     String input, {
     int start = 0,

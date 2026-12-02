@@ -43,6 +43,7 @@
 
 - Throw specific exceptions (e.g., `ArgumentError`, `StateError`, `FormatException`) rather than generic `Exception`.
 - Catch specific exceptions. Avoid generic `catch (e)` unless you are logging the error or rethrowing it.
+- Parsers and user callbacks invoked during parsing must not throw exceptions; parse errors are returned as `Failure` results, and parser execution loops must not wrap callbacks or parser invocations in `try`/`catch`.
 
 ## Architecture
 
