@@ -1,6 +1,6 @@
 # Changelog
 
-## 7.2.0 (Unpublished)
+## 7.2.0
 
 - Dart 3.14 requirement.
 - Add generic streaming and iteration infrastructure (`package:petitparser/stream.dart`):

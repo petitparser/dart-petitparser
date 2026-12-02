@@ -10,7 +10,9 @@
 
 PetitParser makes writing parsers in Dart fast, enjoyable, and fully type-safe.
 
-Instead of writing fragile regular expressions or configuring complex external code generators, PetitParser lets you build parsers directly in plain Dart code. You assemble small, specialized parsers like LEGO bricks to model everything from simple configuration values to full programming languages.
+Instead of writing fragile regular expressions or configuring complex external code generators, PetitParser lets you build parsers directly in plain Dart code. You assemble small, specialized parsers like building bricks to model everything from simple configuration values to full programming languages.
+
+Try live interactive examples on the [PetitParser website](https://petitparser.github.io/) or explore full grammar implementations in the [examples repository](https://github.com/petitparser/dart-petitparser-examples).
 
 ## ✨ Why PetitParser?
 
