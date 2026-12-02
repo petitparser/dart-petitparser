@@ -28,6 +28,10 @@ void main() {
     test('default', () {
       check(parser).parseSuccess('1', result: 42);
       check(parser).parseFailure('a', message: 'digit expected');
+      final same = digit().constant(42);
+      final different = digit().constant(43);
+      check(parser.isEqualTo(same)).isTrue;
+      check(parser.isEqualTo(different)).isFalse;
     });
   });
   group('continuation', () {
@@ -81,6 +85,14 @@ void main() {
       check(parser).parseFailure('1', message: 'failure');
       check(parser).parseFailure('a', message: 'failure');
     });
+    test('equality', () {
+      Result<String> h1(ContinuationFunction<String> f, Context c) => f(c);
+      Result<String> h2(ContinuationFunction<String> f, Context c) => f(c);
+      check(digit().callCC<String>(h1).isEqualTo(digit().callCC<String>(h1)))
+          .isTrue;
+      check(digit().callCC<String>(h1).isEqualTo(digit().callCC<String>(h2)))
+          .isFalse;
+    });
   });
   group('flatten', () {
     expectParserInvariants(any().flatten());
@@ -116,6 +128,13 @@ void main() {
       check(parser).parseSuccess('1,12', result: '1,12');
       check(parser).parseSuccess('1,12,123', result: '1,12,123');
     });
+    test('equality', () {
+      check(digit().flatten().isEqualTo(digit().flatten(message: 'num')))
+          .isFalse;
+      check(
+        digit().flatten(message: 'a').isEqualTo(digit().flatten(message: 'a')),
+      ).isTrue;
+    });
   });
   group('map', () {
     expectParserInvariants(any().map((a) => a));
@@ -140,6 +159,8 @@ void main() {
       final parser = digit().map(effects.add, hasSideEffects: true);
       check(parser.fastParseOn('1', 0)).equals(1);
       check(effects).deepEquals(['1']);
+      check(parser.isEqualTo(digit().map(effects.add, hasSideEffects: false)))
+          .isFalse;
     });
   });
   group('permute', () {
@@ -194,6 +215,8 @@ void main() {
       check(parser).parseFailure('', message: 'digit expected');
       check(parser).parseFailure('1', position: 1, message: 'letter expected');
       check(parser).parseFailure('12', position: 1, message: 'letter expected');
+      check(parser.isEqualTo(digit().seq(letter()).pick(0))).isFalse;
+      check(parser.isEqualTo(digit().seq(letter()).pick(-1))).isTrue;
     });
   });
   group('token', () {

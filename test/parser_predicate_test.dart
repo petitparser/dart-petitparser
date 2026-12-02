@@ -19,7 +19,7 @@ void main() {
         predicate,
         'single character',
       );
-      for (var code = 0; code < 0xffff; code++) {
+      for (var code = 0; code <= 0xffff; code++) {
         final char = String.fromCharCode(code);
         check(parser).parseSuccess(char, result: char);
       }
@@ -29,7 +29,7 @@ void main() {
         predicate,
         'any single character',
       );
-      for (var code = 0; code < 0xffff; code++) {
+      for (var code = 0; code <= 0xffff; code++) {
         final char = String.fromCharCode(code);
         check(parser).parseSuccess(char, result: char);
       }
@@ -39,7 +39,7 @@ void main() {
         predicate,
         'unicode character',
       );
-      for (var code = 0; code < 0x10ffff; code++) {
+      for (var code = 0; code <= 0x10ffff; code++) {
         final char = String.fromCharCode(code);
         check(parser).parseSuccess(char, result: char);
       }
@@ -49,10 +49,22 @@ void main() {
         predicate,
         'any unicode character',
       );
-      for (var code = 0; code < 0x10ffff; code++) {
+      for (var code = 0; code <= 0x10ffff; code++) {
         final char = String.fromCharCode(code);
         check(parser).parseSuccess(char, result: char);
       }
+    });
+    test('surrogate edge cases', () {
+      final unicodeAny = any(unicode: true);
+      final unicodeChar = char('😀', unicode: true);
+      check(unicodeAny).parseSuccess('\uD800', result: '\uD800');
+      check(unicodeAny).parseSuccess('\uD800a', result: '\uD800', position: 1);
+      check(unicodeAny).parseSuccess('\uDC00', result: '\uDC00');
+      check(unicodeAny).parseSuccess('😀a', result: '😀', position: 2);
+      check(unicodeChar).parseFailure('\uD800');
+      check(unicodeChar).parseFailure('\uD800a');
+      check(unicodeChar).parseFailure('\uDC00');
+      check(unicodeChar).parseSuccess('😀a', result: '😀', position: 2);
     });
   });
   group('pattern', () {
@@ -132,6 +144,10 @@ void main() {
         result: (Subject<Match> it) =>
             it.isPatternMatch('12 ,3', groups: ['12', '3']),
       );
+      check(PatternParser('a', 'msg1').isEqualTo(PatternParser('a', 'msg2')))
+          .isFalse;
+      check(PatternParser('a', 'msg1').isEqualTo(PatternParser('b', 'msg1')))
+          .isFalse;
     });
   });
   group('string', () {
@@ -186,6 +202,9 @@ void main() {
         ..parseSuccess('ä', result: 'ä')
         ..parseFailure('Ä');
       check(string('', ignoreCase: true)).parseSuccess('', result: '');
+      check(string('a').isEqualTo(string('b'))).isFalse;
+      check(string('a', message: 'm1').isEqualTo(string('a', message: 'm2')))
+          .isFalse;
     });
   });
   group('predicate', () {
@@ -199,6 +218,20 @@ void main() {
     });
     test('failure (length)', () {
       check(parser).parseFailure('fo', message: 'foo expected');
+      check(
+        predicate(
+          3,
+          (v) => true,
+          'a',
+        ).isEqualTo(predicate(4, (v) => true, 'a')),
+      ).isFalse;
+      check(
+        predicate(
+          3,
+          (v) => true,
+          'a',
+        ).isEqualTo(predicate(3, (v) => true, 'b')),
+      ).isFalse;
     });
   });
   group('convert', () {

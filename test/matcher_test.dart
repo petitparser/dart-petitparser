@@ -41,6 +41,34 @@ void main() {
     check(() => pattern.matchAsPrefix('abc', -1)).throws<RangeError>();
     check(() => pattern.matchAsPrefix('abc', 4)).throws<RangeError>();
   });
+  test('parse, accept, and fastParseOn with non-zero start', () {
+    void verifyOffset<R>(
+      Parser<R> parser,
+      String input,
+      int start,
+      int expectedEnd,
+    ) {
+      check(parser.accept(input, start: start)).isTrue;
+      check(parser.fastParseOn(input, start)).equals(expectedEnd);
+      final result = parser.parse(input, start: start);
+      check(result)
+          .isA<Success<R>>()
+          .has('position', (s) => s.position)
+          .equals(expectedEnd);
+    }
+
+    verifyOffset(char('😀', unicode: true), 'xx😀y', 2, 4);
+    verifyOffset(newline(), 'xx\r\ny', 2, 4);
+    verifyOffset(string('AbC', ignoreCase: true), 'xxaBcy', 2, 5);
+    verifyOffset(letter().plusString(), '12abc34', 2, 5);
+    verifyOffset(letter().plusGreedy(digit()), '12abc3d', 2, 5);
+    verifyOffset(letter().plusLazy(digit()), '12abc3d', 2, 5);
+    verifyOffset(digit().plusSeparated(char(',')), 'xx1,2,3y', 2, 7);
+    verifyOffset(letter().plus().trim(), 'xx  abc  y', 2, 9);
+    verifyOffset(letter().plus().token(), '12abc34', 2, 5);
+    verifyOffset(letter().plus().flatten(), '12abc34', 2, 5);
+    verifyOffset(position(), 'abcd', 2, 2);
+  });
   group('allMatches', () {
     const input = 'a123b456';
     final parser = digit().seq(digit()).flatten();

@@ -78,6 +78,10 @@ extension ParseResultChecks<R> on Subject<Parser<R>> {
   /// Asserts that the parser yields a successful parse [result] for the given [input].
   void parseSuccess(String input, {Object? result = _default, int? position}) {
     has('accept', (p) => p.accept(input)).isTrue;
+    has(
+      'fastParseOn',
+      (p) => p.fastParseOn(input, 0),
+    ).equals(position ?? input.length);
     final parseResult = has('parse', (p) => p.parse(input)).isA<Success<R>>();
     parseResult.has('buffer', (s) => s.buffer).equals(input);
     parseResult

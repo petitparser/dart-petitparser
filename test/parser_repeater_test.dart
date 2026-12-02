@@ -315,6 +315,8 @@ void main() {
       check(parser).parseFailure('a', position: 1, message: '"a" expected');
       check(parser).parseSuccess('aa', result: 'aa');
       check(parser).parseSuccess('aaa', result: 'aa', position: 2);
+      check(char('a').repeat(2, 3).isEqualTo(char('a').repeat(2, 4))).isFalse;
+      check(char('a').repeat(1, 3).isEqualTo(char('a').repeat(2, 3))).isFalse;
     });
     test('repeat', () {
       final parser = char('a').repeatString(2, 3);
@@ -353,6 +355,8 @@ void main() {
       check(parser).parseFailure('a', position: 1, message: '"a" expected');
       check(parser).parseSuccess('aa', result: 'aa');
       check(parser).parseSuccess('aaa', result: 'aa', position: 2);
+      check(char('a').repeat(2, 3).isEqualTo(char('a').repeat(2, 4))).isFalse;
+      check(char('a').repeat(1, 3).isEqualTo(char('a').repeat(2, 3))).isFalse;
     });
     test('any', () {
       final parser = any().plusString();
@@ -386,6 +390,12 @@ void main() {
       check(parser).parseSuccess('a', result: 'a');
       check(parser).parseSuccess('aa', result: 'aa');
       check(parser).parseSuccess('aaa', result: 'aaa');
+      check(char('a').plusString().isEqualTo(char('a').starString())).isFalse;
+      check(
+        char('a')
+            .plusString(message: 'a')
+            .isEqualTo(char('a').plusString(message: 'b')),
+      ).isFalse;
     });
   });
   group('separated', () {

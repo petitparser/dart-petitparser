@@ -185,6 +185,14 @@ void main() {
         check(parser)
             .parseFailure('ad', position: 2, message: 'any of "14" expected');
       });
+      test('equality checks failureJoiner', () {
+        final a = [char('1'), char('2')].toChoiceParser();
+        final b = [
+          char('1'),
+          char('2'),
+        ].toChoiceParser(failureJoiner: selectFarthest);
+        check(a.isEqualTo(b)).isFalse;
+      });
     });
   });
   group('not', () {
@@ -212,6 +220,8 @@ void main() {
       check(parser).parseSuccess('a', result: 'a');
       check(parser).parseSuccess(' ', result: ' ');
       check(parser).parseFailure('', message: 'input expected');
+      check(digit().not(message: 'a').isEqualTo(digit().not(message: 'b')))
+          .isFalse;
     });
   });
   group('optional', () {
@@ -227,6 +237,8 @@ void main() {
       check(parser).parseSuccess('a', result: 'a');
       check(parser).parseSuccess('b', result: '0', position: 0);
       check(parser).parseSuccess('', result: '0');
+      check(char('a').optionalWith('0').isEqualTo(char('a').optionalWith('1')))
+          .isFalse;
     });
   });
   group('sequence', () {

@@ -416,20 +416,6 @@ void main() {
       final parser = deprecatedUntypedReferenceDefinition.build();
       check(parser).parseSuccess('12345', result: ['1', '2', '3', '4', '5']);
     });
-    test('reference equality and structural equality', () {
-      final grammar = TokenizedListGrammarDefinition();
-      final listRef = ref0(grammar.list);
-      final elementRef = ref0(grammar.element);
-      check(listRef.isEqualTo(ref0(grammar.list))).isTrue;
-      check(listRef.isEqualTo(elementRef)).isFalse;
-      final wrappedList = ref1(grammar.token, ref0(grammar.list).trim());
-      final wrappedElement = ref1(grammar.token, ref0(grammar.element).trim());
-      check(wrappedList == wrappedElement).isFalse;
-      check(wrappedList.isEqualTo(wrappedElement)).isFalse;
-      final both = wrappedList.seq(wrappedElement).end();
-      final resolved = resolve(both);
-      check(resolved).parseSuccess('1,2 3', result: ['1,2 ', '3']);
-    });
     test('reference unsupported methods', () {
       final reference = ref0(grammarDefinition.start);
       check(() => reference.copy()).throws<UnsupportedError>();

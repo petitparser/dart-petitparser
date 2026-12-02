@@ -14,6 +14,8 @@ void main() {
       check(parser).parseSuccess('a', result: 'a');
       check(parser)
           .parseFailure('aa', position: 1, message: 'end of input expected');
+      check(endOfInput(message: 'a').isEqualTo(endOfInput(message: 'b')))
+          .isFalse;
     });
   });
   group('epsilon', () {
@@ -30,6 +32,9 @@ void main() {
       final parser = failure<String>(message: 'failure');
       check(parser).parseFailure('', message: 'failure');
       check(parser).parseFailure('a', message: 'failure');
+      check(
+        failure<String>(message: 'a').isEqualTo(failure<String>(message: 'b')),
+      ).isFalse;
     });
   });
   group('label', () {
@@ -39,6 +44,7 @@ void main() {
       check(parser.label).equals('asterisk');
       check(parser).parseSuccess('*', result: '*');
       check(parser).parseFailure('a', message: '"*" expected');
+      check(char('*').labeled('a').isEqualTo(char('*').labeled('b'))).isFalse;
     });
   });
   group('newline', () {
