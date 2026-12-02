@@ -4,15 +4,17 @@
 
 - Dart 3.14 requirement.
 - Add generic streaming and iteration infrastructure (`package:petitparser/stream.dart`):
-  - `parseIterable` and `ParseIterator` for pull-based lazy contiguous sequence matching.
+  - `parseIterable` (`ParseIterable` and `ParseIterator`) for pull-based lazy contiguous sequence matching.
   - `parseStream` and `parseStreamChunks` on `Parser` and `parseWith` on `Stream<String>` for progressive and chunked asynchronous parsing.
   - Standard `Converter` support via `toConverter` (`ParseDecoder`) and `ParseDecoderSink` for chunked stream conversion with rolling carry buffers.
 - Add `ignoreCase` support to `range`, and optimize `noneOf` and `StringIgnoreCaseParser`.
-- Fix cyclic parser equality (`Parser.isEqualTo`) and reference dereferencing.
-- Fix recursive `profile()` accounting and cache `TraceEvent.level`.
-- Fix parser equality, immutability, types, and infinite-loop assertions.
+- Export `ParserPath` in `package:petitparser/reflection.dart` and `SequentialParser` in `package:petitparser/parser.dart`.
+- Validate `start` bounds with `RangeError` across `parse`, `accept`, `allMatches`, and `ParserPattern`.
+- Fix `ExpressionBuilder.build()` to isolate repeated calls, and fix operator precedence in `ExpressionBuilder` documentation and `example/calc.dart`.
+- Fix parser equality (including cyclic grammars, `ReferenceParser`, and `WhereParser`), reference dereferencing, case-insensitive character optimization, and infinite-loop assertions.
+- Fix recursive `profile()` accounting.
 - Fix reflection analysis, path search, linting, and optimization rules.
-- Fix operator precedence for prefix operators and exponentiation in `ExpressionBuilder` documentation and `example/calc.dart`.
+- Improve documentation, examples, and agent skills.
 
 ## 7.1.0
 
