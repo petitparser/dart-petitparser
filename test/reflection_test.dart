@@ -249,6 +249,18 @@ void main() {
         final analyzer = Analyzer(parsers[#S]!);
         check(analyzer.findAllPaths(analyzer.root, (target) => false)).isEmpty;
       });
+      test('findAllPaths supports partial and repeated iteration', () {
+        final terminal = char('a');
+        final parser = terminal.star() | terminal;
+        final analyzer = Analyzer(parser);
+        final paths = analyzer.findAllPathsTo(parser, terminal);
+        check(paths.first.indexes).deepEquals([0, 0]);
+        check(paths.length).equals(2);
+        check(paths.map((p) => p.indexes)).deepEquals([
+          [0, 0],
+          [1],
+        ]);
+      });
       test('self reference', () {
         final parser = createSelfReference();
         final analyzer = Analyzer(parser);
@@ -366,6 +378,16 @@ void main() {
         check(Analyzer(nonNullable).isNullable(nonNullable)).isFalse;
         check(Analyzer(nullable).isNullable(nullable)).isTrue;
       });
+      test('limited repeating', () {
+        final plusNullableLimit = char('a').plusLazy(epsilon());
+        final plusNullableDelegate = char('a').optional().plusLazy(char('b'));
+        final starLimited = char('a').starLazy(char('b'));
+        check(Analyzer(plusNullableLimit).isNullable(plusNullableLimit))
+            .isFalse;
+        check(Analyzer(plusNullableDelegate).isNullable(plusNullableDelegate))
+            .isTrue;
+        check(Analyzer(starLimited).isNullable(starLimited)).isTrue;
+      });
     });
     group('first-set', () {
       test('plus', () {
@@ -464,6 +486,12 @@ void main() {
         final parser = char('a').optional().trim(char(' '), char('!'));
         final analyzer = Analyzer(parser);
         expectTerminals(analyzer.firstSet(parser), [' ', 'a', '!', '']);
+      });
+      test('limited repeating', () {
+        final plus = char('a').plusLazy(epsilon());
+        expectTerminals(Analyzer(plus).firstSet(plus), ['a']);
+        final star = char('a').starLazy(char('b'));
+        expectTerminals(Analyzer(star).firstSet(star), ['a', 'b', '']);
       });
     });
     group('follow-set', () {
@@ -658,6 +686,32 @@ void main() {
         rec.set(trimmed);
         final analyzer = Analyzer(trimmed);
         check(analyzer.cycleSet(trimmed)).contains(trimmed);
+      });
+      test('overlapping strongly connected components', () {
+        final a = undefined<dynamic>();
+        final b = undefined<dynamic>();
+        final c = undefined<dynamic>();
+        c.set(b | char('c'));
+        b.set(c | a);
+        a.set(b | char('a'));
+        final root = seq2(c, a);
+        final analyzer = Analyzer(root);
+        check(analyzer.cycleSet(a))
+          ..isNotEmpty
+          ..contains(a)
+          ..contains(b)
+          ..contains(c);
+      });
+      test('limited repeating left recursion', () {
+        final recPlus = undefined<dynamic>();
+        final plus = char('a').plusLazy(recPlus);
+        recPlus.set(plus);
+        check(Analyzer(plus).cycleSet(plus)).isEmpty;
+
+        final recStar = undefined<dynamic>();
+        final star = char('a').starLazy(recStar);
+        recStar.set(star);
+        check(Analyzer(star).cycleSet(star)).contains(star);
       });
     });
   });

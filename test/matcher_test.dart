@@ -14,7 +14,6 @@ void main() {
     check(parser.parse('abc', start: 1)).isA<Success<dynamic>>();
     check(parser.parse('abc', start: 2)).isA<Failure>();
     check(parser.parse('abc', start: 3)).isA<Failure>();
-    check(parser.parse('abc', start: 4)).isA<Failure>();
   });
   test('accept()', () {
     final parser = char('a');
@@ -27,7 +26,20 @@ void main() {
     check(parser.accept('abc', start: 1)).isTrue;
     check(parser.accept('abc', start: 2)).isFalse;
     check(parser.accept('abc', start: 3)).isFalse;
-    check(parser.accept('abc', start: 4)).isFalse;
+  });
+  test('start bounds validation', () {
+    final parser = char('a');
+    check(() => parser.parse('abc', start: -1)).throws<RangeError>();
+    check(() => parser.parse('abc', start: 4)).throws<RangeError>();
+    check(() => parser.accept('abc', start: -1)).throws<RangeError>();
+    check(() => parser.accept('abc', start: 4)).throws<RangeError>();
+    check(() => parser.allMatches('abc', start: -1)).throws<RangeError>();
+    check(() => parser.allMatches('abc', start: 4)).throws<RangeError>();
+    final pattern = parser.toPattern();
+    check(() => pattern.allMatches('abc', -1)).throws<RangeError>();
+    check(() => pattern.allMatches('abc', 4)).throws<RangeError>();
+    check(() => pattern.matchAsPrefix('abc', -1)).throws<RangeError>();
+    check(() => pattern.matchAsPrefix('abc', 4)).throws<RangeError>();
   });
   group('allMatches', () {
     const input = 'a123b456';

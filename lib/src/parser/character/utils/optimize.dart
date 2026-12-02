@@ -13,11 +13,11 @@ CharacterPredicate optimizedString(
   required bool unicode,
   bool ignoreCase = false,
 }) {
-  if (ignoreCase) string = '${string.toLowerCase()}${string.toUpperCase()}';
+  final ranges = (unicode ? string.runes : string.codeUnits).map(
+    (value) => RangeCharPredicate(value, value),
+  );
   return optimizedRanges(
-    (unicode ? string.runes : string.codeUnits).map(
-      (value) => RangeCharPredicate(value, value),
-    ),
+    ignoreCase ? expandCaseRanges(ranges, unicode: unicode) : ranges,
     unicode: unicode,
   );
 }

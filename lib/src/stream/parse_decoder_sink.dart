@@ -113,7 +113,7 @@ final class ParseDecoderSink<R> extends StringConversionSinkBase {
   void _handleFailure(String buffer, Failure failure) {
     final globalFailure = _offset == 0
         ? failure
-        : Failure(buffer, _offset + failure.position, failure.message);
+        : _StreamFailure(buffer, _offset + failure.position, failure.message);
     final onError = this.onError;
     if (onError != null) {
       onError(globalFailure);
@@ -124,4 +124,11 @@ final class ParseDecoderSink<R> extends StringConversionSinkBase {
 
   @override
   void close() => addSlice('', 0, 0, true);
+}
+
+final class _StreamFailure extends Failure {
+  const new(super.buffer, super.position, super.message);
+
+  @override
+  String toPositionString() => '$position';
 }

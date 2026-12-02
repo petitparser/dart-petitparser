@@ -59,7 +59,7 @@ final class Analyzer {
     bool Function(ParserPath path) predicate,
   ) {
     assert(parsers.contains(source), 'source is not part of the analyzer');
-    return depthFirstSearch(ParserPath([source], []), predicate);
+    return depthFirstSearch(source, predicate);
   }
 
   /// Returns all paths starting at [source] that end in [target].

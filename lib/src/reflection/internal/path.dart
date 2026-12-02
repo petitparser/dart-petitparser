@@ -53,6 +53,13 @@ final class ParserPath {
 
 @internal
 Iterable<ParserPath> depthFirstSearch(
+  Parser source,
+  bool Function(ParserPath path) predicate,
+) sync* {
+  yield* _depthFirstSearch(ParserPath([source], []), predicate);
+}
+
+Iterable<ParserPath> _depthFirstSearch(
   ParserPath path,
   bool Function(ParserPath path) predicate,
 ) sync* {
@@ -64,7 +71,7 @@ Iterable<ParserPath> depthFirstSearch(
       final child = children[i];
       if (!path.parsers.contains(child)) {
         path._push(child, i);
-        yield* depthFirstSearch(path, predicate);
+        yield* _depthFirstSearch(path, predicate);
         path._pop();
       }
     }

@@ -5,6 +5,7 @@ import '../../parser/misc/epsilon.dart';
 import '../../parser/misc/position.dart';
 import '../../parser/predicate/string.dart';
 import '../../parser/repeater/character.dart';
+import '../../parser/repeater/limited.dart';
 import '../../parser/repeater/repeating.dart';
 import '../../parser/repeater/separated.dart';
 import '../../parser/utils/sequential.dart';
@@ -45,6 +46,10 @@ List<SequenceStep>? sequenceSteps(Parser parser) => switch (parser) {
   SeparatedRepeatingParser(:final delegate, :final separator) => [
     (parser: delegate, optional: false),
     (parser: separator, optional: true),
+  ],
+  LimitedRepeatingParser(:final delegate, :final limit, :final min) => [
+    (parser: delegate, optional: min == 0),
+    (parser: limit, optional: true),
   ],
   _ when isSequence(parser) => [
     for (final child in parser.children) (parser: child, optional: false),

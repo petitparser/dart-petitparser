@@ -127,6 +127,12 @@ void main() {
         Uint32List.fromList([393217, 393216]),
       ),
     );
+    variation<SingleCharacterParser>(
+      'ignore-case multi-char case mapping',
+      anyOf('ßİ', ignoreCase: true),
+      accept: ['ß', 'İ'],
+      reject: ['S', 's', '\u0307'],
+    );
     variation<UnicodeCharacterParser>(
       'unicode',
       anyOf('abc🤔🤐', unicode: true),
@@ -160,6 +166,12 @@ void main() {
       reject: ['x', 'z', 'X', 'Z'],
       message: '"y" (case-insensitive) expected',
       predicate: LookupCharPredicate(89, 121, Uint32List.fromList([1, 1])),
+    );
+    variation<SingleCharacterParser>(
+      'ignore-case multi-char case mapping',
+      char('ß', ignoreCase: true),
+      accept: ['ß'],
+      reject: ['S', 's'],
     );
     variation<UnicodeCharacterParser>(
       'unicode',
@@ -258,6 +270,12 @@ void main() {
       predicate: NotCharPredicate(
         LookupCharPredicate(48, 98, Uint32List.fromList([393217, 393216])),
       ),
+    );
+    variation<SingleCharacterParser>(
+      'ignore-case multi-char case mapping',
+      noneOf('ß', ignoreCase: true),
+      accept: ['S', 's', 'a'],
+      reject: ['ß'],
     );
     variation<UnicodeCharacterParser>(
       'unicode',

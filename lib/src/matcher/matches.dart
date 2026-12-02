@@ -27,5 +27,8 @@ extension MatchesParserExtension<T> on Parser<T> {
     String input, {
     int start = 0,
     bool overlapping = false,
-  }) => MatchesIterable<T>(this, input, start, overlapping);
+  }) {
+    RangeError.checkValueInInterval(start, 0, input.length, 'start');
+    return MatchesIterable<T>(this, input, start, overlapping);
+  }
 }

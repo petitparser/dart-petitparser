@@ -52,6 +52,10 @@ class ReferenceParser<R> extends Parser<R> implements ResolvableParser<R> {
   }
 
   @override
+  bool hasEqualProperties(ReferenceParser<R> other) =>
+      super.hasEqualProperties(other) && this == other;
+
+  @override
   int get hashCode => function.hashCode;
 }
 

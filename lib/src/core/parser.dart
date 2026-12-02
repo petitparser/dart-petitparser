@@ -50,8 +50,10 @@ abstract class Parser<R> {
   /// [Failure], where [Context.position] is `0` and [Failure.message] is
   /// `'letter expected'`.
   @nonVirtual
-  Result<R> parse(String input, {int start = 0}) =>
-      parseOn(Context(input, start));
+  Result<R> parse(String input, {int start = 0}) {
+    RangeError.checkValueInInterval(start, 0, input.length, 'start');
+    return parseOn(Context(input, start));
+  }
 
   /// Creates a shallow copy of this parser.
   ///

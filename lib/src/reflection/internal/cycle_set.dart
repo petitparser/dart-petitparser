@@ -5,51 +5,63 @@ Map<Parser, List<Parser>> computeCycleSets({
   required Iterable<Parser> parsers,
   required Map<Parser, Set<Parser>> firstSets,
 }) {
+  var nextIndex = 0;
+  final indices = <Parser, int>{};
+  final lowlink = <Parser, int>{};
+  final onStack = <Parser>{};
+  final stack = <Parser>[];
   final cycleSets = <Parser, List<Parser>>{};
-  for (final parser in parsers) {
-    computeCycleSet(parser: parser, firstSets: firstSets, cycleSets: cycleSets);
-  }
-  return cycleSets;
-}
 
-void computeCycleSet({
-  required Parser parser,
-  required Map<Parser, Set<Parser>> firstSets,
-  required Map<Parser, List<Parser>> cycleSets,
-  List<Parser>? stack,
-}) {
-  if (cycleSets.containsKey(parser)) {
-    return;
-  }
-  if (isTerminal(parser)) {
-    cycleSets[parser] = const <Parser>[];
-    return;
-  }
-  stack ??= <Parser>[parser];
-  final children = computeCycleChildren(parser: parser, firstSets: firstSets);
-  for (final child in children) {
-    final index = stack.indexOf(child);
-    if (index >= 0) {
-      final cycle = stack.sublist(index);
-      for (final parser in cycle) {
-        cycleSets[parser] = cycle;
+  void strongConnect(Parser node) {
+    final nodeIndex = nextIndex++;
+    indices[node] = nodeIndex;
+    lowlink[node] = nodeIndex;
+    stack.add(node);
+    onStack.add(node);
+
+    var hasSelfLoop = false;
+    for (final child in computeCycleChildren(
+      parser: node,
+      firstSets: firstSets,
+    )) {
+      if (child == node) {
+        hasSelfLoop = true;
       }
-      return;
-    } else {
-      stack.add(child);
-      computeCycleSet(
-        parser: child,
-        firstSets: firstSets,
-        cycleSets: cycleSets,
-        stack: stack,
-      );
-      stack.removeLast();
+      if (!indices.containsKey(child)) {
+        strongConnect(child);
+        if (lowlink[child]! < lowlink[node]!) {
+          lowlink[node] = lowlink[child]!;
+        }
+      } else if (onStack.contains(child)) {
+        if (indices[child]! < lowlink[node]!) {
+          lowlink[node] = indices[child]!;
+        }
+      }
+    }
+
+    if (lowlink[node] == nodeIndex) {
+      final component = <Parser>[];
+      while (true) {
+        final member = stack.removeLast();
+        onStack.remove(member);
+        component.add(member);
+        if (member == node) break;
+      }
+      final cycle = component.length > 1 || hasSelfLoop
+          ? component.reversed.toList(growable: false)
+          : const <Parser>[];
+      for (final member in component) {
+        cycleSets[member] = cycle;
+      }
     }
   }
-  if (!cycleSets.containsKey(parser)) {
-    cycleSets[parser] = const <Parser>[];
-    return;
+
+  for (final parser in parsers) {
+    if (!indices.containsKey(parser)) {
+      strongConnect(parser);
+    }
   }
+  return cycleSets;
 }
 
 List<Parser> computeCycleChildren({

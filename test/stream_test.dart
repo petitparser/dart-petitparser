@@ -578,7 +578,7 @@ void main() {
       check(closed).isTrue;
     });
 
-    test('failure offsets reflect _offset == 0 and _offset > 0', () {
+    test('failure offsets and position string reflect stream position across chunks', () {
       final errors = <Failure>[];
       final sink = ParseDecoderSink<String>(
         char('a'),
@@ -589,6 +589,9 @@ void main() {
       sink.addSlice('!a', 0, 2, true);
       check(errors.length).equals(1);
       check(errors.single.position).equals(2);
+      check(errors.single.toPositionString()).equals('2');
+      check(ParserException(errors.single).toString())
+          .equals('ParserException[2]: "a" expected');
 
       final firstChunkErrors = <Failure>[];
       final firstChunkSink = ParseDecoderSink<String>(
@@ -599,6 +602,16 @@ void main() {
       firstChunkSink.addSlice('!a', 0, 2, true);
       check(firstChunkErrors.length).equals(1);
       check(firstChunkErrors.single.position).equals(0);
+      check(firstChunkErrors.single.toPositionString()).equals('1:1');
+    });
+
+    test('surrogate pair split across chunks with unicode parser', () async {
+      final chunks = Stream.fromIterable(['\uD83D', '\uDE00']);
+      final results = await char(
+        '😀',
+        unicode: true,
+      ).parseStreamChunks(chunks).toList();
+      check(results).deepEquals(['😀']);
     });
 
     test('addSlice with start == end and isLast == true drains carry', () {

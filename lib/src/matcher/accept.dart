@@ -6,5 +6,8 @@ extension AcceptParserExtension<R> on Parser<R> {
   ///
   /// For example, `letter().plus().accept('abc')` returns `true`, and
   /// `letter().plus().accept('123')` returns `false`.
-  bool accept(String input, {int start = 0}) => fastParseOn(input, start) >= 0;
+  bool accept(String input, {int start = 0}) {
+    RangeError.checkValueInInterval(start, 0, input.length, 'start');
+    return fastParseOn(input, start) >= 0;
+  }
 }
