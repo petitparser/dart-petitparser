@@ -7,6 +7,7 @@ import '../../parser/misc/label.dart';
 import '../../parser/predicate/single_character.dart';
 import '../../parser/repeater/character.dart';
 import '../../parser/repeater/possessive.dart';
+import '../../parser/utils/failure_joiner.dart';
 import '../analyzer.dart';
 import '../optimize.dart';
 
@@ -45,20 +46,35 @@ class FlattenChoice extends OptimizeRule {
   @override
   void run<R>(Analyzer analyzer, Parser<R> parser, ReplaceParser<R> replace) {
     if (parser is ChoiceParser<R>) {
-      final children = parser.children.expand(
-        (child) =>
-            child is ChoiceParser<R> &&
-                parser.failureJoiner == child.failureJoiner
-            ? child.children
-            : [child],
-      );
-      if (parser.children.length < children.length) {
+      final visited = <Parser>{parser};
+      final children = <Parser<R>>[];
+      if (_flatten(parser, parser.failureJoiner, visited, children)) {
         replace(
           parser,
           children.toChoiceParser(failureJoiner: parser.failureJoiner),
         );
       }
     }
+  }
+
+  bool _flatten<R>(
+    ChoiceParser<R> choice,
+    FailureJoiner failureJoiner,
+    Set<Parser> visited,
+    List<Parser<R>> output,
+  ) {
+    var flattened = false;
+    for (final child in choice.children) {
+      if (child is ChoiceParser<R> &&
+          child.failureJoiner == failureJoiner &&
+          visited.add(child)) {
+        flattened = true;
+        _flatten(child, failureJoiner, visited, output);
+      } else {
+        output.add(child);
+      }
+    }
+    return flattened;
   }
 }
 
@@ -67,16 +83,18 @@ class RemoveDelegate extends OptimizeRule {
 
   @override
   void run<R>(Analyzer analyzer, Parser<R> parser, ReplaceParser<R> replace) {
-    final settables = <Parser<R>>{};
-    while (parser is DelegateParser<R, R> &&
+    if (parser is DelegateParser<R, R> &&
         (parser is SettableParser<R> || parser is LabelParser<R>)) {
-      if (!settables.add(parser)) {
-        break; // The grammar is looping.
+      final seen = <Parser<R>>{parser};
+      var target = parser.delegate;
+      while (target is DelegateParser<R, R> &&
+          (target is SettableParser<R> || target is LabelParser<R>) &&
+          seen.add(target)) {
+        target = target.delegate;
       }
-      parser = parser.delegate;
-    }
-    for (final settable in settables) {
-      replace(settable, parser);
+      if (target != parser) {
+        replace(parser, target);
+      }
     }
   }
 }

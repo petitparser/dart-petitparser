@@ -356,6 +356,7 @@ void main() {
   });
   group('where', () {
     expectParserInvariants(any().where((value) => true));
+    expectParserInvariants(any().where((value) => true, message: 'unexpected'));
     test('default', () {
       final parser = any().where((value) => value == '*');
       check(parser).parseSuccess('*', result: '*');
@@ -396,6 +397,27 @@ void main() {
       final copy = parser.copy();
       check(copy).isA<WhereParser<String>>();
       check(copy).parseSuccess('x', result: 'x');
+    });
+    test('structural equality', () {
+      bool isEvenDigit(String s) => int.parse(s).isEven;
+      bool isOddDigit(String s) => int.parse(s).isOdd;
+      Failure customFactory(Context context, Success<String> success) =>
+          context.failure('custom');
+
+      final p1 = digit().where(isEvenDigit);
+      final p2 = digit().where(isEvenDigit);
+      final p3 = digit().where(isEvenDigit, message: 'even');
+      final p4 = digit().where(isEvenDigit, message: 'even');
+      final p5 = digit().where(isEvenDigit, message: 'other');
+      final p6 = digit().where(isEvenDigit, factory: customFactory);
+      final p7 = digit().where(isOddDigit);
+
+      check(p1.isEqualTo(p2)).isTrue;
+      check(p3.isEqualTo(p4)).isTrue;
+      check(p3.isEqualTo(p5)).isFalse;
+      check(p1.isEqualTo(p3)).isFalse;
+      check(p3.isEqualTo(p6)).isFalse;
+      check(p1.isEqualTo(p7)).isFalse;
     });
   });
 }

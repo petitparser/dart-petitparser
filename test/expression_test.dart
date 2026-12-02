@@ -692,6 +692,22 @@ void main() {
       check(parser).parseSuccess('ab', result: 'ab');
       check(parser).parseSuccess('aab', result: 'aab');
     });
+    test('repeated build calls remain independent', () {
+      final builder = ExpressionBuilder<String>();
+      builder.primitive(digit());
+      builder.group().wrapper(char('('), char(')'), (_, v, _) => '($v)');
+      builder.group().left(char('+'), (l, _, r) => '[$l+$r]');
+      final first = builder.build().end();
+
+      builder.group().left(char('-'), (l, _, r) => '[$l-$r]');
+      final second = builder.build().end();
+
+      check(first).parseSuccess('1+2', result: '[1+2]');
+      check(first).parseSuccess('(1+2)', result: '([1+2])');
+      check(first).parseFailure('1-2', position: 1);
+      check(second).parseSuccess('(1+2)-3', result: '[([1+2])-3]');
+      check(first).parseSuccess('(1+2)', result: '([1+2])');
+    });
     group('epsilon', () {
       test('primitive', () {
         final builder = ExpressionBuilder<String>();

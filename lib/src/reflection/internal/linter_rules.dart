@@ -7,6 +7,7 @@ import '../../parser/action/map.dart';
 import '../../parser/action/permute.dart';
 import '../../parser/action/pick.dart';
 import '../../parser/action/token.dart';
+import '../../parser/action/trim.dart';
 import '../../parser/action/where.dart';
 import '../../parser/combinator/choice.dart';
 import '../../parser/combinator/settable.dart';
@@ -139,6 +140,17 @@ class NullableRepeater extends LinterRule {
           this,
           parser,
           'A repeater that delegates to a nullable parser causes an infinite '
+          'loop when parsing.',
+        ),
+      );
+    } else if (parser is TrimmingParser &&
+        (analyzer.isNullable(parser.left) ||
+            analyzer.isNullable(parser.right))) {
+      callback(
+        LinterIssue(
+          this,
+          parser,
+          'A trimming parser with a nullable trimmer causes an infinite '
           'loop when parsing.',
         ),
       );
@@ -318,7 +330,9 @@ class UnusedResult extends LinterRule {
   void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
     if (parser is FlattenParser) {
       final deepChildren = analyzer.allChildren(parser);
-      final ignoredResults = deepChildren.where(isResultProducing).toSet();
+      final ignoredResults = deepChildren
+          .where((each) => each != parser && isResultProducing(each))
+          .toSet();
       if (ignoredResults.isNotEmpty) {
         final path = breadthFirstSearchTarget(parser, ignoredResults.contains)!;
         callback(

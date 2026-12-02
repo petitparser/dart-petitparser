@@ -32,7 +32,11 @@ extension WhereParserExtension<R> on Parser<R> {
     bool Function(R value) predicate, {
     String? message,
     FailureFactory<R>? factory,
-  }) => WhereParser<R>(this, predicate, factory ?? _defaultFactory(message));
+  }) => factory != null
+      ? WhereParser<R>(this, predicate, factory)
+      : message != null
+      ? WhereParser<R>._withMessage(this, predicate, message)
+      : WhereParser<R>(this, predicate, _defaultFailure);
 }
 
 /// Callback that constructs a [Failure] result when [WhereParser] rejects a
@@ -45,13 +49,19 @@ typedef FailureFactory<R> = Result<R> Function(
 /// A parser that evaluates a predicate on the successful result of its delegate.
 class WhereParser<R> extends DelegateParser<R, R> {
   /// Constructs a [WhereParser] checking [predicate] and reporting failures via [factory].
-  new(super.parser, this.predicate, this.factory);
+  new(super.parser, this.predicate, this.factory) : _message = null;
+
+  new _withMessage(super.parser, this.predicate, String message)
+    : _message = message,
+      factory = _defaultFactory<R>(message);
 
   /// Predicate tested against the successful result of [delegate].
   final bool Function(R value) predicate;
 
   /// Factory producing the [Failure] result when [predicate] returns `false`.
   final FailureFactory<R> factory;
+
+  final String? _message;
 
   @override
   Result<R> parseOn(Context context) {
@@ -63,16 +73,22 @@ class WhereParser<R> extends DelegateParser<R, R> {
   }
 
   @override
-  WhereParser<R> copy() => WhereParser<R>(delegate, predicate, factory);
+  WhereParser<R> copy() => _message != null
+      ? WhereParser<R>._withMessage(delegate, predicate, _message)
+      : WhereParser<R>(delegate, predicate, factory);
 
   @override
   bool hasEqualProperties(WhereParser<R> other) =>
       super.hasEqualProperties(other) &&
       predicate == other.predicate &&
-      factory == other.factory;
+      (_message != null
+          ? _message == other._message
+          : other._message == null && factory == other.factory);
 }
 
-/// Creates a default [FailureFactory] with an optional error [message].
-FailureFactory<R> _defaultFactory<R>(String? message) =>
-    (context, success) =>
-        context.failure(message ?? 'unexpected "${success.value}"');
+Failure _defaultFailure(Context context, Success<dynamic> success) =>
+    context.failure('unexpected "${success.value}"');
+
+/// Creates a [FailureFactory] with a custom error [message].
+FailureFactory<R> _defaultFactory<R>(String message) =>
+    (context, success) => context.failure(message);

@@ -945,6 +945,24 @@ void main() {
           final results = linter(parser, rules: rules);
           check(results).isEmpty;
         });
+        test('trimming with nullable trimmer triggers issue', () {
+          final leftParser = char('a').trim(epsilon(), char(' '));
+          check(linter(leftParser, rules: rules)).matchesInOrder([
+            isLinterIssue(
+              parser: leftParser,
+              type: LinterType.error,
+              title: 'Nullable repeater',
+            ),
+          ]);
+          final rightParser = char('a').trim(char(' '), epsilon());
+          check(linter(rightParser, rules: rules)).matchesInOrder([
+            isLinterIssue(
+              parser: rightParser,
+              type: LinterType.error,
+              title: 'Nullable repeater',
+            ),
+          ]);
+        });
       });
       group('overlapping choice', () {
         const rules = [linter_rules.OverlappingChoice()];
@@ -1117,6 +1135,20 @@ void main() {
           final parser = digit().star().flatten();
           final results = linter(parser, rules: rules);
           check(results).isEmpty;
+        });
+        test('recursive flatten ignores itself', () {
+          final inner = undefined<dynamic>();
+          final mapped = digit().map(int.parse);
+          final wrapper = seq2(mapped, inner.optional()).flatten();
+          inner.set(wrapper);
+          final results = linter(wrapper, rules: rules);
+          check(results).length.equals(1);
+          check(results.single.description).contains('MapParser');
+
+          final plainInner = undefined<dynamic>();
+          final plain = seq2(char('a'), plainInner.optional()).flatten();
+          plainInner.set(plain);
+          check(linter(plain, rules: rules)).isEmpty;
         });
       });
     });
@@ -1368,6 +1400,22 @@ void main() {
           );
           check(identical(result, parser)).isTrue;
         });
+        test('three-level nested choices flatten completely', () {
+          final parser = [
+            char('1'),
+            [
+              [char('2'), char('3')].toChoiceParser(),
+              char('4'),
+            ].toChoiceParser(),
+            char('5'),
+          ].toChoiceParser();
+          final result = optimize(parser, rules: rules);
+          check(result)
+              .isA<ChoiceParser<String>>()
+              .has('children', (p) => p.children)
+              .length
+              .equals(5);
+        });
       });
       group('remove delegate', () {
         const rules = [optimize_rules.RemoveDelegate()];
@@ -1391,6 +1439,27 @@ void main() {
           parser.set(parser);
           final result = optimize(parser, rules: rules);
           check(identical(result, parser)).isTrue;
+        });
+        test('chain emits one replacement per delegate without self-loops', () {
+          final leaf = char('a');
+          final p = leaf.settable().settable().settable();
+          final replacements = <(Parser, Parser)>[];
+          final result = optimize(
+            p,
+            rules: rules,
+            callback: (source, target) => replacements.add((source, target)),
+          );
+          check(identical(result, leaf)).isTrue;
+          check(replacements.length).equals(3);
+
+          final loop = undefined<Object?>();
+          loop.set(loop);
+          final loopResult = optimize(
+            loop,
+            rules: rules,
+            callback: (source, target) => fail('No replacement for self-loop'),
+          );
+          check(identical(loopResult, loop)).isTrue;
         });
       });
       group('remove duplicate', () {

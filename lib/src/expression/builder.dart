@@ -2,7 +2,7 @@ import 'package:meta/meta.dart';
 
 import '../core/parser.dart';
 import '../parser/combinator/settable.dart';
-import '../reflection/iterable.dart';
+import '../reflection/analyzer.dart';
 import 'group.dart';
 import 'utils.dart';
 
@@ -107,15 +107,30 @@ class ExpressionBuilder<T> {
       buildChoice(_primitives),
       (parser, group) => group.build(parser),
     );
-    // Replace all uses of `_loopback` with `parser`. Do not use `resolve()`
-    // because that might try to resolve unrelated parsers outside of the scope
-    // of the `ExpressionBuilder` and cause infinite recursion.
-    for (final parent in allParser(parser)) {
-      parent.replace(_loopback, parser);
+    // Replace all uses of `_loopback` with `result`. Copy all parsers that
+    // transitively depend on `_loopback` so repeated `build()` calls remain
+    // independent without copying leaves or unresolved `ReferenceParser`s.
+    final analyzer = Analyzer(parser);
+    final mapping = Map<Parser, Parser>.identity();
+    for (final each in analyzer.parsers) {
+      if (analyzer.allChildren(each).contains(_loopback)) {
+        mapping[each] = each.copy();
+      }
     }
-    // Also update the `_loopback` parser, just in case somebody keeps a reference
-    // to it (not that anybody should do that).
-    _loopback.set(parser);
-    return parser;
+    final result = (mapping[parser] ?? parser) as Parser<T>;
+    for (final copy in mapping.values) {
+      for (final child in copy.children) {
+        final replacement = identical(child, _loopback)
+            ? result
+            : mapping[child];
+        if (replacement != null) {
+          copy.replace(child, replacement);
+        }
+      }
+    }
+    // Also update the `_loopback` parser, just in case somebody keeps a
+    // reference to it (not that anybody should do that).
+    _loopback.set(result);
+    return result;
   }
 }
