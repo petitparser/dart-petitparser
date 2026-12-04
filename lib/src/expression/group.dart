@@ -2,74 +2,57 @@ import 'package:meta/meta.dart';
 
 import '../core/parser.dart';
 import '../parser/action/map.dart';
-import '../parser/combinator/optional.dart';
-import '../parser/combinator/sequence.dart';
-import '../parser/repeater/possessive.dart';
-import '../parser/repeater/separated.dart';
+import 'builder.dart';
 import 'result.dart';
-import 'utils.dart';
 
 /// Models a group of operators of the same precedence.
 class ExpressionGroup<T> {
-  /// Constructs an [ExpressionGroup] with a [Parser] loopback reference.
+  /// Constructs an [ExpressionGroup] associated with [ExpressionBuilder].
   @internal
-  new(this._loopback);
+  new(this._builder);
 
-  /// Loopback parser used to establish the recursive expressions.
-  final Parser<T> _loopback;
+  final ExpressionBuilder<T> _builder;
 
   /// Defines a new wrapper using [left] and [right] parsers, that are typically
   /// used for parentheses.
   ///
   /// Evaluates the [callback] with the parsed [left] delimiter, the value, and
   /// [right] delimiter.
+  @Deprecated(
+    'Define wrapper parsers directly on the builder using '
+    '`ExpressionBuilder.wrapper`',
+  )
   void wrapper<L, R>(
     Parser<L> left,
     Parser<R> right,
     T Function(L left, T value, R right) callback,
-  ) => _wrapper.add(seq3(left, _loopback, right).map3(callback));
-
-  Parser<T> _buildWrapper(Parser<T> inner) => buildChoice([..._wrapper, inner]);
-
-  final List<Parser<T>> _wrapper = [];
+  ) => _builder.wrapper(left, right, callback);
 
   /// Adds a prefix operator [parser].
   ///
   /// Evaluates the [callback] with the parsed operator and value.
   void prefix<O>(Parser<O> parser, T Function(O operator, T value) callback) =>
-      _prefix.add(
+      prefixes.add(
         parser.map(
           (operator) => ExpressionResultPrefix<T, O>(operator, callback),
         ),
       );
 
-  Parser<T> _buildPrefix(Parser<T> inner) => _prefix.isEmpty
-      ? inner
-      : seq2(buildChoice(_prefix).star(), inner).map2(
-          (prefix, value) =>
-              prefix.reversed.fold(value, (each, result) => result.call(each)),
-        );
-
-  final List<Parser<ExpressionResultPrefix<T, void>>> _prefix = [];
+  @internal
+  final List<Parser<ExpressionResultPrefix<T, void>>> prefixes = [];
 
   /// Adds a postfix operator [parser].
   ///
   /// Evaluates the [callback] with the parsed value and operator.
   void postfix<O>(Parser<O> parser, T Function(T value, O operator) callback) =>
-      _postfix.add(
+      postfixes.add(
         parser.map(
           (operator) => ExpressionResultPostfix<T, O>(operator, callback),
         ),
       );
 
-  Parser<T> _buildPostfix(Parser<T> inner) => _postfix.isEmpty
-      ? inner
-      : seq2(inner, buildChoice(_postfix).star()).map2(
-          (value, postfix) =>
-              postfix.fold(value, (each, result) => result.call(each)),
-        );
-
-  final List<Parser<ExpressionResultPostfix<T, void>>> _postfix = [];
+  @internal
+  final List<Parser<ExpressionResultPostfix<T, void>>> postfixes = [];
 
   /// Adds a right-associative operator [parser].
   ///
@@ -78,21 +61,12 @@ class ExpressionGroup<T> {
   void right<O>(
     Parser<O> parser,
     T Function(T left, O operator, T right) callback,
-  ) => _right.add(
+  ) => rights.add(
     parser.map((operator) => ExpressionResultInfix<T, O>(operator, callback)),
   );
 
-  Parser<T> _buildRight(Parser<T> inner) => _right.isEmpty
-      ? inner
-      : inner
-            .plusSeparated(buildChoice(_right))
-            .map(
-              (sequence) => sequence.foldRight(
-                (left, result, right) => result.call(left, right),
-              ),
-            );
-
-  final List<Parser<ExpressionResultInfix<T, void>>> _right = [];
+  @internal
+  final List<Parser<ExpressionResultInfix<T, void>>> rights = [];
 
   /// Adds a left-associative operator [parser].
   ///
@@ -101,38 +75,19 @@ class ExpressionGroup<T> {
   void left<O>(
     Parser<O> parser,
     T Function(T left, O operator, T right) callback,
-  ) => _left.add(
+  ) => lefts.add(
     parser.map((operator) => ExpressionResultInfix<T, O>(operator, callback)),
   );
 
-  Parser<T> _buildLeft(Parser<T> inner) => _left.isEmpty
-      ? inner
-      : inner
-            .plusSeparated(buildChoice(_left))
-            .map(
-              (sequence) => sequence.foldLeft(
-                (left, result, right) => result.call(left, right),
-              ),
-            );
-
-  final List<Parser<ExpressionResultInfix<T, void>>> _left = [];
+  @internal
+  final List<Parser<ExpressionResultInfix<T, void>>> lefts = [];
 
   /// Makes the group optional and instead returns the provided [value].
   void optional(T value) {
-    assert(!_optional, 'At most one optional value expected');
-    _optionalValue = value;
-    _optional = true;
+    assert(optionalValue == null, 'At most one optional value expected');
+    optionalValue = (value,);
   }
 
-  Parser<T> _buildOptional(Parser<T> inner) =>
-      _optional ? inner.optionalWith(_optionalValue) : inner;
-
-  late T _optionalValue;
-  bool _optional = false;
-
-  // Internal helper to build the group of parsers.
   @internal
-  Parser<T> build(Parser<T> inner) => _buildOptional(
-    _buildLeft(_buildRight(_buildPostfix(_buildPrefix(_buildWrapper(inner))))),
-  );
+  (T,)? optionalValue;
 }

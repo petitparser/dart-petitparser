@@ -156,7 +156,7 @@ void main() {
           .map(num.parse),
     );
 
-    builder.group().wrapper(
+    builder.wrapper(
       char('(').trim(),
       char(')').trim(),
       (left, value, right) => value,
@@ -184,6 +184,9 @@ void main() {
     check(parser.parse('2 ^ 2 ^ 3').value).equals(256);
     check(parser.parse('-2 ^ 2').value).equals(-4);
     check(parser.parse('(-2) ^ 2').value).equals(4);
+    check(parser.parse('2 ^ -3').value).equals(0.125);
+    check(parser.parse('-2 ^ -3').value).equals(-0.125);
+    check(parser.parse('2 ^ -2 ^ 3').value).equals(math.pow(2, -8));
     check(parser.parse('-8 + 2').value).equals(-6);
   });
 

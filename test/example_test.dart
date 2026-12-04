@@ -157,6 +157,10 @@ void main() {
       test('power', () {
         check(parser).parseSuccess('2 ^ 3', result: 8);
         check(parser).parseSuccess('2 ^ 2 ^ 3', result: 256);
+        check(parser).parseSuccess('2 ^ -3', result: 0.125);
+        check(parser).parseSuccess('-2 ^ -3', result: -0.125);
+        check(parser).parseSuccess('2 ^ -2 ^ 3', result: 0.00390625);
+        check(parser).parseSuccess('2 ^ --3', result: 8);
       });
       test('precedence', () {
         check(parser).parseSuccess('1 + 2 * 3', result: 7);
@@ -201,6 +205,7 @@ void main() {
       });
       test('missing operand after operator', () {
         expectFailureWithCaret('1 + ', 2, 'end of input expected');
+        expectFailureWithCaret('2 ^ -', 2, 'end of input expected');
       });
       test('invalid trailing token', () {
         expectFailureWithCaret('1 + 2 x', 6, 'end of input expected');

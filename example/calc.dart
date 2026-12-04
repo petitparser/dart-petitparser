@@ -16,11 +16,7 @@ Parser<num> buildParser() {
       seq3(anyOf('eE'), anyOf('+-').optional(), digit().plus()).optional(),
     ).flatten(message: 'number expected').trim().map(num.parse),
   );
-  builder.group().wrapper(
-    char('(').trim(),
-    char(')').trim(),
-    (_, value, _) => value,
-  );
+  builder.wrapper(char('(').trim(), char(')').trim(), (_, value, _) => value);
   builder.group().right(char('^').trim(), (a, _, b) => pow(a, b));
   builder.group().prefix(char('-').trim(), (_, a) => -a);
   builder.group()

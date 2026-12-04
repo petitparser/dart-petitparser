@@ -1,10 +1,10 @@
 import 'package:meta/meta.dart';
 
 import '../core/parser.dart';
+import '../parser/combinator/sequence.dart';
 import '../parser/combinator/settable.dart';
-import '../reflection/analyzer.dart';
+import 'build.dart';
 import 'group.dart';
-import 'utils.dart';
 
 /// A builder that allows the simple definition of expression grammars with
 /// prefix, postfix, and left- and right-associative infix operators.
@@ -29,16 +29,16 @@ import 'utils.dart';
 ///     .map(num.parse));
 /// ```
 ///
-/// Then we define the operator-groups in descending precedence. The highest
-/// precedence have parentheses. The mapping function receives the opening
-/// parenthesis, the value, and the closing parenthesis as arguments:
+/// Delimited wrappers such as parentheses are defined directly on the builder.
+/// The mapping function receives the opening parenthesis, the value, and the
+/// closing parenthesis as arguments:
 ///
 /// ```dart
-/// builder.group().wrapper(
+/// builder.wrapper(
 ///     char('(').trim(), char(')').trim(), (left, value, right) => value);
 /// ```
 ///
-/// Then come the normal arithmetic operators. We are using
+/// Then we define the operator-groups in descending precedence. We are using
 /// [cascade notation](https://dart.dev/guides/language/language-tour#cascade-notation)
 /// to define multiple operators on the same precedence-group. The mapping
 /// functions receive the terms and the parsed operator in the order they
@@ -46,10 +46,12 @@ import 'utils.dart';
 ///
 /// ```dart
 /// // Power is right-associative.
-/// builder.group().right(char('^').trim(), (left, operator, right) => math.pow(left, right));
+/// builder.group()
+///   .right(char('^').trim(), (left, operator, right) => math.pow(left, right));
 ///
 /// // Negation is a prefix operator.
-/// builder.group().prefix(char('-').trim(), (operator, value) => -value);
+/// builder.group()
+///   .prefix(char('-').trim(), (operator, value) => -value);
 ///
 /// // Multiplication and addition are left-associative, multiplication has
 /// // higher priority than addition.
@@ -77,60 +79,51 @@ import 'utils.dart';
 /// parser.parse('8/4/2').value;   // 1
 /// parser.parse('2^2^3').value;   // 256
 /// parser.parse('-2^2').value;    // -4
+/// parser.parse('2^-3').value;    // 0.125
+/// parser.parse('2^-2^3').value;  // 0.00390625
 /// ```
 class ExpressionBuilder<T> {
-  final List<Parser<T>> _primitives = [];
-  final List<ExpressionGroup<T>> _groups = [];
-  final SettableParser<T> _loopback = undefined();
-
   /// The parser for this expression builder.
   ///
   /// Can be used to loop back to this parser.
   Parser<T> get loopback => _loopback;
 
+  final SettableParser<T> _loopback = undefined();
+
   /// Defines a new primitive, literal, or value [parser].
   void primitive(Parser<T> parser) => _primitives.add(parser);
+
+  final List<Parser<T>> _primitives = [];
+
+  /// Defines a new wrapper using [left] and [right] parsers, that are typically
+  /// used for parentheses.
+  ///
+  /// Evaluates the [callback] with the parsed [left] delimiter, the value, and
+  /// [right] delimiter.
+  void wrapper<L, R>(
+    Parser<L> left,
+    Parser<R> right,
+    T Function(L left, T value, R right) callback,
+  ) => _wrappers.add(seq3(left, _loopback, right).map3(callback));
+
+  final List<Parser<T>> _wrappers = [];
 
   /// Creates a new group of operators that share the same priority.
   @useResult
   ExpressionGroup<T> group() {
-    final group = ExpressionGroup<T>(_loopback);
+    final group = ExpressionGroup<T>(this);
     _groups.add(group);
     return group;
   }
 
+  final List<ExpressionGroup<T>> _groups = [];
+
   /// Builds the expression parser.
   @useResult
-  Parser<T> build() {
-    assert(_primitives.isNotEmpty, 'At least one primitive parser expected');
-    final parser = _groups.fold<Parser<T>>(
-      buildChoice(_primitives),
-      (parser, group) => group.build(parser),
-    );
-    // Replace all uses of `_loopback` with `result`. Copy all parsers that
-    // transitively depend on `_loopback` so repeated `build()` calls remain
-    // independent without copying leaves or unresolved `ReferenceParser`s.
-    final analyzer = Analyzer(parser);
-    final mapping = Map<Parser, Parser>.identity();
-    for (final each in analyzer.parsers) {
-      if (analyzer.allChildren(each).contains(_loopback)) {
-        mapping[each] = each.copy();
-      }
-    }
-    final result = (mapping[parser] ?? parser) as Parser<T>;
-    for (final copy in mapping.values) {
-      for (final child in copy.children) {
-        final replacement = identical(child, _loopback)
-            ? result
-            : mapping[child];
-        if (replacement != null) {
-          copy.replace(child, replacement);
-        }
-      }
-    }
-    // Also update the `_loopback` parser, just in case somebody keeps a
-    // reference to it (not that anybody should do that).
-    _loopback.set(result);
-    return result;
-  }
+  Parser<T> build() => buildExpression(
+    loopback: _loopback,
+    primitives: _primitives,
+    wrappers: _wrappers,
+    groups: _groups,
+  );
 }

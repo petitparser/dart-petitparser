@@ -161,11 +161,11 @@ Use `ExpressionBuilder<T>` inside grammar definitions to handle complex operator
 Parser<ExpressionNode> expression() {
   final builder = ExpressionBuilder<ExpressionNode>();
 
-  // 1. Primitive atom terms
+  // 1. Primitive atom terms: defined directly on the builder
   builder.primitive(ref0(atomicExpression));
 
-  // 2. Parentheses / Grouping wrappers (defined on an operator group)
-  builder.group().wrapper(
+  // 2. Parentheses: defined directly on the builder
+  builder.wrapper(
     char('(').trim(),
     char(')').trim(),
     (left, value, right) => GroupExpressionNode(value),
@@ -195,7 +195,7 @@ Parser<ExpressionNode> expression() {
 
 **Expression Builder Rules**:
 
-- Operator wrappers (parentheses) are declared on a group: `builder.group().wrapper(open, close, callback)`.
+- Operator wrappers (parentheses) are declared directly on the builder: `builder.wrapper(open, close, callback)`.
 - Always `.trim()` operators inside `builder.group()`.
 - Group from highest precedence to lowest precedence.
 - Disambiguate overlapping symbols (e.g. prefix `-` vs binary `-`) by placing them in distinct method calls (`prefix` vs `left`).

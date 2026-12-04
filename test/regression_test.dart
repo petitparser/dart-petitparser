@@ -220,7 +220,7 @@ void main() {
               (value) => value,
         ),
       );
-    builder.group().wrapper(char('(').trim(), char(')').trim(), (_, a, _) => a);
+    builder.wrapper(char('(').trim(), char(')').trim(), (_, a, _) => a);
     // power is right-associative
     builder.group().right(
       char('^').trim(),
@@ -269,6 +269,8 @@ void main() {
     check(negatePower(3)).equals(-9);
     final parenNegatePower = parser.parse('(-x) ^ 2').value;
     check(parenNegatePower(3)).equals(9);
+    final negExpPower = parser.parse('2 ^ -x ^ 2').value;
+    check(negExpPower(2)).equals(pow(2, -4));
   });
   test('stackoverflow.com/q/67617000/82303', () {
     check(nestedParser).parseSuccess('()', result: '()');
@@ -465,7 +467,7 @@ void main() {
       'expression': (() {
         final builder = ExpressionBuilder<Object>();
         builder.primitive(primitive);
-        builder.group().wrapper(
+        builder.wrapper(
           char('(').trim(),
           char(')').trim(),
           (l, v, r) => [l, v, r],
@@ -506,7 +508,7 @@ void main() {
       uppercase(),
     ).flatten(message: 'value expected').trim();
     builder.primitive(primitive);
-    builder.group().wrapper(char('(').trim(), char(')').trim(), (l, v, r) => v);
+    builder.wrapper(char('(').trim(), char(')').trim(), (l, v, r) => v);
     builder.group()
       ..left(string('&&').trim(), (a, op, b) => ['&&', a, b])
       ..left(string('||').trim(), (a, op, b) => ['||', a, b]);

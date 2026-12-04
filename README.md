@@ -283,8 +283,8 @@ builder.primitive(
       .map(num.parse),
 );
 
-// Add parentheses with highest priority:
-builder.group().wrapper(
+// Add parentheses as a wrapper:
+builder.wrapper(
   char('(').trim(),
   char(')').trim(),
   (left, value, right) => value,
@@ -315,6 +315,8 @@ print(parser.parse('1 + 2 * 3').value);   // 7
 print(parser.parse('(1 + 2) * 3').value); // 9
 print(parser.parse('2 ^ 2 ^ 3').value);   // 256
 print(parser.parse('-2 ^ 2').value);      // -4
+print(parser.parse('2 ^ -3').value);      // 0.125
+print(parser.parse('2 ^ -2 ^ 3').value);  // 0.00390625
 print(parser.parse('-8 + 2').value);      // -6
 ```
 
