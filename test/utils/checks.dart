@@ -224,6 +224,19 @@ extension SeparatedListChecks<R, S> on Subject<SeparatedList<R, S>> {
       has('separators', (list) => list.separators);
 }
 
+/// Extensions on [BacktrackFrame].
+extension BacktrackFrameChecks on Subject<BacktrackFrame> {
+  Subject<Parser> get parser => has('parser', (frame) => frame.parser);
+  Subject<int> get count => has('count', (frame) => frame.count);
+  Subject<int> get uniquePositions =>
+      has('uniquePositions', (frame) => frame.uniquePositions);
+  Subject<int> get duplicateCount =>
+      has('duplicateCount', (frame) => frame.duplicateCount);
+  Subject<int> get maxHits => has('maxHits', (frame) => frame.maxHits);
+  Subject<int> get worstPosition =>
+      has('worstPosition', (frame) => frame.worstPosition);
+}
+
 /// Extensions on [DiagnosticFrame].
 extension DiagnosticFrameChecks on Subject<DiagnosticFrame> {
   Subject<Parser> get parser => has('parser', (frame) => frame.parser);
