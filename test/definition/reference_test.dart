@@ -68,7 +68,12 @@ void main() {
 
     final parserArgA = ref1(token, digit().plus());
     final parserArgB = ref1(token, digit().plus());
-    check(parserArgA).equals(parserArgB);
+    final parserArgC = ref1(token, letter().plus());
+    check(parserArgA)
+      ..equals(parserArgB)
+      ..isDeepEqualTo(parserArgB)
+      ..not(.it()..equals(parserArgC))
+      ..not(.it()..isDeepEqualTo(parserArgC));
     check(parserArgA.hashCode).equals(parserArgB.hashCode);
 
     final refArgA = ref1(token, ref0(number));
