@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.2.1
+
+- Support lower-precedence prefix operators on the right-hand side of infix operators in `ExpressionBuilder` (e.g. `2 ^ -3`), and move `wrapper` to `ExpressionBuilder` (deprecating `ExpressionGroup.wrapper`).
+
 ## 7.2.0
 
 - Dart 3.14 requirement.

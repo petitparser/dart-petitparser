@@ -5,6 +5,7 @@ import '../../parser/combinator/sequence.dart';
 import '../../parser/combinator/settable.dart';
 import '../../parser/repeater/possessive.dart';
 import '../../parser/repeater/separated.dart';
+import '../../parser/utils/separated_list.dart';
 import '../../reflection/iterable.dart';
 import '../group.dart';
 import 'result.dart';
@@ -135,28 +136,10 @@ Parser<T> _buildRight<T>(
 ) {
   if (rights.isEmpty) return inner;
   final operator = buildChoice(rights);
-  if (lowerPrefix == null) {
-    return inner
-        .plusSeparated(operator)
-        .map(
-          (sequence) => sequence.foldRight(
-            (left, result, right) => result.call(left, right),
-          ),
-        );
-  }
-  return seq2(
-    inner.plusSeparated(operator),
-    seq2(operator, lowerPrefix).optional(),
-  ).map2((sequence, tail) {
-    var result = sequence.elements.last;
-    if (tail != null) {
-      result = tail.$1.call(result, tail.$2);
-    }
-    for (var i = sequence.separators.length - 1; i >= 0; i--) {
-      result = sequence.separators[i].call(sequence.elements[i], result);
-    }
-    return result;
-  });
+  final head = inner.plusSeparated(operator);
+  return lowerPrefix == null
+      ? head.map(_foldRight)
+      : seq2(head, seq2(operator, lowerPrefix).optional()).map2(_foldRight);
 }
 
 Parser<T> _buildLeft<T>(
@@ -166,28 +149,10 @@ Parser<T> _buildLeft<T>(
 ) {
   if (lefts.isEmpty) return inner;
   final operator = buildChoice(lefts);
-  if (lowerPrefix == null) {
-    return inner
-        .plusSeparated(operator)
-        .map(
-          (sequence) => sequence.foldLeft(
-            (left, result, right) => result.call(left, right),
-          ),
-        );
-  }
-  return seq2(
-    inner.plusSeparated(operator),
-    seq2(operator, lowerPrefix).optional(),
-  ).map2((sequence, tail) {
-    var result = sequence.elements.first;
-    for (var i = 0; i < sequence.separators.length; i++) {
-      result = sequence.separators[i].call(result, sequence.elements[i + 1]);
-    }
-    if (tail != null) {
-      result = tail.$1.call(result, tail.$2);
-    }
-    return result;
-  });
+  final head = inner.plusSeparated(operator);
+  return lowerPrefix == null
+      ? head.map(_foldLeft)
+      : seq2(head, seq2(operator, lowerPrefix).optional()).map2(_foldLeft);
 }
 
 Parser<T> _buildOptional<T>((T,)? optionalValue, Parser<T> inner) =>
@@ -205,6 +170,34 @@ T _foldPostfix<T>(T value, List<ExpressionResultPostfix<T, void>> postfix) {
   var result = value;
   for (final each in postfix) {
     result = each.call(result);
+  }
+  return result;
+}
+
+T _foldRight<T>(
+  SeparatedList<T, ExpressionResultInfix<T, void>> sequence, [
+  (ExpressionResultInfix<T, void>, T)? tail,
+]) {
+  var result = sequence.elements.last;
+  if (tail != null) {
+    result = tail.$1.call(result, tail.$2);
+  }
+  for (var i = sequence.separators.length - 1; i >= 0; i--) {
+    result = sequence.separators[i].call(sequence.elements[i], result);
+  }
+  return result;
+}
+
+T _foldLeft<T>(
+  SeparatedList<T, ExpressionResultInfix<T, void>> sequence, [
+  (ExpressionResultInfix<T, void>, T)? tail,
+]) {
+  var result = sequence.elements.first;
+  for (var i = 0; i < sequence.separators.length; i++) {
+    result = sequence.separators[i].call(result, sequence.elements[i + 1]);
+  }
+  if (tail != null) {
+    result = tail.$1.call(result, tail.$2);
   }
   return result;
 }
