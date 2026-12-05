@@ -4,6 +4,7 @@
 
 - Support lower-precedence prefix operators on the right-hand side of infix operators in `ExpressionBuilder` (e.g. `2 ^ -3`), and move `wrapper` to `ExpressionBuilder` (deprecating `ExpressionGroup.wrapper`).
 - Avoid unnecessary list allocations on failing repeating parsers when `min > 0`.
+- Optimize `Token.lineAndColumnOf` with direct newline scanning.
 
 ## 7.2.0
 

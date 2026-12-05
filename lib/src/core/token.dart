@@ -2,8 +2,6 @@ import 'dart:math' as math;
 
 import 'package:meta/meta.dart';
 
-import '../matcher/matches.dart';
-import '../parser/action/token.dart';
 import '../parser/misc/newline.dart';
 import 'parser.dart';
 
@@ -103,12 +101,22 @@ class Token<R> {
   /// ```
   static List<int> lineAndColumnOf(String buffer, int position) {
     var line = 1, offset = 0;
-    for (final token in newlineParser().token().allMatches(buffer)) {
-      if (position < token.stop) {
-        return [line, position - offset + 1];
+    final limit = math.min(position, buffer.length);
+    for (var i = 0; i < limit; i++) {
+      switch (buffer.codeUnitAt(i)) {
+        case 10:
+          line++;
+          offset = i + 1;
+        case 13:
+          if (i + 1 < buffer.length && buffer.codeUnitAt(i + 1) == 10) {
+            if (position == i + 1) {
+              return [line, position - offset + 1];
+            }
+            i++;
+          }
+          line++;
+          offset = i + 1;
       }
-      line++;
-      offset = token.stop;
     }
     return [line, position - offset + 1];
   }

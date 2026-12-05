@@ -104,6 +104,17 @@ void main() {
       check(Token.lineAndColumnOf('a\r\nb', 10)).deepEquals([2, 8]);
       check(Token.lineAndColumnOf('a\r', 2)).deepEquals([2, 1]);
       check(Token.lineAndColumnOf('a\n', 2)).deepEquals([2, 1]);
+      check(Token.lineAndColumnOf('\r\n\r\n', 0)).deepEquals([1, 1]);
+      check(Token.lineAndColumnOf('\r\n\r\n', 1)).deepEquals([1, 2]);
+      check(Token.lineAndColumnOf('\r\n\r\n', 2)).deepEquals([2, 1]);
+      check(Token.lineAndColumnOf('\r\n\r\n', 3)).deepEquals([2, 2]);
+      check(Token.lineAndColumnOf('\r\n\r\n', 4)).deepEquals([3, 1]);
+      check(Token.lineAndColumnOf('a\r\r\nb', 1)).deepEquals([1, 2]);
+      check(Token.lineAndColumnOf('a\r\r\nb', 2)).deepEquals([2, 1]);
+      check(Token.lineAndColumnOf('a\r\r\nb', 3)).deepEquals([2, 2]);
+      check(Token.lineAndColumnOf('a\r\r\nb', 4)).deepEquals([3, 1]);
+      check(Token.lineAndColumnOf('a\r\n', 2)).deepEquals([1, 3]);
+      check(Token.lineAndColumnOf('a\r\n', 3)).deepEquals([2, 1]);
     });
     test('positionString', () {
       check(Token.positionString('', 0)).equals('1:1');
