@@ -14,15 +14,20 @@ void main() {
     test('success', () {
       final frames = <ProfileFrame>[];
       final parser = profile(identifier, output: frames.add);
-      check(parser.parse('ab123')).isA<Success<dynamic>>();
+      check(parser.parse('ab123')).isSuccess;
       check(frames).matchesInOrder([
-        .it()..isProfileFrame(parser: identifier, count: 1),
-        .it()..isProfileFrame(parser: identifier.children[0], count: 1),
-        .it()..isProfileFrame(parser: identifier.children[1], count: 1),
-        .it()..isProfileFrame(
-          parser: identifier.children[1].children[0],
-          count: 5,
-        ),
+        .it()
+          ..parser.isShallowEqualTo(identifier)
+          ..count.equals(1),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[0])
+          ..count.equals(1),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[1])
+          ..count.equals(1),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[1].children[0])
+          ..count.equals(5),
       ]);
     });
     test('labeled', () {
@@ -32,29 +37,31 @@ void main() {
         output: frames.add,
         predicate: (parser) => parser is LabeledParser,
       );
-      check(parser.parse('ab123')).isA<Success<dynamic>>();
+      check(parser.parse('ab123')).isSuccess;
       check(frames).matchesInOrder([
-        .it()..isProfileFrame(
-          parser: labeledIdentifier.children[0],
-          toString: .it()..contains('first'),
-          count: 1,
-        ),
-        .it()..isProfileFrame(
-          parser: labeledIdentifier.children[1],
-          toString: .it()..contains('remaining'),
-          count: 1,
-        ),
+        .it()
+          ..parser.isShallowEqualTo(labeledIdentifier.children[0])
+          ..stringRepresentation.contains('first')
+          ..count.equals(1),
+        .it()
+          ..parser.isShallowEqualTo(labeledIdentifier.children[1])
+          ..stringRepresentation.contains('remaining')
+          ..count.equals(1),
       ]);
     });
     test('failure', () {
       final frames = <ProfileFrame>[];
       final parser = profile(identifier, output: frames.add);
-      check(parser.parse('1')).isA<Failure>();
+      check(parser.parse('1')).isFailure;
       check(frames).matchesInOrder([
-        .it()..isProfileFrame(parser: identifier, count: 1),
-        .it()..isProfileFrame(parser: identifier.children[0], count: 1),
-        .it()..isProfileFrame(parser: identifier.children[1]),
-        .it()..isProfileFrame(parser: identifier.children[1].children[0]),
+        .it()
+          ..parser.isShallowEqualTo(identifier)
+          ..count.equals(1),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[0])
+          ..count.equals(1),
+        .it()..parser.isShallowEqualTo(identifier.children[1]),
+        .it()..parser.isShallowEqualTo(identifier.children[1].children[0]),
       ]);
     });
     test('recursive', () {
@@ -64,7 +71,9 @@ void main() {
         [(char('(') & rec & char(')')).flatten(), char('a')].toChoiceParser(),
       );
       final profiled = profile(rec, output: frames.add);
-      check(profiled.parse('((a))')).isSuccess(value: '((a))');
+      check(profiled.parse('((a))')).isSuccess
+        ..isAtEnd
+        ..value.equals('((a))');
       check(frames.first.count).equals(3);
       final before = frames.first.elapsed;
       // Elapsed must be stopped when parse completes.
@@ -75,48 +84,40 @@ void main() {
     test('success', () {
       final frames = <ProgressFrame>[];
       final parser = progress(identifier, output: frames.add);
-      check(parser.parse('ab123')).isA<Success<dynamic>>();
+      check(parser.parse('ab123')).isSuccess;
       check(frames).matchesInOrder([
-        .it()..isProgressFrame(
-          parser: identifier,
-          position: 0,
-          toString: .it()..startsWith('* '),
-        ),
-        .it()..isProgressFrame(
-          parser: identifier.children[0],
-          position: 0,
-          toString: .it()..startsWith('* '),
-        ),
-        .it()..isProgressFrame(
-          parser: identifier.children[1],
-          position: 1,
-          toString: .it()..startsWith('** '),
-        ),
-        .it()..isProgressFrame(
-          parser: identifier.children[1].children[0],
-          position: 1,
-          toString: .it()..startsWith('** '),
-        ),
-        .it()..isProgressFrame(
-          parser: identifier.children[1].children[0],
-          position: 2,
-          toString: .it()..startsWith('*** '),
-        ),
-        .it()..isProgressFrame(
-          parser: identifier.children[1].children[0],
-          position: 3,
-          toString: .it()..startsWith('**** '),
-        ),
-        .it()..isProgressFrame(
-          parser: identifier.children[1].children[0],
-          position: 4,
-          toString: .it()..startsWith('***** '),
-        ),
-        .it()..isProgressFrame(
-          parser: identifier.children[1].children[0],
-          position: 5,
-          toString: .it()..startsWith('****** '),
-        ),
+        .it()
+          ..parser.isShallowEqualTo(identifier)
+          ..position.equals(0)
+          ..stringRepresentation.startsWith('* '),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[0])
+          ..position.equals(0)
+          ..stringRepresentation.startsWith('* '),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[1])
+          ..position.equals(1)
+          ..stringRepresentation.startsWith('** '),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[1].children[0])
+          ..position.equals(1)
+          ..stringRepresentation.startsWith('** '),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[1].children[0])
+          ..position.equals(2)
+          ..stringRepresentation.startsWith('*** '),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[1].children[0])
+          ..position.equals(3)
+          ..stringRepresentation.startsWith('**** '),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[1].children[0])
+          ..position.equals(4)
+          ..stringRepresentation.startsWith('***** '),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[1].children[0])
+          ..position.equals(5)
+          ..stringRepresentation.startsWith('****** '),
       ]);
     });
     test('labeled', () {
@@ -126,39 +127,39 @@ void main() {
         output: frames.add,
         predicate: (parser) => parser is LabeledParser,
       );
-      check(parser.parse('ab123')).isA<Success<dynamic>>();
+      check(parser.parse('ab123')).isSuccess;
       check(frames).matchesInOrder([
-        .it()..isProgressFrame(
-          parser: labeledIdentifier.children[0],
-          toString: .it()
-            ..startsWith('* ')
-            ..contains('first'),
-          position: 0,
-        ),
-        .it()..isProgressFrame(
-          parser: labeledIdentifier.children[1],
-          toString: .it()
-            ..startsWith('** ')
-            ..contains('remaining'),
-          position: 1,
-        ),
+        .it()
+          ..parser.isShallowEqualTo(labeledIdentifier.children[0])
+          ..stringRepresentation.which(
+            .it()
+              ..startsWith('* ')
+              ..contains('first'),
+          )
+          ..position.equals(0),
+        .it()
+          ..parser.isShallowEqualTo(labeledIdentifier.children[1])
+          ..stringRepresentation.which(
+            .it()
+              ..startsWith('** ')
+              ..contains('remaining'),
+          )
+          ..position.equals(1),
       ]);
     });
     test('failure', () {
       final frames = <ProgressFrame>[];
       final parser = progress(identifier, output: frames.add);
-      check(parser.parse('1')).isA<Failure>();
+      check(parser.parse('1')).isFailure;
       check(frames).matchesInOrder([
-        .it()..isProgressFrame(
-          parser: identifier,
-          position: 0,
-          toString: .it()..startsWith('* '),
-        ),
-        .it()..isProgressFrame(
-          parser: identifier.children[0],
-          position: 0,
-          toString: .it()..startsWith('* '),
-        ),
+        .it()
+          ..parser.isShallowEqualTo(identifier)
+          ..position.equals(0)
+          ..stringRepresentation.startsWith('* '),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[0])
+          ..position.equals(0)
+          ..stringRepresentation.startsWith('* '),
       ]);
     });
   });
@@ -166,44 +167,52 @@ void main() {
     test('success', () {
       final events = <TraceEvent>[];
       final parser = trace(identifier, output: events.add);
-      check(parser.parse('a')).isA<Success<dynamic>>();
+      check(parser.parse('a')).isSuccess;
       check(events).matchesInOrder([
-        .it()..isTraceEvent(parser: identifier, result: null, level: 0),
-        .it()..isTraceEvent(
-          parser: identifier.children[0],
-          result: null,
-          level: 1,
-        ),
-        .it()..isTraceEvent(
-          parser: identifier.children[0],
-          whichResult: .it()..isSuccess(value: 'a'),
-          level: 1,
-        ),
-        .it()..isTraceEvent(
-          parser: identifier.children[1],
-          result: null,
-          level: 1,
-        ),
-        .it()..isTraceEvent(
-          parser: identifier.children[1].children[0],
-          result: null,
-          level: 2,
-        ),
-        .it()..isTraceEvent(
-          parser: identifier.children[1].children[0],
-          whichResult: .it()..isFailure(message: 'letter or digit expected'),
-          level: 2,
-        ),
-        .it()..isTraceEvent(
-          parser: identifier.children[1],
-          whichResult: .it()..isSuccess(value: []),
-          level: 1,
-        ),
-        .it()..isTraceEvent(
-          parser: identifier,
-          whichResult: .it()..isSuccess(),
-          level: 0,
-        ),
+        .it()
+          ..parser.isShallowEqualTo(identifier)
+          ..result.isNull
+          ..level.equals(0),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[0])
+          ..result.isNull
+          ..level.equals(1),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[0])
+          ..result.isNotNull().isSuccess.which(
+            .it()
+              ..isAtEnd
+              ..value.equals('a'),
+          )
+          ..level.equals(1),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[1])
+          ..result.isNull
+          ..level.equals(1),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[1].children[0])
+          ..result.isNull
+          ..level.equals(2),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[1].children[0])
+          ..result.isNotNull().isFailure.which(
+            .it()
+              ..position.equals(1)
+              ..message.equals('letter or digit expected'),
+          )
+          ..level.equals(2),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[1])
+          ..result.isNotNull().isSuccess.which(
+            .it()
+              ..isAtEnd
+              ..value.isA<List<Object?>>().isEmpty,
+          )
+          ..level.equals(1),
+        .it()
+          ..parser.isShallowEqualTo(identifier)
+          ..result.isNotNull().isSuccess.isAtEnd
+          ..level.equals(0),
       ]);
     });
     test('labeled', () {
@@ -213,51 +222,63 @@ void main() {
         output: events.add,
         predicate: (parser) => parser is LabeledParser,
       );
-      check(parser.parse('ab123')).isA<Success<dynamic>>();
+      check(parser.parse('ab123')).isSuccess;
       check(events).matchesInOrder([
-        .it()..isTraceEvent(
-          parser: labeledIdentifier.children[0],
-          result: null,
-          level: 0,
-        ),
-        .it()..isTraceEvent(
-          parser: labeledIdentifier.children[0],
-          whichResult: .it()..isSuccess(value: 'a'),
-          level: 0,
-        ),
-        .it()..isTraceEvent(
-          parser: labeledIdentifier.children[1],
-          result: null,
-          level: 0,
-        ),
-        .it()..isTraceEvent(
-          parser: labeledIdentifier.children[1],
-          whichResult: .it()..isSuccess(value: 'b123'.split('')),
-          level: 0,
-        ),
+        .it()
+          ..parser.isShallowEqualTo(labeledIdentifier.children[0])
+          ..result.isNull
+          ..level.equals(0),
+        .it()
+          ..parser.isShallowEqualTo(labeledIdentifier.children[0])
+          ..result.isNotNull().isSuccess.which(
+            .it()
+              ..position.equals(1)
+              ..value.equals('a'),
+          )
+          ..level.equals(0),
+        .it()
+          ..parser.isShallowEqualTo(labeledIdentifier.children[1])
+          ..result.isNull
+          ..level.equals(0),
+        .it()
+          ..parser.isShallowEqualTo(labeledIdentifier.children[1])
+          ..result.isNotNull().isSuccess.which(
+            .it()
+              ..isAtEnd
+              ..value.isA<Iterable<Object?>>().deepEquals('b123'.split('')),
+          )
+          ..level.equals(0),
       ]);
     });
     test('failure', () {
       final events = <TraceEvent>[];
       final parser = trace(identifier, output: events.add);
-      check(parser.parse('1')).isA<Failure>();
+      check(parser.parse('1')).isFailure;
       check(events).matchesInOrder([
-        .it()..isTraceEvent(parser: identifier, result: null, level: 0),
-        .it()..isTraceEvent(
-          parser: identifier.children[0],
-          result: null,
-          level: 1,
-        ),
-        .it()..isTraceEvent(
-          parser: identifier.children[0],
-          whichResult: .it()..isFailure(message: 'letter expected'),
-          level: 1,
-        ),
-        .it()..isTraceEvent(
-          parser: identifier,
-          whichResult: .it()..isFailure(message: 'letter expected'),
-          level: 0,
-        ),
+        .it()
+          ..parser.isShallowEqualTo(identifier)
+          ..result.isNull
+          ..level.equals(0),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[0])
+          ..result.isNull
+          ..level.equals(1),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[0])
+          ..result.isNotNull().isFailure.which(
+            .it()
+              ..isAtStart
+              ..message.equals('letter expected'),
+          )
+          ..level.equals(1),
+        .it()
+          ..parser.isShallowEqualTo(identifier)
+          ..result.isNotNull().isFailure.which(
+            .it()
+              ..isAtStart
+              ..message.equals('letter expected'),
+          )
+          ..level.equals(0),
       ]);
     });
   });

@@ -69,129 +69,162 @@ void main() {
       check(linter(parser)).isEmpty;
     });
     test('empty', () {
-      check(parser).parseSuccess('', result: []);
+      check(parser).parse('').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().isEmpty;
 
-      check(parser).parseSuccess('\n', result: []);
-      check(parser).parseSuccess('\n\r', result: []);
-      check(parser).parseSuccess('\r', result: []);
+      check(parser).parse('\n').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().isEmpty;
+      check(parser).parse('\n\r').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().isEmpty;
+      check(parser).parse('\r').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().isEmpty;
 
-      check(parser).parseSuccess('\n\n', result: []);
-      check(parser).parseSuccess('\n\r\n\r', result: []);
-      check(parser).parseSuccess('\r\r', result: []);
+      check(parser).parse('\n\n').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().isEmpty;
+      check(parser).parse('\n\r\n\r').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().isEmpty;
+      check(parser).parse('\r\r').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().isEmpty;
     });
     test('newline before', () {
-      check(parser).parseSuccess('\na', result: ['a']);
-      check(parser).parseSuccess('\n\ra', result: ['a']);
-      check(parser).parseSuccess('\ra', result: ['a']);
+      check(parser).parse('\na').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['a']);
+      check(parser).parse('\n\ra').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['a']);
+      check(parser).parse('\ra').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['a']);
 
-      check(parser).parseSuccess('\n\na', result: ['a']);
-      check(parser).parseSuccess('\n\r\n\ra', result: ['a']);
-      check(parser).parseSuccess('\r\ra', result: ['a']);
+      check(parser).parse('\n\na').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['a']);
+      check(parser).parse('\n\r\n\ra').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['a']);
+      check(parser).parse('\r\ra').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['a']);
     });
     test('newline after', () {
-      check(parser).parseSuccess('a\n', result: ['a']);
-      check(parser).parseSuccess('a\n\r', result: ['a']);
-      check(parser).parseSuccess('a\r', result: ['a']);
+      check(parser).parse('a\n').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['a']);
+      check(parser).parse('a\n\r').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['a']);
+      check(parser).parse('a\r').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['a']);
 
-      check(parser).parseSuccess('a\n\n', result: ['a']);
-      check(parser).parseSuccess('a\n\r\n\r', result: ['a']);
-      check(parser).parseSuccess('a\r\r', result: ['a']);
+      check(parser).parse('a\n\n').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['a']);
+      check(parser).parse('a\n\r\n\r').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['a']);
+      check(parser).parse('a\r\r').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['a']);
     });
     test('single indent', () {
-      check(parser).parseSuccess(
-        'a:\n b',
-        result: [
+      check(parser).parse('a:\n b').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           {
             'a': ['b'],
           },
-        ],
-      );
-      check(parser).parseSuccess(
-        'a:\n\tb',
-        result: [
+        ]);
+      check(parser).parse('a:\n\tb').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           {
             'a': ['b'],
           },
-        ],
-      );
-      check(parser).parseSuccess(
-        'a:\n \tb',
-        result: [
+        ]);
+      check(parser).parse('a:\n \tb').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           {
             'a': ['b'],
           },
-        ],
-      );
-      check(parser).parseSuccess(
-        'a:\n\t b',
-        result: [
+        ]);
+      check(parser).parse('a:\n\t b').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           {
             'a': ['b'],
           },
-        ],
-      );
+        ]);
     });
     test('same indent', () {
-      check(parser).parseSuccess(
-        'a:\n b\n c',
-        result: [
+      check(parser).parse('a:\n b\n c').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           {
             'a': ['b', 'c'],
           },
-        ],
-      );
-      check(parser).parseSuccess(
-        'a:\n\tb\n\tc',
-        result: [
+        ]);
+      check(parser).parse('a:\n\tb\n\tc').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           {
             'a': ['b', 'c'],
           },
-        ],
-      );
-      check(parser).parseSuccess(
-        'a:\n \tb\n \tc',
-        result: [
+        ]);
+      check(parser).parse('a:\n \tb\n \tc').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           {
             'a': ['b', 'c'],
           },
-        ],
-      );
-      check(parser).parseSuccess(
-        'a:\n\t b\n\t c',
-        result: [
+        ]);
+      check(parser).parse('a:\n\t b\n\t c').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           {
             'a': ['b', 'c'],
           },
-        ],
-      );
+        ]);
     });
     test('different indent', () {
-      check(parser).parseFailure('a:\n b\n\tc', position: 6);
-      check(parser).parseFailure('a:\n\tb\n c', position: 6);
+      check(parser).parse('a:\n b\n\tc').isFailure.position.equals(6);
+      check(parser).parse('a:\n\tb\n c').isFailure.position.equals(6);
     });
     test('missing indent', () {
-      check(parser).parseSuccess('a:\nb', result: ['a:', 'b']);
+      check(parser).parse('a:\nb').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['a:', 'b']);
     });
     test('unexpected indent', () {
-      check(parser).parseFailure('a\n b', position: 2);
+      check(parser).parse('a\n b').isFailure.position.equals(2);
     });
     test('same level', () {
-      check(parser).parseSuccess('a\nb\nc', result: ['a', 'b', 'c']);
+      check(parser).parse('a\nb\nc').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['a', 'b', 'c']);
     });
     test('inlined values', () {
-      check(parser).parseSuccess(
-        'a:1\nb: 2\nc :3',
-        result: [
+      check(parser).parse('a:1\nb: 2\nc :3').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           {'a': '1'},
           {'b': '2'},
           {'c': '3'},
-        ],
-      );
+        ]);
     });
     test('increasing', () {
-      check(parser).parseSuccess(
-        'a:\n  b:\n    c',
-        result: [
+      check(parser).parse('a:\n  b:\n    c').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           {
             'a': [
               {
@@ -199,19 +232,17 @@ void main() {
               },
             ],
           },
-        ],
-      );
+        ]);
     });
     test('decreasing', () {
-      check(parser).parseSuccess(
-        'a:\n\tb\nc',
-        result: [
+      check(parser).parse('a:\n\tb\nc').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           {
             'a': ['b'],
           },
           'c',
-        ],
-      );
+        ]);
     });
   });
   group('during', () {
@@ -228,7 +259,9 @@ void main() {
       ).map2((indent, ch) => '$indent$ch');
       final parser = indent.during(inner);
 
-      check(parser).parseSuccess(' a', result: ' a');
+      check(parser).parse(' a').isSuccess
+        ..isAtEnd
+        ..value.equals(' a');
       check(indent.current).equals('');
       check(indent.stack).isEmpty;
     });
@@ -237,7 +270,9 @@ void main() {
       final inner = seq2(indent.same, char('a'));
       final parser = indent.during(inner);
 
-      check(parser).parseFailure(' b', position: 1, message: '"a" expected');
+      check(parser).parse(' b').isFailure
+        ..position.equals(1)
+        ..message.equals('"a" expected');
       check(indent.current).equals('');
       check(indent.stack).isEmpty;
     });
@@ -246,7 +281,9 @@ void main() {
       final inner = indent.during(seq2(indent.same, char('b')));
       final outer = indent.during(seq2(indent.same, char('\n') & inner));
 
-      check(outer).parseFailure(' \n  c', position: 4, message: '"b" expected');
+      check(outer).parse(' \n  c').isFailure
+        ..position.equals(4)
+        ..message.equals('"b" expected');
       check(indent.current).equals('');
       check(indent.stack).isEmpty;
     });
@@ -259,7 +296,9 @@ void main() {
         indent.during(inner2),
       ].toChoiceParser();
 
-      check(parser).parseSuccess(' b', result: (' ', 'b'));
+      check(parser).parse(' b').isSuccess
+        ..isAtEnd
+        ..value.equals((' ', 'b'));
       check(indent.current).equals('');
       check(indent.stack).isEmpty;
     });
@@ -273,8 +312,9 @@ void main() {
       final inner = seq2(indent.same, char('a'));
       final parser = indent.during(inner);
 
-      check(parser)
-          .parseFailure('a', position: 0, message: 'indented expected');
+      check(parser).parse('a').isFailure
+        ..isAtStart
+        ..message.equals('indented expected');
       check(indent.current).equals('');
       check(indent.stack).isEmpty;
     });
@@ -283,7 +323,7 @@ void main() {
       final block = indent.during(seq2(indent.same, char('b')));
       final parser = indent.during(seq2(indent.same, char('a') & block));
 
-      check(parser).parseSuccess('  a   b');
+      check(parser).parse('  a   b').isSuccess.isAtEnd;
       check(indent.current).equals('');
       check(indent.stack).isEmpty;
     });
@@ -293,7 +333,7 @@ void main() {
       final block2 = indent.during(seq2(indent.same, char('b')));
       final parser = seq2(block1, block2);
 
-      check(parser).parseSuccess(' a b');
+      check(parser).parse(' a b').isSuccess.isAtEnd;
       check(indent.current).equals('');
       check(indent.stack).isEmpty;
     });
@@ -324,10 +364,12 @@ void main() {
         char('a'),
         dec,
       ).map4((_, _, ch, _) => ch);
-      check(parser).parseSuccess(' a', result: 'a');
+      check(parser).parse(' a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
       check(indent.current).equals('');
       check(indent.stack).isEmpty;
-      check(dec).parseFailure('');
+      check(dec).parse('').isFailure.isAtStart;
     });
   });
 }

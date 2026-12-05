@@ -2,18 +2,20 @@ import 'package:checks/checks.dart';
 import 'package:petitparser/petitparser.dart';
 import 'package:test/scaffolding.dart';
 
+import 'utils/checks.dart';
+
 void main() {
   test('parse()', () {
     final parser = char('a');
-    check(parser.parse('a')).isA<Success<dynamic>>();
-    check(parser.parse('b')).isA<Failure>();
+    check(parser.parse('a')).isSuccess;
+    check(parser.parse('b')).isFailure;
   });
   test('parse (start)', () {
     final parser = char('b');
-    check(parser.parse('abc', start: 0)).isA<Failure>();
-    check(parser.parse('abc', start: 1)).isA<Success<dynamic>>();
-    check(parser.parse('abc', start: 2)).isA<Failure>();
-    check(parser.parse('abc', start: 3)).isA<Failure>();
+    check(parser.parse('abc', start: 0)).isFailure;
+    check(parser.parse('abc', start: 1)).isSuccess;
+    check(parser.parse('abc', start: 2)).isFailure;
+    check(parser.parse('abc', start: 3)).isFailure;
   });
   test('accept()', () {
     final parser = char('a');
@@ -47,15 +49,12 @@ void main() {
       String input,
       int start,
       int expectedEnd,
-    ) {
-      check(parser.accept(input, start: start)).isTrue;
-      check(parser.fastParseOn(input, start)).equals(expectedEnd);
-      final result = parser.parse(input, start: start);
-      check(result)
-          .isA<Success<R>>()
-          .has('position', (s) => s.position)
-          .equals(expectedEnd);
-    }
+    ) =>
+        check(parser)
+            .parse(input, start: start)
+            .isSuccess
+            .position
+            .equals(expectedEnd);
 
     verifyOffset(char('😀', unicode: true), 'xx😀y', 2, 4);
     verifyOffset(newline(), 'xx\r\ny', 2, 4);
@@ -119,11 +118,11 @@ void main() {
       check(match2).isNotNull()
         ..has('pattern', (m) => m.pattern).equals(pattern)
         ..has('input', (m) => m.input).equals(input)
-        ..has('start', (m) => m.start).equals(2)
-        ..has('end', (m) => m.end).equals(4)
+        ..start.equals(2)
+        ..end.equals(4)
         ..has('groupCount', (m) => m.groupCount).equals(0)
         ..has('[0]', (m) => m[0]).equals('23')
-        ..has('group(0)', (m) => m.group(0)).equals('23')
+        ..match.equals('23')
         ..has(
           'groups([0, 1])',
           (m) => m.groups([0, 1]),

@@ -78,162 +78,225 @@ void main() {
   final evaluator = buildEvaluator();
   group('add', () {
     test('parser', () {
-      check(parser).parseSuccess('1 + 2', result: ['1', '+', '2']);
-      check(parser).parseSuccess(
-        '1 + 2 + 3',
-        result: [
+      check(parser).parse('1 + 2').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['1', '+', '2']);
+      check(parser).parse('1 + 2 + 3').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           ['1', '+', '2'],
           '+',
           '3',
-        ],
-      );
+        ]);
     });
     test('evaluator', () {
-      check(evaluator).parseSuccess('1 + 2', result: closeTo(3, epsilon));
-      check(evaluator).parseSuccess('2 + 1', result: closeTo(3, epsilon));
-      check(evaluator).parseSuccess('1 + 2.3', result: closeTo(3.3, epsilon));
-      check(evaluator).parseSuccess('2.3 + 1', result: closeTo(3.3, epsilon));
-      check(evaluator).parseSuccess('1 + -2', result: closeTo(-1, epsilon));
-      check(evaluator).parseSuccess('-2 + 1', result: closeTo(-1, epsilon));
+      check(evaluator).parse('1 + 2').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(3, epsilon);
+      check(evaluator).parse('2 + 1').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(3, epsilon);
+      check(evaluator).parse('1 + 2.3').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(3.3, epsilon);
+      check(evaluator).parse('2.3 + 1').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(3.3, epsilon);
+      check(evaluator).parse('1 + -2').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(-1, epsilon);
+      check(evaluator).parse('-2 + 1').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(-1, epsilon);
     });
     test('evaluator many', () {
-      check(evaluator).parseSuccess('1', result: closeTo(1, epsilon));
-      check(evaluator).parseSuccess('1 + 2', result: closeTo(3, epsilon));
-      check(evaluator).parseSuccess('1 + 2 + 3', result: closeTo(6, epsilon));
-      check(evaluator)
-          .parseSuccess('1 + 2 + 3 + 4', result: closeTo(10, epsilon));
-      check(evaluator)
-          .parseSuccess('1 + 2 + 3 + 4 + 5', result: closeTo(15, epsilon));
+      check(evaluator).parse('1').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(1, epsilon);
+      check(evaluator).parse('1 + 2').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(3, epsilon);
+      check(evaluator).parse('1 + 2 + 3').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(6, epsilon);
+      check(evaluator).parse('1 + 2 + 3 + 4').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(10, epsilon);
+      check(evaluator).parse('1 + 2 + 3 + 4 + 5').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(15, epsilon);
     });
     test('error', () {
-      check(evaluator)
-          .parseFailure('1 +', message: 'end of input expected', position: 2);
-      check(
-        evaluator,
-      ).parseFailure('1 + 2 +', message: 'end of input expected', position: 6);
+      check(evaluator).parse('1 +').isFailure
+        ..position.equals(2)
+        ..message.equals('end of input expected');
+      check(evaluator).parse('1 + 2 +').isFailure
+        ..position.equals(6)
+        ..message.equals('end of input expected');
     });
   });
   group('sub', () {
     test('parser', () {
-      check(parser).parseSuccess('1 - 2', result: ['1', '-', '2']);
-      check(parser).parseSuccess(
-        '1 - 2 - 3',
-        result: [
+      check(parser).parse('1 - 2').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['1', '-', '2']);
+      check(parser).parse('1 - 2 - 3').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           ['1', '-', '2'],
           '-',
           '3',
-        ],
-      );
+        ]);
     });
     test('evaluator', () {
-      check(evaluator).parseSuccess('1 - 2', result: closeTo(-1, epsilon));
-      check(evaluator).parseSuccess('1.2 - 1.2', result: closeTo(0, epsilon));
-      check(evaluator).parseSuccess('1 - -2', result: closeTo(3, epsilon));
-      check(evaluator).parseSuccess('-1 - -2', result: closeTo(1, epsilon));
+      check(evaluator).parse('1 - 2').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(-1, epsilon);
+      check(evaluator).parse('1.2 - 1.2').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(0, epsilon);
+      check(evaluator).parse('1 - -2').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(3, epsilon);
+      check(evaluator).parse('-1 - -2').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(1, epsilon);
     });
     test('evaluator many', () {
-      check(evaluator).parseSuccess('1', result: closeTo(1, epsilon));
-      check(evaluator).parseSuccess('1 - 2', result: closeTo(-1, epsilon));
-      check(evaluator).parseSuccess('1 - 2 - 3', result: closeTo(-4, epsilon));
-      check(evaluator)
-          .parseSuccess('1 - 2 - 3 - 4', result: closeTo(-8, epsilon));
-      check(evaluator)
-          .parseSuccess('1 - 2 - 3 - 4 - 5', result: closeTo(-13, epsilon));
+      check(evaluator).parse('1').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(1, epsilon);
+      check(evaluator).parse('1 - 2').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(-1, epsilon);
+      check(evaluator).parse('1 - 2 - 3').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(-4, epsilon);
+      check(evaluator).parse('1 - 2 - 3 - 4').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(-8, epsilon);
+      check(evaluator).parse('1 - 2 - 3 - 4 - 5').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(-13, epsilon);
     });
     test('error', () {
-      check(evaluator)
-          .parseFailure('1 -', message: 'end of input expected', position: 2);
-      check(
-        evaluator,
-      ).parseFailure('1 - 2 -', message: 'end of input expected', position: 6);
+      check(evaluator).parse('1 -').isFailure
+        ..position.equals(2)
+        ..message.equals('end of input expected');
+      check(evaluator).parse('1 - 2 -').isFailure
+        ..position.equals(6)
+        ..message.equals('end of input expected');
     });
   });
   group('mul', () {
     test('parser', () {
-      check(parser).parseSuccess('1 * 2', result: ['1', '*', '2']);
-      check(parser).parseSuccess(
-        '1 * 2 * 3',
-        result: [
+      check(parser).parse('1 * 2').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['1', '*', '2']);
+      check(parser).parse('1 * 2 * 3').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           ['1', '*', '2'],
           '*',
           '3',
-        ],
-      );
+        ]);
     });
     test('evaluator', () {
-      check(evaluator).parseSuccess('2 * 3', result: closeTo(6, epsilon));
-      check(evaluator).parseSuccess('2 * -4', result: closeTo(-8, epsilon));
+      check(evaluator).parse('2 * 3').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(6, epsilon);
+      check(evaluator).parse('2 * -4').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(-8, epsilon);
     });
     test('evaluator many', () {
-      check(evaluator).parseSuccess('1 * 2', result: closeTo(2, epsilon));
-      check(evaluator).parseSuccess('1 * 2 * 3', result: closeTo(6, epsilon));
-      check(evaluator)
-          .parseSuccess('1 * 2 * 3 * 4', result: closeTo(24, epsilon));
-      check(evaluator)
-          .parseSuccess('1 * 2 * 3 * 4 * 5', result: closeTo(120, epsilon));
+      check(evaluator).parse('1 * 2').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(2, epsilon);
+      check(evaluator).parse('1 * 2 * 3').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(6, epsilon);
+      check(evaluator).parse('1 * 2 * 3 * 4').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(24, epsilon);
+      check(evaluator).parse('1 * 2 * 3 * 4 * 5').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(120, epsilon);
     });
     test('error', () {
-      check(evaluator)
-          .parseFailure('1 *', message: 'end of input expected', position: 2);
-      check(
-        evaluator,
-      ).parseFailure('1 * 2 *', message: 'end of input expected', position: 6);
+      check(evaluator).parse('1 *').isFailure
+        ..position.equals(2)
+        ..message.equals('end of input expected');
+      check(evaluator).parse('1 * 2 *').isFailure
+        ..position.equals(6)
+        ..message.equals('end of input expected');
     });
   });
   group('div', () {
     test('parser', () {
-      check(parser).parseSuccess('1 / 2', result: ['1', '/', '2']);
-      check(parser).parseSuccess(
-        '1 / 2 / 3',
-        result: [
+      check(parser).parse('1 / 2').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['1', '/', '2']);
+      check(parser).parse('1 / 2 / 3').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           ['1', '/', '2'],
           '/',
           '3',
-        ],
-      );
+        ]);
     });
     test('evaluator', () {
-      check(evaluator).parseSuccess('12 / 3', result: closeTo(4, epsilon));
-      check(evaluator).parseSuccess('-16 / -4', result: closeTo(4, epsilon));
+      check(evaluator).parse('12 / 3').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(4, epsilon);
+      check(evaluator).parse('-16 / -4').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(4, epsilon);
     });
     test('evaluator many', () {
-      check(evaluator).parseSuccess('100 / 2', result: closeTo(50, epsilon));
-      check(evaluator)
-          .parseSuccess('100 / 2 / 2', result: closeTo(25, epsilon));
-      check(evaluator)
-          .parseSuccess('100 / 2 / 2 / 5', result: closeTo(5, epsilon));
-      check(evaluator)
-          .parseSuccess('100 / 2 / 2 / 5 / 5', result: closeTo(1, epsilon));
+      check(evaluator).parse('100 / 2').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(50, epsilon);
+      check(evaluator).parse('100 / 2 / 2').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(25, epsilon);
+      check(evaluator).parse('100 / 2 / 2 / 5').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(5, epsilon);
+      check(evaluator).parse('100 / 2 / 2 / 5 / 5').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(1, epsilon);
     });
     test('error', () {
-      check(evaluator)
-          .parseFailure('1 /', message: 'end of input expected', position: 2);
-      check(
-        evaluator,
-      ).parseFailure('1 / 2 /', message: 'end of input expected', position: 6);
+      check(evaluator).parse('1 /').isFailure
+        ..position.equals(2)
+        ..message.equals('end of input expected');
+      check(evaluator).parse('1 / 2 /').isFailure
+        ..position.equals(6)
+        ..message.equals('end of input expected');
     });
   });
   group('pow', () {
     test('parser', () {
-      check(parser).parseSuccess('1 ^ 2', result: ['1', '^', '2']);
-      check(parser).parseSuccess(
-        '1 ^ 2 ^ 3',
-        result: [
+      check(parser).parse('1 ^ 2').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['1', '^', '2']);
+      check(parser).parse('1 ^ 2 ^ 3').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '1',
           '^',
           ['2', '^', '3'],
-        ],
-      );
-      check(parser).parseSuccess(
-        '-1 ^ 2',
-        result: [
+        ]);
+      check(parser).parse('-1 ^ 2').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '-',
           ['1', '^', '2'],
-        ],
-      );
-      check(parser).parseSuccess(
-        '(-1) ^ 2',
-        result: [
+        ]);
+      check(parser).parse('(-1) ^ 2').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           [
             '(',
             ['-', '1'],
@@ -241,87 +304,108 @@ void main() {
           ],
           '^',
           '2',
-        ],
-      );
-      check(parser).parseSuccess(
-        '2 ^ -3',
-        result: [
+        ]);
+      check(parser).parse('2 ^ -3').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '2',
           '^',
           ['-', '3'],
-        ],
-      );
-      check(parser).parseSuccess(
-        '2 ^ -3 ^ 2',
-        result: [
+        ]);
+      check(parser).parse('2 ^ -3 ^ 2').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '2',
           '^',
           [
             '-',
             ['3', '^', '2'],
           ],
-        ],
-      );
+        ]);
     });
     test('evaluator', () {
-      check(evaluator).parseSuccess('2 ^ 3', result: closeTo(8, epsilon));
-      check(evaluator).parseSuccess('-2 ^ 2', result: closeTo(-4, epsilon));
-      check(evaluator).parseSuccess('(-2) ^ 2', result: closeTo(4, epsilon));
-      check(evaluator).parseSuccess('-2 ^ 3', result: closeTo(-8, epsilon));
-      check(evaluator).parseSuccess('(-2) ^ 3', result: closeTo(-8, epsilon));
-      check(evaluator)
-          .parseSuccess('-2 ^ (-3)', result: closeTo(-0.125, epsilon));
-      check(evaluator)
-          .parseSuccess('(-2) ^ (-3)', result: closeTo(-0.125, epsilon));
-      check(evaluator).parseSuccess('2 ^ -3', result: closeTo(0.125, epsilon));
-      check(evaluator)
-          .parseSuccess('-2 ^ -3', result: closeTo(-0.125, epsilon));
-      check(evaluator).parseSuccess('2 ^ --3', result: closeTo(8, epsilon));
-      check(
-        evaluator,
-      ).parseSuccess('2 ^ -2 ^ 3', result: closeTo(math.pow(2, -8), epsilon));
+      check(evaluator).parse('2 ^ 3').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(8, epsilon);
+      check(evaluator).parse('-2 ^ 2').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(-4, epsilon);
+      check(evaluator).parse('(-2) ^ 2').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(4, epsilon);
+      check(evaluator).parse('-2 ^ 3').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(-8, epsilon);
+      check(evaluator).parse('(-2) ^ 3').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(-8, epsilon);
+      check(evaluator).parse('-2 ^ (-3)').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(-0.125, epsilon);
+      check(evaluator).parse('(-2) ^ (-3)').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(-0.125, epsilon);
+      check(evaluator).parse('2 ^ -3').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(0.125, epsilon);
+      check(evaluator).parse('-2 ^ -3').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(-0.125, epsilon);
+      check(evaluator).parse('2 ^ --3').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(8, epsilon);
+      check(evaluator).parse('2 ^ -2 ^ 3').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(math.pow(2, -8), epsilon);
     });
     test('evaluator many', () {
-      check(evaluator).parseSuccess('4 ^ 3', result: closeTo(64, epsilon));
-      check(evaluator)
-          .parseSuccess('4 ^ 3 ^ 2', result: closeTo(262144, epsilon));
-      check(evaluator)
-          .parseSuccess('4 ^ 3 ^ 2 ^ 1', result: closeTo(262144, epsilon));
-      check(evaluator)
-          .parseSuccess('4 ^ 3 ^ 2 ^ 1 ^ 0', result: closeTo(262144, epsilon));
+      check(evaluator).parse('4 ^ 3').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(64, epsilon);
+      check(evaluator).parse('4 ^ 3 ^ 2').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(262144, epsilon);
+      check(evaluator).parse('4 ^ 3 ^ 2 ^ 1').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(262144, epsilon);
+      check(evaluator).parse('4 ^ 3 ^ 2 ^ 1 ^ 0').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(262144, epsilon);
     });
     test('error', () {
-      check(evaluator)
-          .parseFailure('1 ^', message: 'end of input expected', position: 2);
-      check(
-        evaluator,
-      ).parseFailure('1 ^ 2 ^', message: 'end of input expected', position: 6);
-      check(evaluator)
-          .parseFailure('2 ^ -', message: 'end of input expected', position: 2);
+      check(evaluator).parse('1 ^').isFailure
+        ..position.equals(2)
+        ..message.equals('end of input expected');
+      check(evaluator).parse('1 ^ 2 ^').isFailure
+        ..position.equals(6)
+        ..message.equals('end of input expected');
+      check(evaluator).parse('2 ^ -').isFailure
+        ..position.equals(2)
+        ..message.equals('end of input expected');
     });
   });
   group('parens', () {
     test('parser', () {
-      check(parser).parseSuccess('(1)', result: ['(', '1', ')']);
-      check(parser).parseSuccess(
-        '(1 + 2)',
-        result: [
+      check(parser).parse('(1)').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['(', '1', ')']);
+      check(parser).parse('(1 + 2)').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '(',
           ['1', '+', '2'],
           ')',
-        ],
-      );
-      check(parser).parseSuccess(
-        '((1))',
-        result: [
+        ]);
+      check(parser).parse('((1))').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '(',
           ['(', '1', ')'],
           ')',
-        ],
-      );
-      check(parser).parseSuccess(
-        '((1 + 2))',
-        result: [
+        ]);
+      check(parser).parse('((1 + 2))').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '(',
           [
             '(',
@@ -329,11 +413,10 @@ void main() {
             ')',
           ],
           ')',
-        ],
-      );
-      check(parser).parseSuccess(
-        '2 * (3 + 4)',
-        result: [
+        ]);
+      check(parser).parse('2 * (3 + 4)').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '2',
           '*',
           [
@@ -341,11 +424,10 @@ void main() {
             ['3', '+', '4'],
             ')',
           ],
-        ],
-      );
-      check(parser).parseSuccess(
-        '(2 + 3) * 4',
-        result: [
+        ]);
+      check(parser).parse('(2 + 3) * 4').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           [
             '(',
             ['2', '+', '3'],
@@ -353,11 +435,10 @@ void main() {
           ],
           '*',
           '4',
-        ],
-      );
-      check(parser).parseSuccess(
-        '6 / (2 + 4)',
-        result: [
+        ]);
+      check(parser).parse('6 / (2 + 4)').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '6',
           '/',
           [
@@ -365,11 +446,10 @@ void main() {
             ['2', '+', '4'],
             ')',
           ],
-        ],
-      );
-      check(parser).parseSuccess(
-        '(2 + 6) / 2',
-        result: [
+        ]);
+      check(parser).parse('(2 + 6) / 2').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           [
             '(',
             ['2', '+', '6'],
@@ -377,117 +457,157 @@ void main() {
           ],
           '/',
           '2',
-        ],
-      );
+        ]);
     });
     test('evaluator', () {
-      check(evaluator).parseSuccess('(1)', result: closeTo(1, epsilon));
-      check(evaluator).parseSuccess('(1 + 2)', result: closeTo(3, epsilon));
-      check(evaluator).parseSuccess('((1))', result: closeTo(1, epsilon));
-      check(evaluator).parseSuccess('((1 + 2))', result: closeTo(3, epsilon));
-      check(evaluator)
-          .parseSuccess('2 * (3 + 4)', result: closeTo(14, epsilon));
-      check(evaluator)
-          .parseSuccess('(2 + 3) * 4', result: closeTo(20, epsilon));
-      check(evaluator).parseSuccess('6 / (2 + 4)', result: closeTo(1, epsilon));
-      check(evaluator).parseSuccess('(2 + 6) / 2', result: closeTo(4, epsilon));
+      check(evaluator).parse('(1)').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(1, epsilon);
+      check(evaluator).parse('(1 + 2)').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(3, epsilon);
+      check(evaluator).parse('((1))').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(1, epsilon);
+      check(evaluator).parse('((1 + 2))').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(3, epsilon);
+      check(evaluator).parse('2 * (3 + 4)').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(14, epsilon);
+      check(evaluator).parse('(2 + 3) * 4').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(20, epsilon);
+      check(evaluator).parse('6 / (2 + 4)').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(1, epsilon);
+      check(evaluator).parse('(2 + 6) / 2').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(4, epsilon);
     });
     test('error', () {
-      check(evaluator).parseFailure('(', message: 'number expected');
-      check(evaluator).parseFailure('()', message: 'number expected');
-      check(evaluator).parseFailure('(1', message: 'number expected');
-      check(evaluator).parseFailure('((', message: 'number expected');
-      check(evaluator).parseFailure('((2', message: 'number expected');
-      check(evaluator).parseFailure('((2)', message: 'number expected');
+      check(evaluator).parse('(').isFailure
+        ..isAtStart
+        ..message.equals('number expected');
+      check(evaluator).parse('()').isFailure
+        ..isAtStart
+        ..message.equals('number expected');
+      check(evaluator).parse('(1').isFailure
+        ..isAtStart
+        ..message.equals('number expected');
+      check(evaluator).parse('((').isFailure
+        ..isAtStart
+        ..message.equals('number expected');
+      check(evaluator).parse('((2').isFailure
+        ..isAtStart
+        ..message.equals('number expected');
+      check(evaluator).parse('((2)').isFailure
+        ..isAtStart
+        ..message.equals('number expected');
     });
   });
   group('sqrt', () {
     test('parser', () {
-      check(parser).parseSuccess('sqrt(4)', result: ['sqrt(', '4', ')']);
-      check(parser).parseSuccess(
-        'sqrt(1 + 3)',
-        result: [
+      check(parser).parse('sqrt(4)').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['sqrt(', '4', ')']);
+      check(parser).parse('sqrt(1 + 3)').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           'sqrt(',
           ['1', '+', '3'],
           ')',
-        ],
-      );
-      check(parser).parseSuccess(
-        '1 + sqrt(16)',
-        result: [
+        ]);
+      check(parser).parse('1 + sqrt(16)').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '1',
           '+',
           ['sqrt(', '16', ')'],
-        ],
-      );
-      check(parser).parseSuccess(
-        'sqrt(sqrt(16))',
-        result: [
+        ]);
+      check(parser).parse('sqrt(sqrt(16))').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           'sqrt(',
           ['sqrt(', '16', ')'],
           ')',
-        ],
-      );
+        ]);
     });
     test('evaluator', () {
-      check(evaluator).parseSuccess('sqrt(4)', result: closeTo(2, epsilon));
-      check(evaluator).parseSuccess('sqrt(1 + 3)', result: closeTo(2, epsilon));
-      check(evaluator)
-          .parseSuccess('1 + sqrt(16)', result: closeTo(5, epsilon));
-      check(evaluator)
-          .parseSuccess('sqrt(sqrt(16))', result: closeTo(2, epsilon));
+      check(evaluator).parse('sqrt(4)').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(2, epsilon);
+      check(evaluator).parse('sqrt(1 + 3)').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(2, epsilon);
+      check(evaluator).parse('1 + sqrt(16)').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(5, epsilon);
+      check(evaluator).parse('sqrt(sqrt(16))').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(2, epsilon);
     });
     test('error', () {
-      check(evaluator).parseFailure('sqrt(', message: 'number expected');
-      check(evaluator).parseFailure('sqrt()', message: 'number expected');
-      check(evaluator).parseFailure('sqrt(1', message: 'number expected');
-      check(evaluator).parseFailure('sqrt(sqrt(', message: 'number expected');
-      check(evaluator).parseFailure('sqrt(sqrt(1', message: 'number expected');
-      check(evaluator).parseFailure('sqrt(sqrt(1)', message: 'number expected');
+      check(evaluator).parse('sqrt(').isFailure
+        ..isAtStart
+        ..message.equals('number expected');
+      check(evaluator).parse('sqrt()').isFailure
+        ..isAtStart
+        ..message.equals('number expected');
+      check(evaluator).parse('sqrt(1').isFailure
+        ..isAtStart
+        ..message.equals('number expected');
+      check(evaluator).parse('sqrt(sqrt(').isFailure
+        ..isAtStart
+        ..message.equals('number expected');
+      check(evaluator).parse('sqrt(sqrt(1').isFailure
+        ..isAtStart
+        ..message.equals('number expected');
+      check(evaluator).parse('sqrt(sqrt(1)').isFailure
+        ..isAtStart
+        ..message.equals('number expected');
     });
   });
   group('postfix add', () {
     test('parser', () {
-      check(parser).parseSuccess('0++', result: ['0', '++']);
-      check(parser).parseSuccess(
-        '0++++',
-        result: [
+      check(parser).parse('0++').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['0', '++']);
+      check(parser).parse('0++++').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           ['0', '++'],
           '++',
-        ],
-      );
-      check(parser).parseSuccess(
-        '0++++++',
-        result: [
+        ]);
+      check(parser).parse('0++++++').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           [
             ['0', '++'],
             '++',
           ],
           '++',
-        ],
-      );
-      check(parser).parseSuccess(
-        '0+++1',
-        result: [
+        ]);
+      check(parser).parse('0+++1').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           ['0', '++'],
           '+',
           '1',
-        ],
-      );
-      check(parser).parseSuccess(
-        '0+++++1',
-        result: [
+        ]);
+      check(parser).parse('0+++++1').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           [
             ['0', '++'],
             '++',
           ],
           '+',
           '1',
-        ],
-      );
-      check(parser).parseSuccess(
-        '0+++++++1',
-        result: [
+        ]);
+      check(parser).parse('0+++++++1').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           [
             [
               ['0', '++'],
@@ -497,65 +617,77 @@ void main() {
           ],
           '+',
           '1',
-        ],
-      );
+        ]);
     });
     test('evaluator', () {
-      check(evaluator).parseSuccess('0++', result: closeTo(1, epsilon));
-      check(evaluator).parseSuccess('0++++', result: closeTo(2, epsilon));
-      check(evaluator).parseSuccess('0++++++', result: closeTo(3, epsilon));
-      check(evaluator).parseSuccess('0+++1', result: closeTo(2, epsilon));
-      check(evaluator).parseSuccess('0+++++1', result: closeTo(3, epsilon));
-      check(evaluator).parseSuccess('0+++++++1', result: closeTo(4, epsilon));
+      check(evaluator).parse('0++').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(1, epsilon);
+      check(evaluator).parse('0++++').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(2, epsilon);
+      check(evaluator).parse('0++++++').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(3, epsilon);
+      check(evaluator).parse('0+++1').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(2, epsilon);
+      check(evaluator).parse('0+++++1').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(3, epsilon);
+      check(evaluator).parse('0+++++++1').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(4, epsilon);
     });
     test('error', () {
-      check(evaluator).parseFailure('++', message: 'number expected');
-      check(evaluator)
-          .parseFailure('0+++', message: 'end of input expected', position: 3);
+      check(evaluator).parse('++').isFailure
+        ..isAtStart
+        ..message.equals('number expected');
+      check(evaluator).parse('0+++').isFailure
+        ..position.equals(3)
+        ..message.equals('end of input expected');
     });
   });
   group('postfix sub', () {
     test('parser', () {
-      check(parser).parseSuccess('0--', result: ['0', '--']);
-      check(parser).parseSuccess(
-        '0----',
-        result: [
+      check(parser).parse('0--').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['0', '--']);
+      check(parser).parse('0----').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           ['0', '--'],
           '--',
-        ],
-      );
-      check(parser).parseSuccess(
-        '0------',
-        result: [
+        ]);
+      check(parser).parse('0------').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           [
             ['0', '--'],
             '--',
           ],
           '--',
-        ],
-      );
-      check(parser).parseSuccess(
-        '0---1',
-        result: [
+        ]);
+      check(parser).parse('0---1').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           ['0', '--'],
           '-',
           '1',
-        ],
-      );
-      check(parser).parseSuccess(
-        '0-----1',
-        result: [
+        ]);
+      check(parser).parse('0-----1').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           [
             ['0', '--'],
             '--',
           ],
           '-',
           '1',
-        ],
-      );
-      check(parser).parseSuccess(
-        '0-------1',
-        result: [
+        ]);
+      check(parser).parse('0-------1').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           [
             [
               ['0', '--'],
@@ -565,113 +697,162 @@ void main() {
           ],
           '-',
           '1',
-        ],
-      );
+        ]);
     });
     test('evaluator', () {
-      check(evaluator).parseSuccess('1--', result: closeTo(0, epsilon));
-      check(evaluator).parseSuccess('2----', result: closeTo(0, epsilon));
-      check(evaluator).parseSuccess('3------', result: closeTo(0, epsilon));
-      check(evaluator).parseSuccess('2---1', result: closeTo(0, epsilon));
-      check(evaluator).parseSuccess('3-----1', result: closeTo(0, epsilon));
-      check(evaluator).parseSuccess('4-------1', result: closeTo(0, epsilon));
+      check(evaluator).parse('1--').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(0, epsilon);
+      check(evaluator).parse('2----').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(0, epsilon);
+      check(evaluator).parse('3------').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(0, epsilon);
+      check(evaluator).parse('2---1').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(0, epsilon);
+      check(evaluator).parse('3-----1').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(0, epsilon);
+      check(evaluator).parse('4-------1').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(0, epsilon);
     });
     test('error', () {
-      check(evaluator)
-          .parseFailure('--', message: 'number expected', position: 2);
-      check(evaluator)
-          .parseFailure('0---', message: 'end of input expected', position: 3);
+      check(evaluator).parse('--').isFailure
+        ..position.equals(2)
+        ..message.equals('number expected');
+      check(evaluator).parse('0---').isFailure
+        ..position.equals(3)
+        ..message.equals('end of input expected');
     });
   });
   group('negate', () {
     test('parser', () {
-      check(parser).parseSuccess('1', result: '1');
-      check(parser).parseSuccess('-1', result: ['-', '1']);
-      check(parser).parseSuccess(
-        '--1',
-        result: [
+      check(parser).parse('1').isSuccess
+        ..isAtEnd
+        ..value.equals('1');
+      check(parser).parse('-1').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['-', '1']);
+      check(parser).parse('--1').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '-',
           ['-', '1'],
-        ],
-      );
-      check(parser).parseSuccess(
-        '---1',
-        result: [
+        ]);
+      check(parser).parse('---1').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '-',
           [
             '-',
             ['-', '1'],
           ],
-        ],
-      );
+        ]);
     });
     test('evaluator', () {
-      check(evaluator).parseSuccess('1', result: closeTo(1, epsilon));
-      check(evaluator).parseSuccess('-1', result: closeTo(-1, epsilon));
-      check(evaluator).parseSuccess('--1', result: closeTo(1, epsilon));
-      check(evaluator).parseSuccess('---1', result: closeTo(-1, epsilon));
+      check(evaluator).parse('1').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(1, epsilon);
+      check(evaluator).parse('-1').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(-1, epsilon);
+      check(evaluator).parse('--1').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(1, epsilon);
+      check(evaluator).parse('---1').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(-1, epsilon);
     });
     test('error', () {
-      check(evaluator)
-          .parseFailure('-', message: 'number expected', position: 1);
-      check(evaluator)
-          .parseFailure('--', message: 'number expected', position: 2);
-      check(evaluator)
-          .parseFailure('+2', message: 'number expected', position: 0);
+      check(evaluator).parse('-').isFailure
+        ..position.equals(1)
+        ..message.equals('number expected');
+      check(evaluator).parse('--').isFailure
+        ..position.equals(2)
+        ..message.equals('number expected');
+      check(evaluator).parse('+2').isFailure
+        ..isAtStart
+        ..message.equals('number expected');
     });
   });
   group('number', () {
     test('parser', () {
-      check(parser).parseSuccess('0', result: '0');
-      check(parser).parseSuccess('0.1', result: '0.1');
-      check(parser).parseSuccess('-1', result: ['-', '1']);
+      check(parser).parse('0').isSuccess
+        ..isAtEnd
+        ..value.equals('0');
+      check(parser).parse('0.1').isSuccess
+        ..isAtEnd
+        ..value.equals('0.1');
+      check(parser).parse('-1').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['-', '1']);
     });
     test('evaluator', () {
-      check(evaluator).parseSuccess('0', result: closeTo(0, epsilon));
-      check(evaluator).parseSuccess('0.0', result: closeTo(0, epsilon));
-      check(evaluator).parseSuccess('1', result: closeTo(1, epsilon));
-      check(evaluator).parseSuccess('1.2', result: closeTo(1.2, epsilon));
-      check(evaluator).parseSuccess('34', result: closeTo(34, epsilon));
-      check(evaluator).parseSuccess('34.7', result: closeTo(34.7, epsilon));
-      check(evaluator).parseSuccess('56.78', result: closeTo(56.78, epsilon));
+      check(evaluator).parse('0').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(0, epsilon);
+      check(evaluator).parse('0.0').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(0, epsilon);
+      check(evaluator).parse('1').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(1, epsilon);
+      check(evaluator).parse('1.2').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(1.2, epsilon);
+      check(evaluator).parse('34').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(34, epsilon);
+      check(evaluator).parse('34.7').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(34.7, epsilon);
+      check(evaluator).parse('56.78').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(56.78, epsilon);
     });
     test('error', () {
-      check(evaluator).parseFailure('', message: 'number expected');
-      check(evaluator)
-          .parseFailure('-', message: 'number expected', position: 1);
-      check(evaluator).parseFailure('(', message: 'number expected');
-      check(evaluator)
-          .parseFailure('0.', message: 'end of input expected', position: 1);
+      check(evaluator).parse('').isFailure
+        ..isAtStart
+        ..message.equals('number expected');
+      check(evaluator).parse('-').isFailure
+        ..position.equals(1)
+        ..message.equals('number expected');
+      check(evaluator).parse('(').isFailure
+        ..isAtStart
+        ..message.equals('number expected');
+      check(evaluator).parse('0.').isFailure
+        ..position.equals(1)
+        ..message.equals('end of input expected');
     });
   });
   group('priority', () {
     test('parser', () {
-      check(parser).parseSuccess(
-        '2 * 3 + 4',
-        result: [
+      check(parser).parse('2 * 3 + 4').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           ['2', '*', '3'],
           '+',
           '4',
-        ],
-      );
-      check(parser).parseSuccess(
-        '2 + 3 * 4',
-        result: [
+        ]);
+      check(parser).parse('2 + 3 * 4').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '2',
           '+',
           ['3', '*', '4'],
-        ],
-      );
-      check(parser).parseSuccess(
-        '-2 ^ 2',
-        result: [
+        ]);
+      check(parser).parse('-2 ^ 2').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '-',
           ['2', '^', '2'],
-        ],
-      );
-      check(parser).parseSuccess(
-        '(-2) ^ 2',
-        result: [
+        ]);
+      check(parser).parse('(-2) ^ 2').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           [
             '(',
             ['-', '2'],
@@ -679,11 +860,10 @@ void main() {
           ],
           '^',
           '2',
-        ],
-      );
-      check(parser).parseSuccess(
-        '2 ^ -3 * 4',
-        result: [
+        ]);
+      check(parser).parse('2 ^ -3 * 4').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           [
             '2',
             '^',
@@ -691,22 +871,20 @@ void main() {
           ],
           '*',
           '4',
-        ],
-      );
-      check(parser).parseSuccess(
-        '2 ^ -3++',
-        result: [
+        ]);
+      check(parser).parse('2 ^ -3++').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '2',
           '^',
           [
             '-',
             ['3', '++'],
           ],
-        ],
-      );
-      check(parser).parseSuccess(
-        '2 ^ 3 ^ -4 ^ 5 ^ -6',
-        result: [
+        ]);
+      check(parser).parse('2 ^ 3 ^ -4 ^ 5 ^ -6').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '2',
           '^',
           [
@@ -725,22 +903,39 @@ void main() {
               ],
             ],
           ],
-        ],
-      );
+        ]);
     });
     test('evaluator', () {
-      check(evaluator).parseSuccess('2 * 3 + 4', result: closeTo(10, epsilon));
-      check(evaluator).parseSuccess('2 + 3 * 4', result: closeTo(14, epsilon));
-      check(evaluator).parseSuccess('6 / 3 + 4', result: closeTo(6, epsilon));
-      check(evaluator).parseSuccess('2 + 6 / 2', result: closeTo(5, epsilon));
-      check(evaluator).parseSuccess('-2 ^ 2', result: closeTo(-4, epsilon));
-      check(evaluator).parseSuccess('(-2) ^ 2', result: closeTo(4, epsilon));
-      check(evaluator)
-          .parseSuccess('2 ^ -3 * 4', result: closeTo(0.5, epsilon));
-      check(evaluator)
-          .parseSuccess('2 ^ -3++', result: closeTo(0.0625, epsilon));
-      check(evaluator).parseSuccess('-2++', result: closeTo(-3, epsilon));
-      check(evaluator).parseSuccess('(-2)++', result: closeTo(-1, epsilon));
+      check(evaluator).parse('2 * 3 + 4').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(10, epsilon);
+      check(evaluator).parse('2 + 3 * 4').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(14, epsilon);
+      check(evaluator).parse('6 / 3 + 4').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(6, epsilon);
+      check(evaluator).parse('2 + 6 / 2').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(5, epsilon);
+      check(evaluator).parse('-2 ^ 2').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(-4, epsilon);
+      check(evaluator).parse('(-2) ^ 2').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(4, epsilon);
+      check(evaluator).parse('2 ^ -3 * 4').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(0.5, epsilon);
+      check(evaluator).parse('2 ^ -3++').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(0.0625, epsilon);
+      check(evaluator).parse('-2++').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(-3, epsilon);
+      check(evaluator).parse('(-2)++').isSuccess
+        ..isAtEnd
+        ..value.isCloseTo(-1, epsilon);
     });
     test('multiple prefix precedence levels', () {
       final builder = ExpressionBuilder<Object>();
@@ -752,24 +947,22 @@ void main() {
       final multi = builder.build().end();
 
       check(linter(multi)).isEmpty;
-      check(multi).parseSuccess(
-        '~2 ^ 3',
-        result: [
+      check(multi).parse('~2 ^ 3').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           ['~', '2'],
           '^',
           '3',
-        ],
-      );
-      check(multi).parseSuccess(
-        '-2 ^ 3',
-        result: [
+        ]);
+      check(multi).parse('-2 ^ 3').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '-',
           ['2', '^', '3'],
-        ],
-      );
-      check(multi).parseSuccess(
-        '2 ^ ~3 ^ 4',
-        result: [
+        ]);
+      check(multi).parse('2 ^ ~3 ^ 4').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '2',
           '^',
           [
@@ -777,37 +970,33 @@ void main() {
             '^',
             '4',
           ],
-        ],
-      );
-      check(multi).parseSuccess(
-        '2 ^ -3 ^ 4',
-        result: [
+        ]);
+      check(multi).parse('2 ^ -3 ^ 4').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '2',
           '^',
           [
             '-',
             ['3', '^', '4'],
           ],
-        ],
-      );
-      check(multi).parseSuccess(
-        '-~2',
-        result: [
+        ]);
+      check(multi).parse('-~2').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '-',
           ['~', '2'],
-        ],
-      );
-      check(multi).parseFailure('~-2 ^ 3', position: 1);
-      check(multi).parseSuccess(
-        '~(-2 ^ 3)',
-        result: [
+        ]);
+      check(multi).parse('~-2 ^ 3').isFailure.position.equals(1);
+      check(multi).parse('~(-2 ^ 3)').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '~',
           [
             '-',
             ['2', '^', '3'],
           ],
-        ],
-      );
+        ]);
     });
     test('same-group multiple prefixes below right', () {
       final builder = ExpressionBuilder<Object>();
@@ -819,19 +1008,18 @@ void main() {
       final parser = builder.build().end();
 
       check(linter(parser)).isEmpty;
-      check(parser).parseSuccess(
-        '~-2 ^ 3',
-        result: [
+      check(parser).parse('~-2 ^ 3').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '~',
           [
             '-',
             ['2', '^', '3'],
           ],
-        ],
-      );
-      check(parser).parseSuccess(
-        '2 ^ ~-3 ^ 4',
-        result: [
+        ]);
+      check(parser).parse('2 ^ ~-3 ^ 4').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '2',
           '^',
           [
@@ -841,8 +1029,7 @@ void main() {
               ['3', '^', '4'],
             ],
           ],
-        ],
-      );
+        ]);
     });
     test('left-associative infix above prefix', () {
       final builder = ExpressionBuilder<String>();
@@ -853,12 +1040,22 @@ void main() {
       final parser = builder.build().end();
 
       check(linter(parser)).isEmpty;
-      check(parser).parseSuccess('-2*3', result: '(-(2*3))');
-      check(parser).parseSuccess('2*-3', result: '(2*(-3))');
-      check(parser).parseSuccess('2*3*-4', result: '((2*3)*(-4))');
-      check(parser).parseSuccess('2*-3*4', result: '(2*(-(3*4)))');
-      check(parser).parseSuccess('1+2*-3*4+5', result: '((1+(2*(-(3*4))))+5)');
-      check(parser).parseFailure('2*-', position: 1);
+      check(parser).parse('-2*3').isSuccess
+        ..isAtEnd
+        ..value.equals('(-(2*3))');
+      check(parser).parse('2*-3').isSuccess
+        ..isAtEnd
+        ..value.equals('(2*(-3))');
+      check(parser).parse('2*3*-4').isSuccess
+        ..isAtEnd
+        ..value.equals('((2*3)*(-4))');
+      check(parser).parse('2*-3*4').isSuccess
+        ..isAtEnd
+        ..value.equals('(2*(-(3*4)))');
+      check(parser).parse('1+2*-3*4+5').isSuccess
+        ..isAtEnd
+        ..value.equals('((1+(2*(-(3*4))))+5)');
+      check(parser).parse('2*-').isFailure.position.equals(1);
     });
     test('interleaved infix and prefix tiers share placeholders cleanly', () {
       final builder = ExpressionBuilder<String>();
@@ -879,11 +1076,21 @@ void main() {
       ).isEmpty;
       check(Analyzer(parser).parsers.whereType<SettableParser<Object?>>())
           .isEmpty;
-      check(parser).parseSuccess('2^-3*4', result: '(2^(-(3*4)))');
-      check(parser).parseSuccess('2*~3=4', result: '(2*(~(3=4)))');
-      check(parser).parseSuccess('2^-3=~4', result: '((2^(-3))=(~4))');
-      check(parser).parseSuccess('2^~-3^4', result: '(2^(~(-(3^4))))');
-      check(parser).parseSuccess('-2^~3=4', result: '(-(2^(~(3=4))))');
+      check(parser).parse('2^-3*4').isSuccess
+        ..isAtEnd
+        ..value.equals('(2^(-(3*4)))');
+      check(parser).parse('2*~3=4').isSuccess
+        ..isAtEnd
+        ..value.equals('(2*(~(3=4)))');
+      check(parser).parse('2^-3=~4').isSuccess
+        ..isAtEnd
+        ..value.equals('((2^(-3))=(~4))');
+      check(parser).parse('2^~-3^4').isSuccess
+        ..isAtEnd
+        ..value.equals('(2^(~(-(3^4))))');
+      check(parser).parse('-2^~3=4').isSuccess
+        ..isAtEnd
+        ..value.equals('(-(2^(~(3=4))))');
     });
     test('same-group right and left above prefix', () {
       final builder = ExpressionBuilder<String>();
@@ -897,9 +1104,15 @@ void main() {
       check(linter(parser)).isEmpty;
       check(Analyzer(parser).parsers.whereType<SettableParser<Object?>>())
           .isEmpty;
-      check(parser).parseSuccess('2*3^-4', result: '(2*(3^(-4)))');
-      check(parser).parseSuccess('2^-3*4', result: '(2^(-(3*4)))');
-      check(parser).parseSuccess('2*-3^4', result: '(2*(-(3^4)))');
+      check(parser).parse('2*3^-4').isSuccess
+        ..isAtEnd
+        ..value.equals('(2*(3^(-4)))');
+      check(parser).parse('2^-3*4').isSuccess
+        ..isAtEnd
+        ..value.equals('(2^(-(3*4)))');
+      check(parser).parse('2*-3^4').isSuccess
+        ..isAtEnd
+        ..value.equals('(2*(-(3^4)))');
     });
     test('same-group multiple prefixes with postfix, right, and left', () {
       final builder = ExpressionBuilder<String>();
@@ -913,9 +1126,15 @@ void main() {
       final parser = builder.build().end();
 
       check(linter(parser)).isEmpty;
-      check(parser).parseSuccess('!~a?', result: '(!(~(a)))?');
-      check(parser).parseSuccess('~!a^!b', result: '(~(!(a))^!(b))');
-      check(parser).parseSuccess('a+!~b^~c?', result: '(a+(!(~(b))^(~(c))?))');
+      check(parser).parse('!~a?').isSuccess
+        ..isAtEnd
+        ..value.equals('(!(~(a)))?');
+      check(parser).parse('~!a^!b').isSuccess
+        ..isAtEnd
+        ..value.equals('(~(!(a))^!(b))');
+      check(parser).parse('a+!~b^~c?').isSuccess
+        ..isAtEnd
+        ..value.equals('(a+(!(~(b))^(~(c))?))');
     });
     group('stratification with intermediate tiers', () {
       test('postfix > postfix > prefix', () {
@@ -927,9 +1146,11 @@ void main() {
         final parser = builder.build().end();
 
         check(linter(parser)).isEmpty;
-        check(parser).parseSuccess('-a!?', result: '(-((a!)?))');
-        check(parser).parseFailure('a?!', position: 2);
-        check(parser).parseFailure('-a?!', position: 3);
+        check(parser).parse('-a!?').isSuccess
+          ..isAtEnd
+          ..value.equals('(-((a!)?))');
+        check(parser).parse('a?!').isFailure.position.equals(2);
+        check(parser).parse('-a?!').isFailure.position.equals(3);
       });
       test('right > postfix > prefix', () {
         final builder = ExpressionBuilder<String>();
@@ -940,10 +1161,12 @@ void main() {
         final parser = builder.build().end();
 
         check(linter(parser)).isEmpty;
-        check(parser).parseFailure('2!^3', position: 2);
-        check(parser).parseFailure('-2!^3', position: 3);
-        check(parser).parseSuccess('2^-3!', result: '(2^(-(3!)))');
-        check(parser).parseFailure('2^-3!^4', position: 5);
+        check(parser).parse('2!^3').isFailure.position.equals(2);
+        check(parser).parse('-2!^3').isFailure.position.equals(3);
+        check(parser).parse('2^-3!').isSuccess
+          ..isAtEnd
+          ..value.equals('(2^(-(3!)))');
+        check(parser).parse('2^-3!^4').isFailure.position.equals(5);
       });
       test('left > postfix > prefix', () {
         final builder = ExpressionBuilder<String>();
@@ -954,10 +1177,12 @@ void main() {
         final parser = builder.build().end();
 
         check(linter(parser)).isEmpty;
-        check(parser).parseFailure('2!*3', position: 2);
-        check(parser).parseFailure('-2!*3', position: 3);
-        check(parser).parseSuccess('2*-3!', result: '(2*(-(3!)))');
-        check(parser).parseFailure('2*-3!*4', position: 5);
+        check(parser).parse('2!*3').isFailure.position.equals(2);
+        check(parser).parse('-2!*3').isFailure.position.equals(3);
+        check(parser).parse('2*-3!').isSuccess
+          ..isAtEnd
+          ..value.equals('(2*(-(3!)))');
+        check(parser).parse('2*-3!*4').isFailure.position.equals(5);
       });
       test('right > optional > prefix', () {
         final builder = ExpressionBuilder<String>();
@@ -967,10 +1192,14 @@ void main() {
         builder.group().prefix(char('-'), (op, v) => '($op$v)');
         final parser = builder.build().end();
 
-        check(parser).parseFailure('^2', position: 0);
-        check(parser).parseFailure('-^2', position: 1);
-        check(parser).parseSuccess('-', result: '(-0)');
-        check(parser).parseSuccess('2^-', result: '(2^(-0))');
+        check(parser).parse('^2').isFailure.isAtStart;
+        check(parser).parse('-^2').isFailure.position.equals(1);
+        check(parser).parse('-').isSuccess
+          ..isAtEnd
+          ..value.equals('(-0)');
+        check(parser).parse('2^-').isSuccess
+          ..isAtEnd
+          ..value.equals('(2^(-0))');
       });
     });
     group('backward compatibility', () {
@@ -981,9 +1210,15 @@ void main() {
         builder.group().prefix(string('--'), (_, v) => 'dec($v)');
         final parser = builder.build().end();
 
-        check(parser).parseSuccess('-1', result: 'neg(1)');
-        check(parser).parseSuccess('--1', result: 'dec(1)');
-        check(parser).parseSuccess('---1', result: 'dec(neg(1))');
+        check(parser).parse('-1').isSuccess
+          ..isAtEnd
+          ..value.equals('neg(1)');
+        check(parser).parse('--1').isSuccess
+          ..isAtEnd
+          ..value.equals('dec(1)');
+        check(parser).parse('---1').isSuccess
+          ..isAtEnd
+          ..value.equals('dec(neg(1))');
       });
       test('signed number literal workaround preserves AST and value', () {
         final builder = ExpressionBuilder<String>();
@@ -996,14 +1231,21 @@ void main() {
         builder.group().prefix(char('-'), (_, v) => 'Neg($v)');
         final parser = builder.build().end();
 
-        check(parser).parseSuccess('-2', result: 'Neg(Num(2))');
-        check(parser).parseSuccess('-2^3', result: 'Neg(Pow(Num(2),Num(3)))');
-        check(parser).parseSuccess('2^-3', result: 'Pow(Num(2),Num(-3))');
-        check(parser)
-            .parseSuccess('2^-3^2', result: 'Pow(Num(2),Pow(Num(-3),Num(2)))');
-        check(
-          parser,
-        ).parseSuccess('2^-x^2', result: 'Pow(Num(2),Neg(Pow(Var(x),Num(2))))');
+        check(parser).parse('-2').isSuccess
+          ..isAtEnd
+          ..value.equals('Neg(Num(2))');
+        check(parser).parse('-2^3').isSuccess
+          ..isAtEnd
+          ..value.equals('Neg(Pow(Num(2),Num(3)))');
+        check(parser).parse('2^-3').isSuccess
+          ..isAtEnd
+          ..value.equals('Pow(Num(2),Num(-3))');
+        check(parser).parse('2^-3^2').isSuccess
+          ..isAtEnd
+          ..value.equals('Pow(Num(2),Pow(Num(-3),Num(2)))');
+        check(parser).parse('2^-x^2').isSuccess
+          ..isAtEnd
+          ..value.equals('Pow(Num(2),Neg(Pow(Var(x),Num(2))))');
       });
       test('negation baked into exponent separator workaround', () {
         final builder = ExpressionBuilder<String>();
@@ -1015,23 +1257,33 @@ void main() {
         builder.group().prefix(char('-'), (_, v) => 'Neg($v)');
         final parser = builder.build().end();
 
-        check(parser).parseSuccess('-2^3', result: 'Neg(Pow(2,3))');
-        check(parser).parseSuccess('2^-3', result: 'Pow(2,Neg(3))');
-        check(parser).parseSuccess('2^--3', result: 'Pow(2,Neg(Neg(3)))');
-        check(parser).parseSuccess('2^-3^2', result: 'Pow(2,Neg(Pow(3,2)))');
+        check(parser).parse('-2^3').isSuccess
+          ..isAtEnd
+          ..value.equals('Neg(Pow(2,3))');
+        check(parser).parse('2^-3').isSuccess
+          ..isAtEnd
+          ..value.equals('Pow(2,Neg(3))');
+        check(parser).parse('2^--3').isSuccess
+          ..isAtEnd
+          ..value.equals('Pow(2,Neg(Neg(3)))');
+        check(parser).parse('2^-3^2').isSuccess
+          ..isAtEnd
+          ..value.equals('Pow(2,Neg(Pow(3,2)))');
       });
       test('failure positions with trimmed or multi-token prefixes', () {
         final trimmed = ExpressionBuilder<String>()
           ..primitive(digit())
           ..group().prefix(char('-').trim(), (_, v) => '(-$v)');
-        check(trimmed.build().end())
-            .parseFailure('   x', position: 0, message: 'digit expected');
+        check(trimmed.build().end()).parse('   x').isFailure
+          ..isAtStart
+          ..message.equals('digit expected');
 
         final multiToken = ExpressionBuilder<String>()
           ..primitive(digit())
           ..group().prefix(seq2(char('-'), char('>')), (_, v) => '(->$v)');
-        check(multiToken.build().end())
-            .parseFailure('-1', position: 0, message: 'digit expected');
+        check(multiToken.build().end()).parse('-1').isFailure
+          ..isAtStart
+          ..message.equals('digit expected');
       });
       test('deprecated group.wrapper delegates to builder.wrapper', () {
         final multi = ExpressionBuilder<String>();
@@ -1042,8 +1294,12 @@ void main() {
         // ignore: deprecated_member_use_from_same_package
         .wrapper(string('[['), string(']]'), (_, v, _) => 'double($v)');
         final multiParser = multi.build().end();
-        check(multiParser).parseSuccess('[1]', result: 'single(1)');
-        check(multiParser).parseSuccess('[[1]]', result: 'single(single(1))');
+        check(multiParser).parse('[1]').isSuccess
+          ..isAtEnd
+          ..value.equals('single(1)');
+        check(multiParser).parse('[[1]]').isSuccess
+          ..isAtEnd
+          ..value.equals('single(single(1))');
 
         final withLowerPrefix = ExpressionBuilder<String>();
         withLowerPrefix.primitive(digit());
@@ -1062,9 +1318,15 @@ void main() {
         ).isEmpty;
         check(Analyzer(parser).parsers.whereType<SettableParser<Object?>>())
             .isEmpty;
-        check(parser).parseSuccess('2^-(3)', result: '(2^(-[3]))');
-        check(parser).parseSuccess('(1)^2', result: '([1]^2)');
-        check(parser).parseSuccess('<1>^2', result: '(<1>^2)');
+        check(parser).parse('2^-(3)').isSuccess
+          ..isAtEnd
+          ..value.equals('(2^(-[3]))');
+        check(parser).parse('(1)^2').isSuccess
+          ..isAtEnd
+          ..value.equals('([1]^2)');
+        check(parser).parse('<1>^2').isSuccess
+          ..isAtEnd
+          ..value.equals('(<1>^2)');
       });
     });
   });
@@ -1086,13 +1348,17 @@ void main() {
       final primOnly = ExpressionBuilder<String>()..primitive(digit());
       final p1 = primOnly.build().end();
       check(Analyzer(p1).parsers.whereType<SettableParser<Object?>>()).isEmpty;
-      check(p1).parseSuccess('5', result: '5');
+      check(p1).parse('5').isSuccess
+        ..isAtEnd
+        ..value.equals('5');
 
       final emptyGroup = ExpressionBuilder<String>()..primitive(digit());
       final _ = emptyGroup.group();
       final p2 = emptyGroup.build().end();
       check(Analyzer(p2).parsers.whereType<SettableParser<Object?>>()).isEmpty;
-      check(p2).parseSuccess('5', result: '5');
+      check(p2).parse('5').isSuccess
+        ..isAtEnd
+        ..value.equals('5');
     });
     test('wrapper only', () {
       final builder = ExpressionBuilder<String>()
@@ -1102,17 +1368,27 @@ void main() {
       check(linter(parser)).isEmpty;
       check(Analyzer(parser).parsers.whereType<SettableParser<Object?>>())
           .isEmpty;
-      check(parser).parseSuccess('1', result: '1');
-      check(parser).parseSuccess('((1))', result: '[[1]]');
+      check(parser).parse('1').isSuccess
+        ..isAtEnd
+        ..value.equals('1');
+      check(parser).parse('((1))').isSuccess
+        ..isAtEnd
+        ..value.equals('[[1]]');
     });
     test('loopback', () {
       final builder = ExpressionBuilder<String>();
       builder.primitive(seq2(char('a'), builder.loopback).flatten());
       builder.primitive(char('b'));
       final parser = builder.build();
-      check(parser).parseSuccess('b', result: 'b');
-      check(parser).parseSuccess('ab', result: 'ab');
-      check(parser).parseSuccess('aab', result: 'aab');
+      check(parser).parse('b').isSuccess
+        ..isAtEnd
+        ..value.equals('b');
+      check(parser).parse('ab').isSuccess
+        ..isAtEnd
+        ..value.equals('ab');
+      check(parser).parse('aab').isSuccess
+        ..isAtEnd
+        ..value.equals('aab');
     });
     test('loopback in operators across repeated build calls', () {
       final builder = ExpressionBuilder<String>();
@@ -1138,10 +1414,13 @@ void main() {
           .isEmpty;
       check(Analyzer(second).parsers.whereType<SettableParser<Object?>>())
           .isEmpty;
-      check(first).parseSuccess('2^-@1[0]', result: '(2^(-@(1[0])))');
-      check(first).parseFailure('1+2', position: 1);
-      check(second)
-          .parseSuccess('1+2^-@1[0+1]', result: '(1+(2^(-@(1[(0+1)]))))');
+      check(first).parse('2^-@1[0]').isSuccess
+        ..isAtEnd
+        ..value.equals('(2^(-@(1[0])))');
+      check(first).parse('1+2').isFailure.position.equals(1);
+      check(second).parse('1+2^-@1[0+1]').isSuccess
+        ..isAtEnd
+        ..value.equals('(1+(2^(-@(1[(0+1)]))))');
     });
     test('loopback primitive built repeatedly does not retain placeholder', () {
       final builder = ExpressionBuilder<String>();
@@ -1165,11 +1444,19 @@ void main() {
       builder.group().left(char('-'), (l, _, r) => '[$l-$r]');
       final second = builder.build().end();
 
-      check(first).parseSuccess('1+2', result: '[1+2]');
-      check(first).parseSuccess('(1+2)', result: '([1+2])');
-      check(first).parseFailure('1-2', position: 1);
-      check(second).parseSuccess('(1+2)-3', result: '[([1+2])-3]');
-      check(first).parseSuccess('(1+2)', result: '([1+2])');
+      check(first).parse('1+2').isSuccess
+        ..isAtEnd
+        ..value.equals('[1+2]');
+      check(first).parse('(1+2)').isSuccess
+        ..isAtEnd
+        ..value.equals('([1+2])');
+      check(first).parse('1-2').isFailure.position.equals(1);
+      check(second).parse('(1+2)-3').isSuccess
+        ..isAtEnd
+        ..value.equals('[([1+2])-3]');
+      check(first).parse('(1+2)').isSuccess
+        ..isAtEnd
+        ..value.equals('([1+2])');
     });
     test('repeated build calls with prefix and right remain independent', () {
       final builder = ExpressionBuilder<Object>();
@@ -1185,18 +1472,17 @@ void main() {
           .isEmpty;
       check(Analyzer(second).parsers.whereType<SettableParser<Object?>>())
           .isEmpty;
-      check(first).parseSuccess(
-        '2^-3',
-        result: [
+      check(first).parse('2^-3').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '2',
           '^',
           ['-', '3'],
-        ],
-      );
-      check(first).parseFailure('1+2', position: 1);
-      check(second).parseSuccess(
-        '1+2^-3',
-        result: [
+        ]);
+      check(first).parse('1+2').isFailure.position.equals(1);
+      check(second).parse('1+2^-3').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '1',
           '+',
           [
@@ -1204,8 +1490,7 @@ void main() {
             '^',
             ['-', '3'],
           ],
-        ],
-      );
+        ]);
     });
     test('prefix-only builder with wrapper has no SettableParser', () {
       final builder = ExpressionBuilder<Object>();
@@ -1217,28 +1502,31 @@ void main() {
       check(linter(prefixOnly)).isEmpty;
       check(Analyzer(prefixOnly).parsers.whereType<SettableParser<Object?>>())
           .isEmpty;
-      check(prefixOnly).parseSuccess('1', result: '1');
-      check(prefixOnly).parseSuccess('-1', result: ['-', '1']);
-      check(prefixOnly).parseSuccess(
-        '--1',
-        result: [
+      check(prefixOnly).parse('1').isSuccess
+        ..isAtEnd
+        ..value.equals('1');
+      check(prefixOnly).parse('-1').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['-', '1']);
+      check(prefixOnly).parse('--1').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '-',
           ['-', '1'],
-        ],
-      );
-      check(prefixOnly).parseSuccess(
-        '-(-1)',
-        result: [
+        ]);
+      check(prefixOnly).parse('-(-1)').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '-',
           [
             '(',
             ['-', '1'],
             ')',
           ],
-        ],
-      );
-      check(prefixOnly)
-          .parseFailure('-', message: 'digit expected', position: 1);
+        ]);
+      check(prefixOnly).parse('-').isFailure
+        ..position.equals(1)
+        ..message.equals('digit expected');
     });
     group('epsilon', () {
       test('primitive', () {
@@ -1248,34 +1536,62 @@ void main() {
           ..primitive(epsilonWith('*'))
           ..wrapper(char('('), char(')'), (_, v, _) => '[$v]');
         final parser = builder.build().end();
-        check(parser).parseSuccess('', result: '*');
-        check(parser).parseSuccess('a', result: 'a');
-        check(parser).parseSuccess('(a)', result: '[a]');
-        check(parser).parseSuccess('((a))', result: '[[a]]');
-        check(parser).parseSuccess('()', result: '[*]');
-        check(parser).parseSuccess('(())', result: '[[*]]');
+        check(parser).parse('').isSuccess
+          ..isAtEnd
+          ..value.equals('*');
+        check(parser).parse('a').isSuccess
+          ..isAtEnd
+          ..value.equals('a');
+        check(parser).parse('(a)').isSuccess
+          ..isAtEnd
+          ..value.equals('[a]');
+        check(parser).parse('((a))').isSuccess
+          ..isAtEnd
+          ..value.equals('[[a]]');
+        check(parser).parse('()').isSuccess
+          ..isAtEnd
+          ..value.equals('[*]');
+        check(parser).parse('(())').isSuccess
+          ..isAtEnd
+          ..value.equals('[[*]]');
       });
       test('left', () {
         final builder = ExpressionBuilder<String>();
         builder.primitive(any());
         builder.group().left(epsilonWith(null), (a, _, b) => '[$a$b]');
         final parser = builder.build().end();
-        check(parser).parseFailure('');
-        check(parser).parseSuccess('a', result: 'a');
-        check(parser).parseSuccess('ab', result: '[ab]');
-        check(parser).parseSuccess('abc', result: '[[ab]c]');
-        check(parser).parseSuccess('abcd', result: '[[[ab]c]d]');
+        check(parser).parse('').isFailure.isAtStart;
+        check(parser).parse('a').isSuccess
+          ..isAtEnd
+          ..value.equals('a');
+        check(parser).parse('ab').isSuccess
+          ..isAtEnd
+          ..value.equals('[ab]');
+        check(parser).parse('abc').isSuccess
+          ..isAtEnd
+          ..value.equals('[[ab]c]');
+        check(parser).parse('abcd').isSuccess
+          ..isAtEnd
+          ..value.equals('[[[ab]c]d]');
       });
       test('right', () {
         final builder = ExpressionBuilder<String>();
         builder.primitive(any());
         builder.group().right(epsilonWith(null), (a, _, b) => '[$a$b]');
         final parser = builder.build().end();
-        check(parser).parseFailure('');
-        check(parser).parseSuccess('a', result: 'a');
-        check(parser).parseSuccess('ab', result: '[ab]');
-        check(parser).parseSuccess('abc', result: '[a[bc]]');
-        check(parser).parseSuccess('abcd', result: '[a[b[cd]]]');
+        check(parser).parse('').isFailure.isAtStart;
+        check(parser).parse('a').isSuccess
+          ..isAtEnd
+          ..value.equals('a');
+        check(parser).parse('ab').isSuccess
+          ..isAtEnd
+          ..value.equals('[ab]');
+        check(parser).parse('abc').isSuccess
+          ..isAtEnd
+          ..value.equals('[a[bc]]');
+        check(parser).parse('abcd').isSuccess
+          ..isAtEnd
+          ..value.equals('[a[b[cd]]]');
       });
     });
     group('optional', () {
@@ -1286,10 +1602,18 @@ void main() {
           ..wrapper(char('('), char(')'), (_, v, _) => '($v)')
           ..group().optional('∅');
         final parser = builder.build().end();
-        check(parser).parseSuccess('', result: '∅');
-        check(parser).parseSuccess('()', result: '(∅)');
-        check(parser).parseSuccess('1', result: '1');
-        check(parser).parseSuccess('(1)', result: '(1)');
+        check(parser).parse('').isSuccess
+          ..isAtEnd
+          ..value.equals('∅');
+        check(parser).parse('()').isSuccess
+          ..isAtEnd
+          ..value.equals('(∅)');
+        check(parser).parse('1').isSuccess
+          ..isAtEnd
+          ..value.equals('1');
+        check(parser).parse('(1)').isSuccess
+          ..isAtEnd
+          ..value.equals('(1)');
       });
       test('before prefix', () {
         final builder = ExpressionBuilder<String>();
@@ -1297,11 +1621,21 @@ void main() {
         builder.group().optional('∅');
         builder.group().prefix(char('-'), (_, v) => '(-$v)');
         final parser = builder.build().end();
-        check(parser).parseSuccess('', result: '∅');
-        check(parser).parseSuccess('1', result: '1');
-        check(parser).parseSuccess('-', result: '(-∅)');
-        check(parser).parseSuccess('--', result: '(-(-∅))');
-        check(parser).parseSuccess('-1', result: '(-1)');
+        check(parser).parse('').isSuccess
+          ..isAtEnd
+          ..value.equals('∅');
+        check(parser).parse('1').isSuccess
+          ..isAtEnd
+          ..value.equals('1');
+        check(parser).parse('-').isSuccess
+          ..isAtEnd
+          ..value.equals('(-∅)');
+        check(parser).parse('--').isSuccess
+          ..isAtEnd
+          ..value.equals('(-(-∅))');
+        check(parser).parse('-1').isSuccess
+          ..isAtEnd
+          ..value.equals('(-1)');
       });
       test('with prefix before left', () {
         final builder = ExpressionBuilder<String>();
@@ -1311,12 +1645,22 @@ void main() {
           ..optional('∅');
         builder.group().left(char('+'), (l, _, r) => '($l+$r)');
         final parser = builder.build().end();
-        check(parser).parseSuccess('', result: '∅');
-        check(parser).parseSuccess('1', result: '1');
-        check(parser).parseFailure('-', position: 0);
-        check(parser).parseSuccess('-1', result: '(-1)');
-        check(parser).parseSuccess('+', result: '(∅+∅)');
-        check(parser).parseSuccess('1+-2', result: '(1+(-2))');
+        check(parser).parse('').isSuccess
+          ..isAtEnd
+          ..value.equals('∅');
+        check(parser).parse('1').isSuccess
+          ..isAtEnd
+          ..value.equals('1');
+        check(parser).parse('-').isFailure.isAtStart;
+        check(parser).parse('-1').isSuccess
+          ..isAtEnd
+          ..value.equals('(-1)');
+        check(parser).parse('+').isSuccess
+          ..isAtEnd
+          ..value.equals('(∅+∅)');
+        check(parser).parse('1+-2').isSuccess
+          ..isAtEnd
+          ..value.equals('(1+(-2))');
       });
       test('repeated', () {
         final builder = ExpressionBuilder<String>();
@@ -1343,30 +1687,68 @@ void main() {
         ..left(epsilonWith(null), (a, _, b) => '[$a$b]')
         ..optional('∅');
       final parser = builder.build().end();
-      check(parser).parseSuccess('', result: '∅');
-      check(parser).parseSuccess('a', result: 'a');
-      check(parser).parseSuccess('ab', result: '[ab]');
-      check(parser).parseSuccess('abc', result: '[[ab]c]');
-      check(parser).parseSuccess('a&b', result: '(a&b)');
-      check(parser).parseSuccess('a&b&c', result: '(a&(b&c))');
-      check(parser).parseSuccess('a|b', result: '(a|b)');
-      check(parser).parseSuccess('a|b|c', result: '((a|b)|c)');
-      check(parser).parseSuccess('a?', result: '(a)?');
-      check(parser).parseSuccess('a??', result: '((a)?)?');
-      check(parser).parseSuccess('!a', result: '!(a)');
-      check(parser).parseSuccess('!!a', result: '!(!(a))');
-      check(parser).parseSuccess('!a?', result: '(!(a))?');
-      check(parser).parseSuccess('!a|b', result: '(!(a)|b)');
-      check(parser).parseSuccess('a&!b', result: '(a&!(b))');
-      check(parser).parseFailure('!', position: 0);
-      check(parser).parseFailure('!!', position: 0);
-      check(parser).parseFailure('(!)', position: 1);
-      check(parser).parseFailure('a!', position: 1);
-      check(parser).parseFailure('a|!', position: 2);
-      check(parser).parseSuccess('()', result: '(∅)');
-      check(parser).parseSuccess('(a)', result: '(a)');
-      check(parser).parseSuccess('(ab)', result: '([ab])');
-      check(parser).parseSuccess('(abc)', result: '([[ab]c])');
+      check(parser).parse('').isSuccess
+        ..isAtEnd
+        ..value.equals('∅');
+      check(parser).parse('a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('ab').isSuccess
+        ..isAtEnd
+        ..value.equals('[ab]');
+      check(parser).parse('abc').isSuccess
+        ..isAtEnd
+        ..value.equals('[[ab]c]');
+      check(parser).parse('a&b').isSuccess
+        ..isAtEnd
+        ..value.equals('(a&b)');
+      check(parser).parse('a&b&c').isSuccess
+        ..isAtEnd
+        ..value.equals('(a&(b&c))');
+      check(parser).parse('a|b').isSuccess
+        ..isAtEnd
+        ..value.equals('(a|b)');
+      check(parser).parse('a|b|c').isSuccess
+        ..isAtEnd
+        ..value.equals('((a|b)|c)');
+      check(parser).parse('a?').isSuccess
+        ..isAtEnd
+        ..value.equals('(a)?');
+      check(parser).parse('a??').isSuccess
+        ..isAtEnd
+        ..value.equals('((a)?)?');
+      check(parser).parse('!a').isSuccess
+        ..isAtEnd
+        ..value.equals('!(a)');
+      check(parser).parse('!!a').isSuccess
+        ..isAtEnd
+        ..value.equals('!(!(a))');
+      check(parser).parse('!a?').isSuccess
+        ..isAtEnd
+        ..value.equals('(!(a))?');
+      check(parser).parse('!a|b').isSuccess
+        ..isAtEnd
+        ..value.equals('(!(a)|b)');
+      check(parser).parse('a&!b').isSuccess
+        ..isAtEnd
+        ..value.equals('(a&!(b))');
+      check(parser).parse('!').isFailure.isAtStart;
+      check(parser).parse('!!').isFailure.isAtStart;
+      check(parser).parse('(!)').isFailure.position.equals(1);
+      check(parser).parse('a!').isFailure.position.equals(1);
+      check(parser).parse('a|!').isFailure.position.equals(2);
+      check(parser).parse('()').isSuccess
+        ..isAtEnd
+        ..value.equals('(∅)');
+      check(parser).parse('(a)').isSuccess
+        ..isAtEnd
+        ..value.equals('(a)');
+      check(parser).parse('(ab)').isSuccess
+        ..isAtEnd
+        ..value.equals('([ab])');
+      check(parser).parse('(abc)').isSuccess
+        ..isAtEnd
+        ..value.equals('([[ab]c])');
     });
   });
   test('linter', () {

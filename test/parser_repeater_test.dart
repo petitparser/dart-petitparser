@@ -9,105 +9,188 @@ import 'utils/checks.dart';
 
 void main() {
   group('greedy', () {
-    expectParserInvariants(any().starGreedy(digit()));
+    checkParserInvariants(any().starGreedy(digit()));
     test('star', () {
       final parser = word().starGreedy(digit());
-      check(parser).parseFailure('', message: 'digit expected');
-      check(parser).parseFailure('a', message: 'digit expected');
-      check(parser).parseFailure('ab', message: 'digit expected');
-      check(parser).parseSuccess('1', result: <String>[], position: 0);
-      check(parser).parseSuccess('a1', result: ['a'], position: 1);
-      check(parser).parseSuccess('ab1', result: ['a', 'b'], position: 2);
-      check(parser).parseSuccess('abc1', result: ['a', 'b', 'c'], position: 3);
-      check(parser).parseSuccess('12', result: ['1'], position: 1);
-      check(parser).parseSuccess('a12', result: ['a', '1'], position: 2);
-      check(parser).parseSuccess('ab12', result: ['a', 'b', '1'], position: 3);
-      check(parser)
-          .parseSuccess('abc12', result: ['a', 'b', 'c', '1'], position: 4);
-      check(parser).parseSuccess('123', result: ['1', '2'], position: 2);
-      check(parser).parseSuccess('a123', result: ['a', '1', '2'], position: 3);
-      check(parser)
-          .parseSuccess('ab123', result: ['a', 'b', '1', '2'], position: 4);
-      check(
-        parser,
-      ).parseSuccess('abc123', result: ['a', 'b', 'c', '1', '2'], position: 5);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
+      check(parser).parse('a').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
+      check(parser).parse('ab').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
+      check(parser).parse('1').isSuccess
+        ..isAtStart
+        ..value.isEmpty;
+      check(parser).parse('a1').isSuccess
+        ..position.equals(1)
+        ..value.deepEquals(['a']);
+      check(parser).parse('ab1').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['a', 'b']);
+      check(parser).parse('abc1').isSuccess
+        ..position.equals(3)
+        ..value.deepEquals(['a', 'b', 'c']);
+      check(parser).parse('12').isSuccess
+        ..position.equals(1)
+        ..value.deepEquals(['1']);
+      check(parser).parse('a12').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['a', '1']);
+      check(parser).parse('ab12').isSuccess
+        ..position.equals(3)
+        ..value.deepEquals(['a', 'b', '1']);
+      check(parser).parse('abc12').isSuccess
+        ..position.equals(4)
+        ..value.deepEquals(['a', 'b', 'c', '1']);
+      check(parser).parse('123').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['1', '2']);
+      check(parser).parse('a123').isSuccess
+        ..position.equals(3)
+        ..value.deepEquals(['a', '1', '2']);
+      check(parser).parse('ab123').isSuccess
+        ..position.equals(4)
+        ..value.deepEquals(['a', 'b', '1', '2']);
+      check(parser).parse('abc123').isSuccess
+        ..position.equals(5)
+        ..value.deepEquals(['a', 'b', 'c', '1', '2']);
     });
     test('plus', () {
       final parser = word().plusGreedy(digit());
-      check(parser).parseFailure('', message: 'letter or digit expected');
-      check(parser).parseFailure('a', position: 1, message: 'digit expected');
-      check(parser).parseFailure('ab', position: 1, message: 'digit expected');
-      check(parser).parseFailure('1', position: 1, message: 'digit expected');
-      check(parser).parseSuccess('a1', result: ['a'], position: 1);
-      check(parser).parseSuccess('ab1', result: ['a', 'b'], position: 2);
-      check(parser).parseSuccess('abc1', result: ['a', 'b', 'c'], position: 3);
-      check(parser).parseSuccess('12', result: ['1'], position: 1);
-      check(parser).parseSuccess('a12', result: ['a', '1'], position: 2);
-      check(parser).parseSuccess('ab12', result: ['a', 'b', '1'], position: 3);
-      check(parser)
-          .parseSuccess('abc12', result: ['a', 'b', 'c', '1'], position: 4);
-      check(parser).parseSuccess('123', result: ['1', '2'], position: 2);
-      check(parser).parseSuccess('a123', result: ['a', '1', '2'], position: 3);
-      check(parser)
-          .parseSuccess('ab123', result: ['a', 'b', '1', '2'], position: 4);
-      check(
-        parser,
-      ).parseSuccess('abc123', result: ['a', 'b', 'c', '1', '2'], position: 5);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('letter or digit expected');
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('digit expected');
+      check(parser).parse('ab').isFailure
+        ..position.equals(1)
+        ..message.equals('digit expected');
+      check(parser).parse('1').isFailure
+        ..position.equals(1)
+        ..message.equals('digit expected');
+      check(parser).parse('a1').isSuccess
+        ..position.equals(1)
+        ..value.deepEquals(['a']);
+      check(parser).parse('ab1').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['a', 'b']);
+      check(parser).parse('abc1').isSuccess
+        ..position.equals(3)
+        ..value.deepEquals(['a', 'b', 'c']);
+      check(parser).parse('12').isSuccess
+        ..position.equals(1)
+        ..value.deepEquals(['1']);
+      check(parser).parse('a12').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['a', '1']);
+      check(parser).parse('ab12').isSuccess
+        ..position.equals(3)
+        ..value.deepEquals(['a', 'b', '1']);
+      check(parser).parse('abc12').isSuccess
+        ..position.equals(4)
+        ..value.deepEquals(['a', 'b', 'c', '1']);
+      check(parser).parse('123').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['1', '2']);
+      check(parser).parse('a123').isSuccess
+        ..position.equals(3)
+        ..value.deepEquals(['a', '1', '2']);
+      check(parser).parse('ab123').isSuccess
+        ..position.equals(4)
+        ..value.deepEquals(['a', 'b', '1', '2']);
+      check(parser).parse('abc123').isSuccess
+        ..position.equals(5)
+        ..value.deepEquals(['a', 'b', 'c', '1', '2']);
     });
     test('repeat', () {
       final parser = word().repeatGreedy(digit(), 2, 4);
-      check(parser).parseFailure('', message: 'letter or digit expected');
-      check(parser)
-          .parseFailure('a', position: 1, message: 'letter or digit expected');
-      check(parser).parseFailure('ab', position: 2, message: 'digit expected');
-      check(parser).parseFailure('abc', position: 2, message: 'digit expected');
-      check(parser)
-          .parseFailure('abcd', position: 2, message: 'digit expected');
-      check(parser)
-          .parseFailure('abcde', position: 2, message: 'digit expected');
-      check(parser)
-          .parseFailure('1', position: 1, message: 'letter or digit expected');
-      check(parser).parseFailure('a1', position: 2, message: 'digit expected');
-      check(parser).parseSuccess('ab1', result: ['a', 'b'], position: 2);
-      check(parser).parseSuccess('abc1', result: ['a', 'b', 'c'], position: 3);
-      check(parser)
-          .parseSuccess('abcd1', result: ['a', 'b', 'c', 'd'], position: 4);
-      check(parser)
-          .parseFailure('abcde1', position: 2, message: 'digit expected');
-      check(parser).parseFailure('12', position: 2, message: 'digit expected');
-      check(parser).parseSuccess('a12', result: ['a', '1'], position: 2);
-      check(parser).parseSuccess('ab12', result: ['a', 'b', '1'], position: 3);
-      check(parser)
-          .parseSuccess('abc12', result: ['a', 'b', 'c', '1'], position: 4);
-      check(parser)
-          .parseSuccess('abcd12', result: ['a', 'b', 'c', 'd'], position: 4);
-      check(parser)
-          .parseFailure('abcde12', position: 2, message: 'digit expected');
-      check(parser).parseSuccess('123', result: ['1', '2'], position: 2);
-      check(parser).parseSuccess('a123', result: ['a', '1', '2'], position: 3);
-      check(parser)
-          .parseSuccess('ab123', result: ['a', 'b', '1', '2'], position: 4);
-      check(parser)
-          .parseSuccess('abc123', result: ['a', 'b', 'c', '1'], position: 4);
-      check(parser)
-          .parseSuccess('abcd123', result: ['a', 'b', 'c', 'd'], position: 4);
-      check(parser)
-          .parseFailure('abcde123', position: 2, message: 'digit expected');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('letter or digit expected');
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('letter or digit expected');
+      check(parser).parse('ab').isFailure
+        ..position.equals(2)
+        ..message.equals('digit expected');
+      check(parser).parse('abc').isFailure
+        ..position.equals(2)
+        ..message.equals('digit expected');
+      check(parser).parse('abcd').isFailure
+        ..position.equals(2)
+        ..message.equals('digit expected');
+      check(parser).parse('abcde').isFailure
+        ..position.equals(2)
+        ..message.equals('digit expected');
+      check(parser).parse('1').isFailure
+        ..position.equals(1)
+        ..message.equals('letter or digit expected');
+      check(parser).parse('a1').isFailure
+        ..position.equals(2)
+        ..message.equals('digit expected');
+      check(parser).parse('ab1').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['a', 'b']);
+      check(parser).parse('abc1').isSuccess
+        ..position.equals(3)
+        ..value.deepEquals(['a', 'b', 'c']);
+      check(parser).parse('abcd1').isSuccess
+        ..position.equals(4)
+        ..value.deepEquals(['a', 'b', 'c', 'd']);
+      check(parser).parse('abcde1').isFailure
+        ..position.equals(2)
+        ..message.equals('digit expected');
+      check(parser).parse('12').isFailure
+        ..position.equals(2)
+        ..message.equals('digit expected');
+      check(parser).parse('a12').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['a', '1']);
+      check(parser).parse('ab12').isSuccess
+        ..position.equals(3)
+        ..value.deepEquals(['a', 'b', '1']);
+      check(parser).parse('abc12').isSuccess
+        ..position.equals(4)
+        ..value.deepEquals(['a', 'b', 'c', '1']);
+      check(parser).parse('abcd12').isSuccess
+        ..position.equals(4)
+        ..value.deepEquals(['a', 'b', 'c', 'd']);
+      check(parser).parse('abcde12').isFailure
+        ..position.equals(2)
+        ..message.equals('digit expected');
+      check(parser).parse('123').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['1', '2']);
+      check(parser).parse('a123').isSuccess
+        ..position.equals(3)
+        ..value.deepEquals(['a', '1', '2']);
+      check(parser).parse('ab123').isSuccess
+        ..position.equals(4)
+        ..value.deepEquals(['a', 'b', '1', '2']);
+      check(parser).parse('abc123').isSuccess
+        ..position.equals(4)
+        ..value.deepEquals(['a', 'b', 'c', '1']);
+      check(parser).parse('abcd123').isSuccess
+        ..position.equals(4)
+        ..value.deepEquals(['a', 'b', 'c', 'd']);
+      check(parser).parse('abcde123').isFailure
+        ..position.equals(2)
+        ..message.equals('digit expected');
     });
     test('repeat unbounded', () {
       final inputLetter = List.filled(100000, 'a');
       final inputDigit = List.filled(100000, '1');
       final parser = word().repeatGreedy(digit(), 2, unbounded);
-      check(parser).parseSuccess(
-        '${inputLetter.join()}1',
-        result: inputLetter,
-        position: inputLetter.length,
-      );
-      check(parser).parseSuccess(
-        '${inputDigit.join()}1',
-        result: inputDigit,
-        position: inputDigit.length,
-      );
+      check(parser).parse('${inputLetter.join()}1').isSuccess
+        ..position.equals(inputLetter.length)
+        ..value.deepEquals(inputLetter);
+      check(parser).parse('${inputDigit.join()}1').isSuccess
+        ..position.equals(inputDigit.length)
+        ..value.deepEquals(inputDigit);
     });
     test('infinite loop', () {
       final inner = epsilon(), limiter = failure<void>();
@@ -122,91 +205,180 @@ void main() {
     }, skip: !hasAssertionsEnabled());
   });
   group('lazy', () {
-    expectParserInvariants(any().starLazy(digit()));
+    checkParserInvariants(any().starLazy(digit()));
     test('star', () {
       final parser = word().starLazy(digit());
-      check(parser).parseFailure('');
-      check(parser).parseFailure('a', position: 1, message: 'digit expected');
-      check(parser).parseFailure('ab', position: 2, message: 'digit expected');
-      check(parser).parseSuccess('1', result: <String>[], position: 0);
-      check(parser).parseSuccess('a1', result: ['a'], position: 1);
-      check(parser).parseSuccess('ab1', result: ['a', 'b'], position: 2);
-      check(parser).parseSuccess('abc1', result: ['a', 'b', 'c'], position: 3);
-      check(parser).parseSuccess('12', result: <String>[], position: 0);
-      check(parser).parseSuccess('a12', result: ['a'], position: 1);
-      check(parser).parseSuccess('ab12', result: ['a', 'b'], position: 2);
-      check(parser).parseSuccess('abc12', result: ['a', 'b', 'c'], position: 3);
-      check(parser).parseSuccess('123', result: <String>[], position: 0);
-      check(parser).parseSuccess('a123', result: ['a'], position: 1);
-      check(parser).parseSuccess('ab123', result: ['a', 'b'], position: 2);
-      check(parser)
-          .parseSuccess('abc123', result: ['a', 'b', 'c'], position: 3);
+      check(parser).parse('').isFailure.isAtStart;
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('digit expected');
+      check(parser).parse('ab').isFailure
+        ..position.equals(2)
+        ..message.equals('digit expected');
+      check(parser).parse('1').isSuccess
+        ..isAtStart
+        ..value.isEmpty;
+      check(parser).parse('a1').isSuccess
+        ..position.equals(1)
+        ..value.deepEquals(['a']);
+      check(parser).parse('ab1').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['a', 'b']);
+      check(parser).parse('abc1').isSuccess
+        ..position.equals(3)
+        ..value.deepEquals(['a', 'b', 'c']);
+      check(parser).parse('12').isSuccess
+        ..isAtStart
+        ..value.isEmpty;
+      check(parser).parse('a12').isSuccess
+        ..position.equals(1)
+        ..value.deepEquals(['a']);
+      check(parser).parse('ab12').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['a', 'b']);
+      check(parser).parse('abc12').isSuccess
+        ..position.equals(3)
+        ..value.deepEquals(['a', 'b', 'c']);
+      check(parser).parse('123').isSuccess
+        ..isAtStart
+        ..value.isEmpty;
+      check(parser).parse('a123').isSuccess
+        ..position.equals(1)
+        ..value.deepEquals(['a']);
+      check(parser).parse('ab123').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['a', 'b']);
+      check(parser).parse('abc123').isSuccess
+        ..position.equals(3)
+        ..value.deepEquals(['a', 'b', 'c']);
     });
     test('plus', () {
       final parser = word().plusLazy(digit());
-      check(parser).parseFailure('');
-      check(parser).parseFailure('a', position: 1, message: 'digit expected');
-      check(parser).parseFailure('ab', position: 2, message: 'digit expected');
-      check(parser).parseFailure('1', position: 1, message: 'digit expected');
-      check(parser).parseSuccess('a1', result: ['a'], position: 1);
-      check(parser).parseSuccess('ab1', result: ['a', 'b'], position: 2);
-      check(parser).parseSuccess('abc1', result: ['a', 'b', 'c'], position: 3);
-      check(parser).parseSuccess('12', result: ['1'], position: 1);
-      check(parser).parseSuccess('a12', result: ['a'], position: 1);
-      check(parser).parseSuccess('ab12', result: ['a', 'b'], position: 2);
-      check(parser).parseSuccess('abc12', result: ['a', 'b', 'c'], position: 3);
-      check(parser).parseSuccess('123', result: ['1'], position: 1);
-      check(parser).parseSuccess('a123', result: ['a'], position: 1);
-      check(parser).parseSuccess('ab123', result: ['a', 'b'], position: 2);
-      check(parser)
-          .parseSuccess('abc123', result: ['a', 'b', 'c'], position: 3);
+      check(parser).parse('').isFailure.isAtStart;
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('digit expected');
+      check(parser).parse('ab').isFailure
+        ..position.equals(2)
+        ..message.equals('digit expected');
+      check(parser).parse('1').isFailure
+        ..position.equals(1)
+        ..message.equals('digit expected');
+      check(parser).parse('a1').isSuccess
+        ..position.equals(1)
+        ..value.deepEquals(['a']);
+      check(parser).parse('ab1').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['a', 'b']);
+      check(parser).parse('abc1').isSuccess
+        ..position.equals(3)
+        ..value.deepEquals(['a', 'b', 'c']);
+      check(parser).parse('12').isSuccess
+        ..position.equals(1)
+        ..value.deepEquals(['1']);
+      check(parser).parse('a12').isSuccess
+        ..position.equals(1)
+        ..value.deepEquals(['a']);
+      check(parser).parse('ab12').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['a', 'b']);
+      check(parser).parse('abc12').isSuccess
+        ..position.equals(3)
+        ..value.deepEquals(['a', 'b', 'c']);
+      check(parser).parse('123').isSuccess
+        ..position.equals(1)
+        ..value.deepEquals(['1']);
+      check(parser).parse('a123').isSuccess
+        ..position.equals(1)
+        ..value.deepEquals(['a']);
+      check(parser).parse('ab123').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['a', 'b']);
+      check(parser).parse('abc123').isSuccess
+        ..position.equals(3)
+        ..value.deepEquals(['a', 'b', 'c']);
     });
     test('repeat', () {
       final parser = word().repeatLazy(digit(), 2, 4);
-      check(parser).parseFailure('', message: 'letter or digit expected');
-      check(parser)
-          .parseFailure('a', position: 1, message: 'letter or digit expected');
-      check(parser).parseFailure('ab', position: 2, message: 'digit expected');
-      check(parser).parseFailure('abc', position: 3, message: 'digit expected');
-      check(parser)
-          .parseFailure('abcd', position: 4, message: 'digit expected');
-      check(parser)
-          .parseFailure('abcde', position: 4, message: 'digit expected');
-      check(parser)
-          .parseFailure('1', position: 1, message: 'letter or digit expected');
-      check(parser).parseFailure('a1', position: 2, message: 'digit expected');
-      check(parser).parseSuccess('ab1', result: ['a', 'b'], position: 2);
-      check(parser).parseSuccess('abc1', result: ['a', 'b', 'c'], position: 3);
-      check(parser)
-          .parseSuccess('abcd1', result: ['a', 'b', 'c', 'd'], position: 4);
-      check(parser)
-          .parseFailure('abcde1', position: 4, message: 'digit expected');
-      check(parser).parseFailure('12', position: 2, message: 'digit expected');
-      check(parser).parseSuccess('a12', result: ['a', '1'], position: 2);
-      check(parser).parseSuccess('ab12', result: ['a', 'b'], position: 2);
-      check(parser).parseSuccess('abc12', result: ['a', 'b', 'c'], position: 3);
-      check(parser)
-          .parseSuccess('abcd12', result: ['a', 'b', 'c', 'd'], position: 4);
-      check(parser)
-          .parseFailure('abcde12', position: 4, message: 'digit expected');
-      check(parser).parseSuccess('123', result: ['1', '2'], position: 2);
-      check(parser).parseSuccess('a123', result: ['a', '1'], position: 2);
-      check(parser).parseSuccess('ab123', result: ['a', 'b'], position: 2);
-      check(parser)
-          .parseSuccess('abc123', result: ['a', 'b', 'c'], position: 3);
-      check(parser)
-          .parseSuccess('abcd123', result: ['a', 'b', 'c', 'd'], position: 4);
-      check(parser)
-          .parseFailure('abcde123', position: 4, message: 'digit expected');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('letter or digit expected');
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('letter or digit expected');
+      check(parser).parse('ab').isFailure
+        ..position.equals(2)
+        ..message.equals('digit expected');
+      check(parser).parse('abc').isFailure
+        ..position.equals(3)
+        ..message.equals('digit expected');
+      check(parser).parse('abcd').isFailure
+        ..position.equals(4)
+        ..message.equals('digit expected');
+      check(parser).parse('abcde').isFailure
+        ..position.equals(4)
+        ..message.equals('digit expected');
+      check(parser).parse('1').isFailure
+        ..position.equals(1)
+        ..message.equals('letter or digit expected');
+      check(parser).parse('a1').isFailure
+        ..position.equals(2)
+        ..message.equals('digit expected');
+      check(parser).parse('ab1').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['a', 'b']);
+      check(parser).parse('abc1').isSuccess
+        ..position.equals(3)
+        ..value.deepEquals(['a', 'b', 'c']);
+      check(parser).parse('abcd1').isSuccess
+        ..position.equals(4)
+        ..value.deepEquals(['a', 'b', 'c', 'd']);
+      check(parser).parse('abcde1').isFailure
+        ..position.equals(4)
+        ..message.equals('digit expected');
+      check(parser).parse('12').isFailure
+        ..position.equals(2)
+        ..message.equals('digit expected');
+      check(parser).parse('a12').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['a', '1']);
+      check(parser).parse('ab12').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['a', 'b']);
+      check(parser).parse('abc12').isSuccess
+        ..position.equals(3)
+        ..value.deepEquals(['a', 'b', 'c']);
+      check(parser).parse('abcd12').isSuccess
+        ..position.equals(4)
+        ..value.deepEquals(['a', 'b', 'c', 'd']);
+      check(parser).parse('abcde12').isFailure
+        ..position.equals(4)
+        ..message.equals('digit expected');
+      check(parser).parse('123').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['1', '2']);
+      check(parser).parse('a123').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['a', '1']);
+      check(parser).parse('ab123').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['a', 'b']);
+      check(parser).parse('abc123').isSuccess
+        ..position.equals(3)
+        ..value.deepEquals(['a', 'b', 'c']);
+      check(parser).parse('abcd123').isSuccess
+        ..position.equals(4)
+        ..value.deepEquals(['a', 'b', 'c', 'd']);
+      check(parser).parse('abcde123').isFailure
+        ..position.equals(4)
+        ..message.equals('digit expected');
     });
     test('repeat unbounded', () {
       final input = List.filled(100000, 'a');
       final parser = word().repeatLazy(digit(), 2, unbounded);
-      check(parser).parseSuccess(
-        '${input.join()}1111',
-        result: input,
-        position: input.length,
-      );
+      check(parser).parse('${input.join()}1111').isSuccess
+        ..position.equals(input.length)
+        ..value.deepEquals(input);
     });
     test('infinite loop', () {
       final inner = epsilon(), limiter = failure<void>();
@@ -221,40 +393,76 @@ void main() {
     }, skip: !hasAssertionsEnabled());
   });
   group('possessive', () {
-    expectParserInvariants(any().star());
+    checkParserInvariants(any().star());
     test('star', () {
       final parser = char('a').star();
-      check(parser).parseSuccess('', result: <String>[]);
-      check(parser).parseSuccess('a', result: ['a']);
-      check(parser).parseSuccess('aa', result: ['a', 'a']);
-      check(parser).parseSuccess('aaa', result: ['a', 'a', 'a']);
+      check(parser).parse('').isSuccess
+        ..isAtEnd
+        ..value.isEmpty;
+      check(parser).parse('a').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['a']);
+      check(parser).parse('aa').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['a', 'a']);
+      check(parser).parse('aaa').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['a', 'a', 'a']);
     });
     test('plus', () {
       final parser = char('a').plus();
-      check(parser).parseFailure('', message: '"a" expected');
-      check(parser).parseSuccess('a', result: ['a']);
-      check(parser).parseSuccess('aa', result: ['a', 'a']);
-      check(parser).parseSuccess('aaa', result: ['a', 'a', 'a']);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('a').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['a']);
+      check(parser).parse('aa').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['a', 'a']);
+      check(parser).parse('aaa').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['a', 'a', 'a']);
     });
     test('times', () {
       final parser = char('a').times(2);
-      check(parser).parseFailure('', message: '"a" expected');
-      check(parser).parseFailure('a', position: 1, message: '"a" expected');
-      check(parser).parseSuccess('aa', result: ['a', 'a']);
-      check(parser).parseSuccess('aaa', result: ['a', 'a'], position: 2);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"a" expected');
+      check(parser).parse('aa').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['a', 'a']);
+      check(parser).parse('aaa').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['a', 'a']);
     });
     test('repeat', () {
       final parser = char('a').repeat(2, 3);
-      check(parser).parseFailure('', message: '"a" expected');
-      check(parser).parseFailure('a', position: 1, message: '"a" expected');
-      check(parser).parseSuccess('aa', result: ['a', 'a']);
-      check(parser).parseSuccess('aaa', result: ['a', 'a', 'a']);
-      check(parser).parseSuccess('aaaa', result: ['a', 'a', 'a'], position: 3);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"a" expected');
+      check(parser).parse('aa').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['a', 'a']);
+      check(parser).parse('aaa').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['a', 'a', 'a']);
+      check(parser).parse('aaaa').isSuccess
+        ..position.equals(3)
+        ..value.deepEquals(['a', 'a', 'a']);
     });
     test('repeat unbounded', () {
       final input = List.filled(100000, 'a');
       final parser = char('a').repeat(2, unbounded);
-      check(parser).parseSuccess(input.join(), result: input);
+      check(parser).parse(input.join()).isSuccess
+        ..isAtEnd
+        ..value.deepEquals(input);
     });
     test('repeat erroneous', () {
       check(() => char('a').repeat(-1, 1))
@@ -264,10 +472,18 @@ void main() {
     }, skip: !hasAssertionsEnabled());
     test('times', () {
       final parser = char('a').times(2);
-      check(parser).parseFailure('', message: '"a" expected');
-      check(parser).parseFailure('a', position: 1, message: '"a" expected');
-      check(parser).parseSuccess('aa', result: ['a', 'a']);
-      check(parser).parseSuccess('aaa', result: ['a', 'a'], position: 2);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"a" expected');
+      check(parser).parse('aa').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['a', 'a']);
+      check(parser).parse('aaa').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['a', 'a']);
     });
     test('infinite loop', () {
       final inner = epsilon();
@@ -282,17 +498,25 @@ void main() {
     }, skip: !hasAssertionsEnabled());
   });
   group('string', () {
-    expectParserInvariants(any().starString());
+    checkParserInvariants(any().starString());
     test('star', () {
       final parser = char('a').starString();
       check(parser)
           .isA<RepeatingCharacterParser>()
           .has('predicate', (parser) => parser.predicate)
           .isA<SingleCharPredicate>();
-      check(parser).parseSuccess('', result: '');
-      check(parser).parseSuccess('a', result: 'a');
-      check(parser).parseSuccess('aa', result: 'aa');
-      check(parser).parseSuccess('aaa', result: 'aaa');
+      check(parser).parse('').isSuccess
+        ..isAtEnd
+        ..value.equals('');
+      check(parser).parse('a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('aa').isSuccess
+        ..isAtEnd
+        ..value.equals('aa');
+      check(parser).parse('aaa').isSuccess
+        ..isAtEnd
+        ..value.equals('aaa');
     });
     test('plus', () {
       final parser = char('a').plusString();
@@ -300,10 +524,18 @@ void main() {
           .isA<RepeatingCharacterParser>()
           .has('predicate', (parser) => parser.predicate)
           .isA<SingleCharPredicate>();
-      check(parser).parseFailure('', message: '"a" expected');
-      check(parser).parseSuccess('a', result: 'a');
-      check(parser).parseSuccess('aa', result: 'aa');
-      check(parser).parseSuccess('aaa', result: 'aaa');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('aa').isSuccess
+        ..isAtEnd
+        ..value.equals('aa');
+      check(parser).parse('aaa').isSuccess
+        ..isAtEnd
+        ..value.equals('aaa');
     });
     test('times', () {
       final parser = char('a').timesString(2);
@@ -311,10 +543,18 @@ void main() {
           .isA<RepeatingCharacterParser>()
           .has('predicate', (parser) => parser.predicate)
           .isA<SingleCharPredicate>();
-      check(parser).parseFailure('', message: '"a" expected');
-      check(parser).parseFailure('a', position: 1, message: '"a" expected');
-      check(parser).parseSuccess('aa', result: 'aa');
-      check(parser).parseSuccess('aaa', result: 'aa', position: 2);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"a" expected');
+      check(parser).parse('aa').isSuccess
+        ..isAtEnd
+        ..value.equals('aa');
+      check(parser).parse('aaa').isSuccess
+        ..position.equals(2)
+        ..value.equals('aa');
       check(char('a').repeat(2, 3).isEqualTo(char('a').repeat(2, 4))).isFalse;
       check(char('a').repeat(1, 3).isEqualTo(char('a').repeat(2, 3))).isFalse;
     });
@@ -324,11 +564,21 @@ void main() {
           .isA<RepeatingCharacterParser>()
           .has('predicate', (parser) => parser.predicate)
           .isA<SingleCharPredicate>();
-      check(parser).parseFailure('', message: '"a" expected');
-      check(parser).parseFailure('a', position: 1, message: '"a" expected');
-      check(parser).parseSuccess('aa', result: 'aa');
-      check(parser).parseSuccess('aaa', result: 'aaa');
-      check(parser).parseSuccess('aaaa', result: 'aaa', position: 3);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"a" expected');
+      check(parser).parse('aa').isSuccess
+        ..isAtEnd
+        ..value.equals('aa');
+      check(parser).parse('aaa').isSuccess
+        ..isAtEnd
+        ..value.equals('aaa');
+      check(parser).parse('aaaa').isSuccess
+        ..position.equals(3)
+        ..value.equals('aaa');
     });
     test('repeat unbounded', () {
       final input = 'a' * 100000;
@@ -337,7 +587,9 @@ void main() {
           .isA<RepeatingCharacterParser>()
           .has('predicate', (parser) => parser.predicate)
           .isA<SingleCharPredicate>();
-      check(parser).parseSuccess(input, result: input);
+      check(parser).parse(input).isSuccess
+        ..isAtEnd
+        ..value.equals(input);
     });
     test('repeat erroneous', () {
       check(() => char('a').repeatString(-1, 1))
@@ -351,10 +603,18 @@ void main() {
           .isA<RepeatingCharacterParser>()
           .has('predicate', (parser) => parser.predicate)
           .isA<SingleCharPredicate>();
-      check(parser).parseFailure('', message: '"a" expected');
-      check(parser).parseFailure('a', position: 1, message: '"a" expected');
-      check(parser).parseSuccess('aa', result: 'aa');
-      check(parser).parseSuccess('aaa', result: 'aa', position: 2);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"a" expected');
+      check(parser).parse('aa').isSuccess
+        ..isAtEnd
+        ..value.equals('aa');
+      check(parser).parse('aaa').isSuccess
+        ..position.equals(2)
+        ..value.equals('aa');
       check(char('a').repeat(2, 3).isEqualTo(char('a').repeat(2, 4))).isFalse;
       check(char('a').repeat(1, 3).isEqualTo(char('a').repeat(2, 3))).isFalse;
     });
@@ -364,10 +624,18 @@ void main() {
           .isA<RepeatingCharacterParser>()
           .has('predicate', (parser) => parser.predicate)
           .isA<ConstantCharPredicate>();
-      check(parser).parseFailure('', message: 'input expected');
-      check(parser).parseSuccess('a', result: 'a');
-      check(parser).parseSuccess('aa', result: 'aa');
-      check(parser).parseSuccess('aaa', result: 'aaa');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('input expected');
+      check(parser).parse('a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('aa').isSuccess
+        ..isAtEnd
+        ..value.equals('aa');
+      check(parser).parse('aaa').isSuccess
+        ..isAtEnd
+        ..value.equals('aaa');
     });
     test('any (unicode)', () {
       final parser = any(unicode: true).plusString();
@@ -375,10 +643,18 @@ void main() {
           .isA<FlattenParser>()
           .has('delegate', (parser) => parser.delegate)
           .isA<PossessiveRepeatingParser<String>>();
-      check(parser).parseFailure('', message: 'input expected');
-      check(parser).parseSuccess('a', result: 'a');
-      check(parser).parseSuccess('aa', result: 'aa');
-      check(parser).parseSuccess('aaa', result: 'aaa');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('input expected');
+      check(parser).parse('a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('aa').isSuccess
+        ..isAtEnd
+        ..value.equals('aa');
+      check(parser).parse('aaa').isSuccess
+        ..isAtEnd
+        ..value.equals('aaa');
     });
     test('fallback', () {
       final parser = char('a').settable().plusString();
@@ -386,10 +662,18 @@ void main() {
           .isA<FlattenParser>()
           .has('delegate', (parser) => parser.delegate)
           .isA<PossessiveRepeatingParser<String>>();
-      check(parser).parseFailure('', message: '"a" expected');
-      check(parser).parseSuccess('a', result: 'a');
-      check(parser).parseSuccess('aa', result: 'aa');
-      check(parser).parseSuccess('aaa', result: 'aaa');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('aa').isSuccess
+        ..isAtEnd
+        ..value.equals('aa');
+      check(parser).parse('aaa').isSuccess
+        ..isAtEnd
+        ..value.equals('aaa');
       check(char('a').plusString().isEqualTo(char('a').starString())).isFalse;
       check(
         char('a')
@@ -399,89 +683,99 @@ void main() {
     });
   });
   group('separated', () {
-    expectParserInvariants(digit().starSeparated(letter()));
+    checkParserInvariants(digit().starSeparated(letter()));
     test('star', () {
       final parser = digit().starSeparated(letter());
-      check(parser).parseSuccess('', result: isSeparatedList<String, String>());
-      check(parser).parseSuccess(
-        'a',
-        result: isSeparatedList<String, String>(),
-        position: 0,
-      );
-      check(parser).parseSuccess(
-        '1',
-        result: isSeparatedList<String, String>(elements: ['1']),
-      );
-      check(parser).parseSuccess(
-        '1a',
-        result: isSeparatedList<String, String>(elements: ['1']),
-        position: 1,
-      );
-      check(parser).parseSuccess(
-        '1a2',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2'],
-          separators: ['a'],
-        ),
-      );
-      check(parser).parseSuccess(
-        '1a2b',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2'],
-          separators: ['a'],
-        ),
-        position: 3,
-      );
-      check(parser).parseSuccess(
-        '1a2b3',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2', '3'],
-          separators: ['a', 'b'],
-        ),
-      );
-      check(parser).parseSuccess(
-        '1a2b3c',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2', '3'],
-          separators: ['a', 'b'],
-        ),
-        position: 5,
-      );
-      check(parser).parseSuccess(
-        '1a2b3c4',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2', '3', '4'],
-          separators: ['a', 'b', 'c'],
-        ),
-      );
-      check(parser).parseSuccess(
-        '1a2b3c4d',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2', '3', '4'],
-          separators: ['a', 'b', 'c'],
-        ),
-        position: 7,
-      );
+      check(parser).parse('').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..elements.isEmpty
+            ..separators.isEmpty,
+        );
+      check(parser).parse('a').isSuccess
+        ..isAtStart
+        ..value.which(
+          .it()
+            ..elements.isEmpty
+            ..separators.isEmpty,
+        );
+      check(parser).parse('1').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1'])
+            ..separators.isEmpty,
+        );
+      check(parser).parse('1a').isSuccess
+        ..position.equals(1)
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1'])
+            ..separators.isEmpty,
+        );
+      check(parser).parse('1a2').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2'])
+            ..separators.deepEquals(['a']),
+        );
+      check(parser).parse('1a2b').isSuccess
+        ..position.equals(3)
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2'])
+            ..separators.deepEquals(['a']),
+        );
+      check(parser).parse('1a2b3').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2', '3'])
+            ..separators.deepEquals(['a', 'b']),
+        );
+      check(parser).parse('1a2b3c').isSuccess
+        ..position.equals(5)
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2', '3'])
+            ..separators.deepEquals(['a', 'b']),
+        );
+      check(parser).parse('1a2b3c4').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2', '3', '4'])
+            ..separators.deepEquals(['a', 'b', 'c']),
+        );
+      check(parser).parse('1a2b3c4d').isSuccess
+        ..position.equals(7)
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2', '3', '4'])
+            ..separators.deepEquals(['a', 'b', 'c']),
+        );
     });
     test('nullable element with consuming separator', () {
       final parser = epsilon().starSeparated(char(','));
-      check(parser).parseSuccess(
-        ',,',
-        result: isSeparatedList<void, String>(
-          elements: [null, null, null],
-          separators: [',', ','],
-        ),
-      );
+      check(parser).parse(',,').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..elements.deepEquals([null, null, null])
+            ..separators.deepEquals([',', ',']),
+        );
     });
     test('consuming element with nullable separator', () {
       final parser = any().starSeparated(epsilon());
-      check(parser).parseSuccess(
-        'ab',
-        result: isSeparatedList<String, void>(
-          elements: ['a', 'b'],
-          separators: [null],
-        ),
-      );
+      check(parser).parse('ab').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['a', 'b'])
+            ..separators.deepEquals([null]),
+        );
     });
     test('infinite loop', () {
       final parser = epsilon().starSeparated(epsilon());
@@ -499,82 +793,88 @@ void main() {
     }, skip: !hasAssertionsEnabled());
     test('plus', () {
       final parser = digit().plusSeparated(letter());
-      check(parser).parseFailure('', message: 'digit expected');
-      check(parser).parseFailure('a', message: 'digit expected');
-      check(parser).parseSuccess(
-        '1',
-        result: isSeparatedList<String, String>(elements: ['1']),
-      );
-      check(parser).parseSuccess(
-        '1a',
-        result: isSeparatedList<String, String>(elements: ['1']),
-        position: 1,
-      );
-      check(parser).parseSuccess(
-        '1a2',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2'],
-          separators: ['a'],
-        ),
-      );
-      check(parser).parseSuccess(
-        '1a2b',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2'],
-          separators: ['a'],
-        ),
-        position: 3,
-      );
-      check(parser).parseSuccess(
-        '1a2b3',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2', '3'],
-          separators: ['a', 'b'],
-        ),
-      );
-      check(parser).parseSuccess(
-        '1a2b3c',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2', '3'],
-          separators: ['a', 'b'],
-        ),
-        position: 5,
-      );
-      check(parser).parseSuccess(
-        '1a2b3c4',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2', '3', '4'],
-          separators: ['a', 'b', 'c'],
-        ),
-      );
-      check(parser).parseSuccess(
-        '1a2b3c4d',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2', '3', '4'],
-          separators: ['a', 'b', 'c'],
-        ),
-        position: 7,
-      );
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
+      check(parser).parse('a').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
+      check(parser).parse('1').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1'])
+            ..separators.isEmpty,
+        );
+      check(parser).parse('1a').isSuccess
+        ..position.equals(1)
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1'])
+            ..separators.isEmpty,
+        );
+      check(parser).parse('1a2').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2'])
+            ..separators.deepEquals(['a']),
+        );
+      check(parser).parse('1a2b').isSuccess
+        ..position.equals(3)
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2'])
+            ..separators.deepEquals(['a']),
+        );
+      check(parser).parse('1a2b3').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2', '3'])
+            ..separators.deepEquals(['a', 'b']),
+        );
+      check(parser).parse('1a2b3c').isSuccess
+        ..position.equals(5)
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2', '3'])
+            ..separators.deepEquals(['a', 'b']),
+        );
+      check(parser).parse('1a2b3c4').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2', '3', '4'])
+            ..separators.deepEquals(['a', 'b', 'c']),
+        );
+      check(parser).parse('1a2b3c4d').isSuccess
+        ..position.equals(7)
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2', '3', '4'])
+            ..separators.deepEquals(['a', 'b', 'c']),
+        );
     });
     test('nullable element with consuming separator', () {
       final parser = epsilon().starSeparated(char(','));
-      check(parser).parseSuccess(
-        ',,',
-        result: isSeparatedList<void, String>(
-          elements: [null, null, null],
-          separators: [',', ','],
-        ),
-      );
+      check(parser).parse(',,').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..elements.deepEquals([null, null, null])
+            ..separators.deepEquals([',', ',']),
+        );
     });
     test('consuming element with nullable separator', () {
       final parser = any().starSeparated(epsilon());
-      check(parser).parseSuccess(
-        'ab',
-        result: isSeparatedList<String, void>(
-          elements: ['a', 'b'],
-          separators: [null],
-        ),
-      );
+      check(parser).parse('ab').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['a', 'b'])
+            ..separators.deepEquals([null]),
+        );
     });
     test('infinite loop', () {
       final parser = epsilon().starSeparated(epsilon());
@@ -587,98 +887,109 @@ void main() {
     }, skip: !hasAssertionsEnabled());
     test('times', () {
       final parser = digit().timesSeparated(letter(), 3);
-      check(parser).parseFailure('', message: 'digit expected');
-      check(parser).parseFailure('a', message: 'digit expected');
-      check(parser).parseFailure('1', message: 'letter expected', position: 1);
-      check(parser).parseFailure('1a', message: 'digit expected', position: 2);
-      check(parser)
-          .parseFailure('1a2', message: 'letter expected', position: 3);
-      check(parser)
-          .parseFailure('1a2b', message: 'digit expected', position: 4);
-      check(parser).parseSuccess(
-        '1a2b3',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2', '3'],
-          separators: ['a', 'b'],
-        ),
-      );
-      check(parser).parseSuccess(
-        '1a2b3c',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2', '3'],
-          separators: ['a', 'b'],
-        ),
-        position: 5,
-      );
-      check(parser).parseSuccess(
-        '1a2b3c4',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2', '3'],
-          separators: ['a', 'b'],
-        ),
-        position: 5,
-      );
-      check(parser).parseSuccess(
-        '1a2b3c4d',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2', '3'],
-          separators: ['a', 'b'],
-        ),
-        position: 5,
-      );
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
+      check(parser).parse('a').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
+      check(parser).parse('1').isFailure
+        ..position.equals(1)
+        ..message.equals('letter expected');
+      check(parser).parse('1a').isFailure
+        ..position.equals(2)
+        ..message.equals('digit expected');
+      check(parser).parse('1a2').isFailure
+        ..position.equals(3)
+        ..message.equals('letter expected');
+      check(parser).parse('1a2b').isFailure
+        ..position.equals(4)
+        ..message.equals('digit expected');
+      check(parser).parse('1a2b3').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2', '3'])
+            ..separators.deepEquals(['a', 'b']),
+        );
+      check(parser).parse('1a2b3c').isSuccess
+        ..position.equals(5)
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2', '3'])
+            ..separators.deepEquals(['a', 'b']),
+        );
+      check(parser).parse('1a2b3c4').isSuccess
+        ..position.equals(5)
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2', '3'])
+            ..separators.deepEquals(['a', 'b']),
+        );
+      check(parser).parse('1a2b3c4d').isSuccess
+        ..position.equals(5)
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2', '3'])
+            ..separators.deepEquals(['a', 'b']),
+        );
     });
     test('repeat', () {
       final parser = digit().repeatSeparated(letter(), 2, 3);
-      check(parser).parseFailure('', message: 'digit expected');
-      check(parser).parseFailure('a', message: 'digit expected');
-      check(parser).parseFailure('1', message: 'letter expected', position: 1);
-      check(parser).parseFailure('1a', message: 'digit expected', position: 2);
-      check(parser).parseSuccess(
-        '1a2',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2'],
-          separators: ['a'],
-        ),
-      );
-      check(parser).parseSuccess(
-        '1a2b',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2'],
-          separators: ['a'],
-        ),
-        position: 3,
-      );
-      check(parser).parseSuccess(
-        '1a2b3',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2', '3'],
-          separators: ['a', 'b'],
-        ),
-      );
-      check(parser).parseSuccess(
-        '1a2b3c',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2', '3'],
-          separators: ['a', 'b'],
-        ),
-        position: 5,
-      );
-      check(parser).parseSuccess(
-        '1a2b3c4',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2', '3'],
-          separators: ['a', 'b'],
-        ),
-        position: 5,
-      );
-      check(parser).parseSuccess(
-        '1a2b3c4d',
-        result: isSeparatedList<String, String>(
-          elements: ['1', '2', '3'],
-          separators: ['a', 'b'],
-        ),
-        position: 5,
-      );
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
+      check(parser).parse('a').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
+      check(parser).parse('1').isFailure
+        ..position.equals(1)
+        ..message.equals('letter expected');
+      check(parser).parse('1a').isFailure
+        ..position.equals(2)
+        ..message.equals('digit expected');
+      check(parser).parse('1a2').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2'])
+            ..separators.deepEquals(['a']),
+        );
+      check(parser).parse('1a2b').isSuccess
+        ..position.equals(3)
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2'])
+            ..separators.deepEquals(['a']),
+        );
+      check(parser).parse('1a2b3').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2', '3'])
+            ..separators.deepEquals(['a', 'b']),
+        );
+      check(parser).parse('1a2b3c').isSuccess
+        ..position.equals(5)
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2', '3'])
+            ..separators.deepEquals(['a', 'b']),
+        );
+      check(parser).parse('1a2b3c4').isSuccess
+        ..position.equals(5)
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2', '3'])
+            ..separators.deepEquals(['a', 'b']),
+        );
+      check(parser).parse('1a2b3c4d').isSuccess
+        ..position.equals(5)
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2', '3'])
+            ..separators.deepEquals(['a', 'b']),
+        );
     });
     group('separated list', () {
       final empty = SeparatedList<String, String>([], []);
@@ -773,29 +1084,42 @@ void main() {
       check(greedy.parse('1').value).isEmpty;
     });
     test('repeaters with min > 0 fail cleanly at 0 and 1 matches', () {
-      check(char('a').plus()).parseFailure('', message: '"a" expected');
-      check(char('a').times(2)).parseFailure('', message: '"a" expected');
-      check(char('a').times(2))
-          .parseFailure('a', position: 1, message: '"a" expected');
+      check(char('a').plus()).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(char('a').times(2)).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(char('a').times(2)).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"a" expected');
 
-      check(char('a').plusSeparated(char(',')))
-          .parseFailure('', message: '"a" expected');
-      check(char('a').timesSeparated(char(','), 2))
-          .parseFailure('', message: '"a" expected');
-      check(char('a').timesSeparated(char(','), 2))
-          .parseFailure('a', position: 1, message: '"," expected');
-      check(char('a').timesSeparated(char(','), 2))
-          .parseFailure('a,', position: 2, message: '"a" expected');
+      check(char('a').plusSeparated(char(','))).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(char('a').timesSeparated(char(','), 2)).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(char('a').timesSeparated(char(','), 2)).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"," expected');
+      check(char('a').timesSeparated(char(','), 2)).parse('a,').isFailure
+        ..position.equals(2)
+        ..message.equals('"a" expected');
 
-      check(char('a').plusLazy(digit()))
-          .parseFailure('', message: '"a" expected');
-      check(char('a').repeatLazy(digit(), 2, 3))
-          .parseFailure('a1', position: 1, message: '"a" expected');
+      check(char('a').plusLazy(digit())).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(char('a').repeatLazy(digit(), 2, 3)).parse('a1').isFailure
+        ..position.equals(1)
+        ..message.equals('"a" expected');
 
-      check(char('a').plusGreedy(digit()))
-          .parseFailure('', message: '"a" expected');
-      check(char('a').repeatGreedy(digit(), 2, 3))
-          .parseFailure('a1', position: 1, message: '"a" expected');
+      check(char('a').plusGreedy(digit())).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(char('a').repeatGreedy(digit(), 2, 3)).parse('a1').isFailure
+        ..position.equals(1)
+        ..message.equals('"a" expected');
     });
   });
 }

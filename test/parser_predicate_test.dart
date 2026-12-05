@@ -21,7 +21,9 @@ void main() {
       );
       for (var code = 0; code <= 0xffff; code++) {
         final char = String.fromCharCode(code);
-        check(parser).parseSuccess(char, result: char);
+        check(parser).parse(char).isSuccess
+          ..isAtEnd
+          ..value.equals(char);
       }
     });
     test('any single character', () {
@@ -31,7 +33,9 @@ void main() {
       );
       for (var code = 0; code <= 0xffff; code++) {
         final char = String.fromCharCode(code);
-        check(parser).parseSuccess(char, result: char);
+        check(parser).parse(char).isSuccess
+          ..isAtEnd
+          ..value.equals(char);
       }
     });
     test('unicode character', () {
@@ -41,7 +45,9 @@ void main() {
       );
       for (var code = 0; code <= 0x10ffff; code++) {
         final char = String.fromCharCode(code);
-        check(parser).parseSuccess(char, result: char);
+        check(parser).parse(char).isSuccess
+          ..isAtEnd
+          ..value.equals(char);
       }
     });
     test('any unicode character', () {
@@ -51,236 +57,349 @@ void main() {
       );
       for (var code = 0; code <= 0x10ffff; code++) {
         final char = String.fromCharCode(code);
-        check(parser).parseSuccess(char, result: char);
+        check(parser).parse(char).isSuccess
+          ..isAtEnd
+          ..value.equals(char);
       }
     });
     test('surrogate edge cases', () {
       final unicodeAny = any(unicode: true);
       final unicodeChar = char('😀', unicode: true);
-      check(unicodeAny).parseSuccess('\uD800', result: '\uD800');
-      check(unicodeAny).parseSuccess('\uD800a', result: '\uD800', position: 1);
-      check(unicodeAny).parseSuccess('\uDC00', result: '\uDC00');
-      check(unicodeAny).parseSuccess('😀a', result: '😀', position: 2);
-      check(unicodeChar).parseFailure('\uD800');
-      check(unicodeChar).parseFailure('\uD800a');
-      check(unicodeChar).parseFailure('\uDC00');
-      check(unicodeChar).parseSuccess('😀a', result: '😀', position: 2);
+      check(unicodeAny).parse('\uD800').isSuccess
+        ..isAtEnd
+        ..value.equals('\uD800');
+      check(unicodeAny).parse('\uD800a').isSuccess
+        ..position.equals(1)
+        ..value.equals('\uD800');
+      check(unicodeAny).parse('\uDC00').isSuccess
+        ..isAtEnd
+        ..value.equals('\uDC00');
+      check(unicodeAny).parse('😀a').isSuccess
+        ..position.equals(2)
+        ..value.equals('😀');
+      check(unicodeChar).parse('\uD800').isFailure.isAtStart;
+      check(unicodeChar).parse('\uD800a').isFailure.isAtStart;
+      check(unicodeChar).parse('\uDC00').isFailure.isAtStart;
+      check(unicodeChar).parse('😀a').isSuccess
+        ..position.equals(2)
+        ..value.equals('😀');
     });
   });
   group('pattern', () {
-    expectParserInvariants(PatternParser('42', 'number expected'));
+    checkParserInvariants(PatternParser('42', 'number expected'));
     test('string', () {
       final parser = PatternParser('42', 'number expected');
-      check(parser).parseSuccess(
-        '42',
-        result: (Subject<Match> it) =>
-            it.isPatternMatch('42', start: 0, end: 2),
-      );
-      check(parser).parseFailure('4', message: 'number expected');
-      check(parser).parseFailure('43', message: 'number expected');
+      check(parser).parse('42').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..match.equals('42')
+            ..start.equals(0)
+            ..end.equals(2),
+        );
+      check(parser).parse('4').isFailure
+        ..isAtStart
+        ..message.equals('number expected');
+      check(parser).parse('43').isFailure
+        ..isAtStart
+        ..message.equals('number expected');
     });
     test('regexp', () {
       final parser = PatternParser(RegExp(r'\d+'), 'digits expected');
-      check(parser).parseSuccess(
-        '1',
-        result: (Subject<Match> it) => it.isPatternMatch('1', start: 0, end: 1),
-      );
-      check(parser).parseSuccess(
-        '12',
-        result: (Subject<Match> it) =>
-            it.isPatternMatch('12', start: 0, end: 2),
-      );
-      check(parser).parseSuccess(
-        '123',
-        result: (Subject<Match> it) =>
-            it.isPatternMatch('123', start: 0, end: 3),
-      );
-      check(parser).parseSuccess(
-        '1a',
-        result: (Subject<Match> it) => it.isPatternMatch('1', start: 0, end: 1),
-        position: 1,
-      );
-      check(parser).parseFailure('');
-      check(parser).parseFailure('a');
-      check(parser).parseFailure('a1');
+      check(parser).parse('1').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..match.equals('1')
+            ..start.equals(0)
+            ..end.equals(1),
+        );
+      check(parser).parse('12').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..match.equals('12')
+            ..start.equals(0)
+            ..end.equals(2),
+        );
+      check(parser).parse('123').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..match.equals('123')
+            ..start.equals(0)
+            ..end.equals(3),
+        );
+      check(parser).parse('1a').isSuccess
+        ..position.equals(1)
+        ..value.which(
+          .it()
+            ..match.equals('1')
+            ..start.equals(0)
+            ..end.equals(1),
+        );
+      check(parser).parse('').isFailure.isAtStart;
+      check(parser).parse('a').isFailure.isAtStart;
+      check(parser).parse('a1').isFailure.isAtStart;
     });
     test('regexp groups', () {
       final parser = PatternParser(
         RegExp(r'(\d+)\s*,\s*(\d+)'),
         'pair expected',
       );
-      check(parser).parseSuccess(
-        '1,2',
-        result: (Subject<Match> it) =>
-            it.isPatternMatch('1,2', groups: ['1', '2']),
-      );
-      check(parser).parseSuccess(
-        '1, 2',
-        result: (Subject<Match> it) =>
-            it.isPatternMatch('1, 2', groups: ['1', '2']),
-      );
-      check(parser).parseSuccess(
-        '1 ,2',
-        result: (Subject<Match> it) =>
-            it.isPatternMatch('1 ,2', groups: ['1', '2']),
-      );
-      check(parser).parseSuccess(
-        '1 , 2',
-        result: (Subject<Match> it) =>
-            it.isPatternMatch('1 , 2', groups: ['1', '2']),
-      );
-      check(parser).parseSuccess(
-        '12,3',
-        result: (Subject<Match> it) =>
-            it.isPatternMatch('12,3', groups: ['12', '3']),
-      );
-      check(parser).parseSuccess(
-        '12, 3',
-        result: (Subject<Match> it) =>
-            it.isPatternMatch('12, 3', groups: ['12', '3']),
-      );
-      check(parser).parseSuccess(
-        '12 ,3',
-        result: (Subject<Match> it) =>
-            it.isPatternMatch('12 ,3', groups: ['12', '3']),
-      );
-      check(PatternParser('a', 'msg1').isEqualTo(PatternParser('a', 'msg2')))
-          .isFalse;
-      check(PatternParser('a', 'msg1').isEqualTo(PatternParser('b', 'msg1')))
-          .isFalse;
+      check(parser).parse('1,2').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..match.equals('1,2')
+            ..groups.deepEquals(['1', '2']),
+        );
+      check(parser).parse('1, 2').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..match.equals('1, 2')
+            ..groups.deepEquals(['1', '2']),
+        );
+      check(parser).parse('1 ,2').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..match.equals('1 ,2')
+            ..groups.deepEquals(['1', '2']),
+        );
+      check(parser).parse('1 , 2').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..match.equals('1 , 2')
+            ..groups.deepEquals(['1', '2']),
+        );
+      check(parser).parse('12,3').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..match.equals('12,3')
+            ..groups.deepEquals(['12', '3']),
+        );
+      check(parser).parse('12, 3').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..match.equals('12, 3')
+            ..groups.deepEquals(['12', '3']),
+        );
+      check(parser).parse('12 ,3').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..match.equals('12 ,3')
+            ..groups.deepEquals(['12', '3']),
+        );
+      check(PatternParser('a', 'msg1'))
+        ..not(.it()..isDeepEqualTo(PatternParser('a', 'msg2')))
+        ..not(.it()..isDeepEqualTo(PatternParser('b', 'msg1')));
     });
   });
   group('string', () {
-    expectParserInvariants(string('foo'));
+    checkParserInvariants(string('foo'));
     test('default', () {
       final parser = string('foo');
-      check(parser).parseSuccess('foo', result: 'foo');
-      check(parser).parseFailure('', message: '"foo" expected');
-      check(parser).parseFailure('f', message: '"foo" expected');
-      check(parser).parseFailure('fo', message: '"foo" expected');
-      check(parser).parseFailure('Foo', message: '"foo" expected');
+      check(parser).parse('foo').isSuccess
+        ..isAtEnd
+        ..value.equals('foo');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"foo" expected');
+      check(parser).parse('f').isFailure
+        ..isAtStart
+        ..message.equals('"foo" expected');
+      check(parser).parse('fo').isFailure
+        ..isAtStart
+        ..message.equals('"foo" expected');
+      check(parser).parse('Foo').isFailure
+        ..isAtStart
+        ..message.equals('"foo" expected');
     });
     test('message', () {
       final parser = string('foo', message: 'special expected');
-      check(parser).parseSuccess('foo', result: 'foo');
-      check(parser).parseFailure('', message: 'special expected');
-      check(parser).parseFailure('f', message: 'special expected');
-      check(parser).parseFailure('fo', message: 'special expected');
-      check(parser).parseFailure('Foo', message: 'special expected');
+      check(parser).parse('foo').isSuccess
+        ..isAtEnd
+        ..value.equals('foo');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('special expected');
+      check(parser).parse('f').isFailure
+        ..isAtStart
+        ..message.equals('special expected');
+      check(parser).parse('fo').isFailure
+        ..isAtStart
+        ..message.equals('special expected');
+      check(parser).parse('Foo').isFailure
+        ..isAtStart
+        ..message.equals('special expected');
     });
   });
   group('string (ignore-case)', () {
-    expectParserInvariants(string('foo', ignoreCase: true));
+    checkParserInvariants(string('foo', ignoreCase: true));
     test('default', () {
       final parser = string('foo', ignoreCase: true);
-      check(parser).parseSuccess('foo', result: 'foo');
-      check(parser).parseSuccess('FOO', result: 'FOO');
-      check(parser).parseSuccess('fOo', result: 'fOo');
-      check(parser)
-          .parseFailure('', message: '"foo" (case-insensitive) expected');
-      check(parser)
-          .parseFailure('f', message: '"foo" (case-insensitive) expected');
-      check(parser)
-          .parseFailure('fo', message: '"foo" (case-insensitive) expected');
-      check(parser)
-          .parseFailure('foc', message: '"foo" (case-insensitive) expected');
+      check(parser).parse('foo').isSuccess
+        ..isAtEnd
+        ..value.equals('foo');
+      check(parser).parse('FOO').isSuccess
+        ..isAtEnd
+        ..value.equals('FOO');
+      check(parser).parse('fOo').isSuccess
+        ..isAtEnd
+        ..value.equals('fOo');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"foo" (case-insensitive) expected');
+      check(parser).parse('f').isFailure
+        ..isAtStart
+        ..message.equals('"foo" (case-insensitive) expected');
+      check(parser).parse('fo').isFailure
+        ..isAtStart
+        ..message.equals('"foo" (case-insensitive) expected');
+      check(parser).parse('foc').isFailure
+        ..isAtStart
+        ..message.equals('"foo" (case-insensitive) expected');
     });
     test('message', () {
       final parser = string('foo', message: 'special expected');
-      check(parser).parseSuccess('foo', result: 'foo');
-      check(parser).parseFailure('', message: 'special expected');
-      check(parser).parseFailure('f', message: 'special expected');
-      check(parser).parseFailure('fo', message: 'special expected');
-      check(parser).parseFailure('Foc', message: 'special expected');
+      check(parser).parse('foo').isSuccess
+        ..isAtEnd
+        ..value.equals('foo');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('special expected');
+      check(parser).parse('f').isFailure
+        ..isAtStart
+        ..message.equals('special expected');
+      check(parser).parse('fo').isFailure
+        ..isAtStart
+        ..message.equals('special expected');
+      check(parser).parse('Foc').isFailure
+        ..isAtStart
+        ..message.equals('special expected');
     });
     test('ascii boundaries and non-ascii', () {
-      check(string('@[`{', ignoreCase: true))
-        ..parseSuccess('@[`{', result: '@[`{')
-        ..parseFailure('`{`{')
-        ..parseFailure('@[@{');
-      check(string('ä', ignoreCase: true))
-        ..parseSuccess('ä', result: 'ä')
-        ..parseFailure('Ä');
-      check(string('', ignoreCase: true)).parseSuccess('', result: '');
-      check(string('a').isEqualTo(string('b'))).isFalse;
-      check(string('a', message: 'm1').isEqualTo(string('a', message: 'm2')))
-          .isFalse;
+      final ascii = string('@[`{', ignoreCase: true);
+      check(ascii).parse('@[`{').isSuccess
+        ..isAtEnd
+        ..value.equals('@[`{');
+      check(ascii).parse('`{`{').isFailure.isAtStart;
+      check(ascii).parse('@[@{').isFailure.isAtStart;
+      final umlaut = string('ä', ignoreCase: true);
+      check(umlaut).parse('ä').isSuccess
+        ..isAtEnd
+        ..value.equals('ä');
+      check(umlaut).parse('Ä').isFailure.isAtStart;
+      check(string('', ignoreCase: true)).parse('').isSuccess
+        ..isAtEnd
+        ..value.equals('');
+      check(string('a')).not(.it()..isDeepEqualTo(string('b')));
+      check(string('a', message: 'm1'))
+          .not(.it()..isDeepEqualTo(string('a', message: 'm2')));
     });
   });
   group('predicate', () {
     final parser = predicate(3, (value) => value == 'foo', 'foo expected');
-    expectParserInvariants(parser);
+    checkParserInvariants(parser);
     test('success', () {
-      check(parser).parseSuccess('foo', result: 'foo');
+      check(parser).parse('foo').isSuccess
+        ..isAtEnd
+        ..value.equals('foo');
     });
     test('failure (predicate)', () {
-      check(parser).parseFailure('bar', message: 'foo expected');
+      check(parser).parse('bar').isFailure
+        ..isAtStart
+        ..message.equals('foo expected');
     });
     test('failure (length)', () {
-      check(parser).parseFailure('fo', message: 'foo expected');
-      check(
-        predicate(
-          3,
-          (v) => true,
-          'a',
-        ).isEqualTo(predicate(4, (v) => true, 'a')),
-      ).isFalse;
-      check(
-        predicate(
-          3,
-          (v) => true,
-          'a',
-        ).isEqualTo(predicate(3, (v) => true, 'b')),
-      ).isFalse;
+      check(parser).parse('fo').isFailure
+        ..isAtStart
+        ..message.equals('foo expected');
+      check(predicate(3, (v) => true, 'a'))
+        ..not(.it()..isDeepEqualTo(predicate(4, (v) => true, 'a')))
+        ..not(.it()..isDeepEqualTo(predicate(3, (v) => true, 'b')));
     });
   });
   group('convert', () {
     test('empty', () {
       final parser = ''.toParser();
       check(parser).isA<EpsilonParser<String>>();
-      check(parser).parseSuccess('', result: '');
+      check(parser).parse('').isSuccess
+        ..isAtEnd
+        ..value.equals('');
     });
     test('single char', () {
       final parser = 'a'.toParser();
       check(parser)
           .isA<SingleCharacterParser>()
-          .isCharacterParser(predicate: const SingleCharPredicate(97));
-      check(parser).parseSuccess('a', result: 'a');
-      check(parser).parseFailure('A', message: '"a" expected');
+          .predicate
+          .isEqualToPredicate(const SingleCharPredicate(97));
+      check(parser).parse('a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('A').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
     });
     test('single char (message)', () {
       final parser = 'a'.toParser(message: 'first letter');
       check(parser)
           .isA<SingleCharacterParser>()
-          .isCharacterParser(predicate: const SingleCharPredicate(97));
-      check(parser).parseSuccess('a', result: 'a');
-      check(parser).parseFailure('A', message: 'first letter');
+          .predicate
+          .isEqualToPredicate(const SingleCharPredicate(97));
+      check(parser).parse('a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('A').isFailure
+        ..isAtStart
+        ..message.equals('first letter');
     });
     test('single char (case-insensitive)', () {
       final parser = 'a'.toParser(ignoreCase: true);
-      check(parser).isA<SingleCharacterParser>().isCharacterParser(
-        predicate: LookupCharPredicate(65, 97, Uint32List.fromList([1, 1])),
+      check(parser).isA<SingleCharacterParser>().predicate.isEqualToPredicate(
+        LookupCharPredicate(65, 97, Uint32List.fromList([1, 1])),
       );
-      check(parser).parseSuccess('a', result: 'a');
-      check(parser).parseSuccess('A', result: 'A');
-      check(parser)
-          .parseFailure('b', message: '"a" (case-insensitive) expected');
+      check(parser).parse('a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('A').isSuccess
+        ..isAtEnd
+        ..value.equals('A');
+      check(parser).parse('b').isFailure
+        ..isAtStart
+        ..message.equals('"a" (case-insensitive) expected');
     });
     test('single char (unicode)', () {
       final parser = '🂓'.toParser(unicode: true);
       check(parser)
           .isA<UnicodeCharacterParser>()
-          .isCharacterParser(predicate: const SingleCharPredicate(127123));
-      check(parser).parseSuccess('🂓', result: '🂓');
-      check(parser).parseFailure('b', message: '"🂓" expected');
+          .predicate
+          .isEqualToPredicate(const SingleCharPredicate(127123));
+      check(parser).parse('🂓').isSuccess
+        ..isAtEnd
+        ..value.equals('🂓');
+      check(parser).parse('b').isFailure
+        ..isAtStart
+        ..message.equals('"🂓" expected');
     });
     test('pattern', () {
       final parser = 'a-z'.toParser(isPattern: true);
       check(parser)
           .isA<SingleCharacterParser>()
-          .isCharacterParser(predicate: const RangeCharPredicate(97, 122));
-      check(parser).parseSuccess('x', result: 'x');
-      check(parser).parseFailure('X', message: '[a-z] expected');
+          .predicate
+          .isEqualToPredicate(const RangeCharPredicate(97, 122));
+      check(parser).parse('x').isSuccess
+        ..isAtEnd
+        ..value.equals('x');
+      check(parser).parse('X').isFailure
+        ..isAtStart
+        ..message.equals('[a-z] expected');
     });
     test('pattern (message)', () {
       final parser = 'a-z'.toParser(
@@ -289,66 +408,98 @@ void main() {
       );
       check(parser)
           .isA<SingleCharacterParser>()
-          .isCharacterParser(predicate: const RangeCharPredicate(97, 122));
-      check(parser).parseSuccess('x', result: 'x');
-      check(parser).parseFailure('1', message: 'letter expected');
+          .predicate
+          .isEqualToPredicate(const RangeCharPredicate(97, 122));
+      check(parser).parse('x').isSuccess
+        ..isAtEnd
+        ..value.equals('x');
+      check(parser).parse('1').isFailure
+        ..isAtStart
+        ..message.equals('letter expected');
     });
     test('pattern (case-insensitive)', () {
       final parser = 'a-z'.toParser(isPattern: true, ignoreCase: true);
-      check(parser).isA<SingleCharacterParser>().isCharacterParser(
-        predicate: LookupCharPredicate(
-          65,
-          122,
-          Uint32List.fromList([67108863, 67108863]),
-        ),
+      check(parser).isA<SingleCharacterParser>().predicate.isEqualToPredicate(
+        LookupCharPredicate(65, 122, Uint32List.fromList([67108863, 67108863])),
       );
-      check(parser).parseSuccess('x', result: 'x');
-      check(parser).parseSuccess('X', result: 'X');
-      check(parser)
-          .parseFailure('1', message: '[a-z] (case-insensitive) expected');
+      check(parser).parse('x').isSuccess
+        ..isAtEnd
+        ..value.equals('x');
+      check(parser).parse('X').isSuccess
+        ..isAtEnd
+        ..value.equals('X');
+      check(parser).parse('1').isFailure
+        ..isAtStart
+        ..message.equals('[a-z] (case-insensitive) expected');
     });
     test('pattern (unicode)', () {
       final parser = '🂡-🂪'.toParser(isPattern: true, unicode: true);
-      check(parser).isA<UnicodeCharacterParser>().isCharacterParser(
-        predicate: const RangeCharPredicate(127137, 127146),
-      );
-      check(parser).parseSuccess('🂡', result: '🂡');
-      check(parser).parseSuccess('🂧', result: '🂧');
-      check(parser).parseFailure('🂓', message: '[🂡-🂪] expected');
+      check(parser)
+          .isA<UnicodeCharacterParser>()
+          .predicate
+          .isEqualToPredicate(const RangeCharPredicate(127137, 127146));
+      check(parser).parse('🂡').isSuccess
+        ..isAtEnd
+        ..value.equals('🂡');
+      check(parser).parse('🂧').isSuccess
+        ..isAtEnd
+        ..value.equals('🂧');
+      check(parser).parse('🂓').isFailure
+        ..isAtStart
+        ..message.equals('[🂡-🂪] expected');
     });
     test('string', () {
       final parser = 'foo'.toParser();
       check(parser).isA<StringParser>();
-      check(parser).parseSuccess('foo', result: 'foo');
-      check(parser).parseFailure('Foo', message: '"foo" expected');
+      check(parser).parse('foo').isSuccess
+        ..isAtEnd
+        ..value.equals('foo');
+      check(parser).parse('Foo').isFailure
+        ..isAtStart
+        ..message.equals('"foo" expected');
     });
     test('string (message)', () {
       final parser = 'foo'.toParser(message: 'special expected');
       check(parser).isA<StringParser>();
-      check(parser).parseSuccess('foo', result: 'foo');
-      check(parser).parseFailure('bar', message: 'special expected');
+      check(parser).parse('foo').isSuccess
+        ..isAtEnd
+        ..value.equals('foo');
+      check(parser).parse('bar').isFailure
+        ..isAtStart
+        ..message.equals('special expected');
     });
     test('string (case-insensitive)', () {
       final parser = 'foo'.toParser(ignoreCase: true);
       check(parser).isA<StringIgnoreCaseParser>();
-      check(parser).parseSuccess('foo', result: 'foo');
-      check(parser).parseSuccess('Foo', result: 'Foo');
-      check(parser)
-          .parseFailure('bar', message: '"foo" (case-insensitive) expected');
+      check(parser).parse('foo').isSuccess
+        ..isAtEnd
+        ..value.equals('foo');
+      check(parser).parse('Foo').isSuccess
+        ..isAtEnd
+        ..value.equals('Foo');
+      check(parser).parse('bar').isFailure
+        ..isAtStart
+        ..message.equals('"foo" (case-insensitive) expected');
     });
     test('deprecated caseInsensitive', () {
       // ignore: deprecated_member_use_from_same_package
       final charParser = 'a'.toParser(caseInsensitive: true);
-      check(charParser).parseSuccess('A', result: 'A');
+      check(charParser).parse('A').isSuccess
+        ..isAtEnd
+        ..value.equals('A');
       // ignore: deprecated_member_use_from_same_package
       final patternParser = 'a-c'.toParser(
         isPattern: true,
         caseInsensitive: true,
       );
-      check(patternParser).parseSuccess('B', result: 'B');
+      check(patternParser).parse('B').isSuccess
+        ..isAtEnd
+        ..value.equals('B');
       // ignore: deprecated_member_use_from_same_package
       final stringParser = 'foo'.toParser(caseInsensitive: true);
-      check(stringParser).parseSuccess('FOO', result: 'FOO');
+      check(stringParser).parse('FOO').isSuccess
+        ..isAtEnd
+        ..value.equals('FOO');
     });
   });
 }

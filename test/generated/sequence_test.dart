@@ -11,18 +11,30 @@ void main() {
   group('seq2', () {
     final parser = seq2(char('a'), char('b'));
     const record = ('a', 'b');
-    expectParserInvariants(parser);
+    checkParserInvariants(parser);
     test('success', () {
-      check(parser).parseSuccess('ab', result: record);
-      check(parser).parseSuccess('ab*', result: record, position: 2);
+      check(parser).parse('ab').isSuccess
+        ..isAtEnd
+        ..value.equals(record);
+      check(parser).parse('ab*').isSuccess
+        ..position.equals(2)
+        ..value.equals(record);
     });
     test('failure at 0', () {
-      check(parser).parseFailure('', message: '"a" expected', position: 0);
-      check(parser).parseFailure('*', message: '"a" expected', position: 0);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('*').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
     });
     test('failure at 1', () {
-      check(parser).parseFailure('a', message: '"b" expected', position: 1);
-      check(parser).parseFailure('a*', message: '"b" expected', position: 1);
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
+      check(parser).parse('a*').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
     });
     test('toSequenceParser()', () {
       final alternate = (char('a'), char('b')).toSequenceParser();
@@ -35,18 +47,30 @@ void main() {
   });
   group('map2', () {
     final parser = seq2(char('a'), char('b')).map2((a, b) => '$a$b');
-    expectParserInvariants(parser);
+    checkParserInvariants(parser);
     test('success', () {
-      check(parser).parseSuccess('ab', result: 'ab');
-      check(parser).parseSuccess('ab*', result: 'ab', position: 2);
+      check(parser).parse('ab').isSuccess
+        ..isAtEnd
+        ..value.equals('ab');
+      check(parser).parse('ab*').isSuccess
+        ..position.equals(2)
+        ..value.equals('ab');
     });
     test('failure at 0', () {
-      check(parser).parseFailure('', message: '"a" expected', position: 0);
-      check(parser).parseFailure('*', message: '"a" expected', position: 0);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('*').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
     });
     test('failure at 1', () {
-      check(parser).parseFailure('a', message: '"b" expected', position: 1);
-      check(parser).parseFailure('a*', message: '"b" expected', position: 1);
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
+      check(parser).parse('a*').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
     });
   });
   group('record', () {
@@ -85,22 +109,38 @@ void main() {
   group('seq3', () {
     final parser = seq3(char('a'), char('b'), char('c'));
     const record = ('a', 'b', 'c');
-    expectParserInvariants(parser);
+    checkParserInvariants(parser);
     test('success', () {
-      check(parser).parseSuccess('abc', result: record);
-      check(parser).parseSuccess('abc*', result: record, position: 3);
+      check(parser).parse('abc').isSuccess
+        ..isAtEnd
+        ..value.equals(record);
+      check(parser).parse('abc*').isSuccess
+        ..position.equals(3)
+        ..value.equals(record);
     });
     test('failure at 0', () {
-      check(parser).parseFailure('', message: '"a" expected', position: 0);
-      check(parser).parseFailure('*', message: '"a" expected', position: 0);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('*').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
     });
     test('failure at 1', () {
-      check(parser).parseFailure('a', message: '"b" expected', position: 1);
-      check(parser).parseFailure('a*', message: '"b" expected', position: 1);
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
+      check(parser).parse('a*').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
     });
     test('failure at 2', () {
-      check(parser).parseFailure('ab', message: '"c" expected', position: 2);
-      check(parser).parseFailure('ab*', message: '"c" expected', position: 2);
+      check(parser).parse('ab').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
+      check(parser).parse('ab*').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
     });
     test('toSequenceParser()', () {
       final alternate = (char('a'), char('b'), char('c')).toSequenceParser();
@@ -117,22 +157,38 @@ void main() {
       char('b'),
       char('c'),
     ).map3((a, b, c) => '$a$b$c');
-    expectParserInvariants(parser);
+    checkParserInvariants(parser);
     test('success', () {
-      check(parser).parseSuccess('abc', result: 'abc');
-      check(parser).parseSuccess('abc*', result: 'abc', position: 3);
+      check(parser).parse('abc').isSuccess
+        ..isAtEnd
+        ..value.equals('abc');
+      check(parser).parse('abc*').isSuccess
+        ..position.equals(3)
+        ..value.equals('abc');
     });
     test('failure at 0', () {
-      check(parser).parseFailure('', message: '"a" expected', position: 0);
-      check(parser).parseFailure('*', message: '"a" expected', position: 0);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('*').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
     });
     test('failure at 1', () {
-      check(parser).parseFailure('a', message: '"b" expected', position: 1);
-      check(parser).parseFailure('a*', message: '"b" expected', position: 1);
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
+      check(parser).parse('a*').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
     });
     test('failure at 2', () {
-      check(parser).parseFailure('ab', message: '"c" expected', position: 2);
-      check(parser).parseFailure('ab*', message: '"c" expected', position: 2);
+      check(parser).parse('ab').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
+      check(parser).parse('ab*').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
     });
   });
   group('record', () {
@@ -173,26 +229,46 @@ void main() {
   group('seq4', () {
     final parser = seq4(char('a'), char('b'), char('c'), char('d'));
     const record = ('a', 'b', 'c', 'd');
-    expectParserInvariants(parser);
+    checkParserInvariants(parser);
     test('success', () {
-      check(parser).parseSuccess('abcd', result: record);
-      check(parser).parseSuccess('abcd*', result: record, position: 4);
+      check(parser).parse('abcd').isSuccess
+        ..isAtEnd
+        ..value.equals(record);
+      check(parser).parse('abcd*').isSuccess
+        ..position.equals(4)
+        ..value.equals(record);
     });
     test('failure at 0', () {
-      check(parser).parseFailure('', message: '"a" expected', position: 0);
-      check(parser).parseFailure('*', message: '"a" expected', position: 0);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('*').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
     });
     test('failure at 1', () {
-      check(parser).parseFailure('a', message: '"b" expected', position: 1);
-      check(parser).parseFailure('a*', message: '"b" expected', position: 1);
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
+      check(parser).parse('a*').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
     });
     test('failure at 2', () {
-      check(parser).parseFailure('ab', message: '"c" expected', position: 2);
-      check(parser).parseFailure('ab*', message: '"c" expected', position: 2);
+      check(parser).parse('ab').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
+      check(parser).parse('ab*').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
     });
     test('failure at 3', () {
-      check(parser).parseFailure('abc', message: '"d" expected', position: 3);
-      check(parser).parseFailure('abc*', message: '"d" expected', position: 3);
+      check(parser).parse('abc').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
+      check(parser).parse('abc*').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
     });
     test('toSequenceParser()', () {
       final alternate = (
@@ -218,26 +294,46 @@ void main() {
       char('c'),
       char('d'),
     ).map4((a, b, c, d) => '$a$b$c$d');
-    expectParserInvariants(parser);
+    checkParserInvariants(parser);
     test('success', () {
-      check(parser).parseSuccess('abcd', result: 'abcd');
-      check(parser).parseSuccess('abcd*', result: 'abcd', position: 4);
+      check(parser).parse('abcd').isSuccess
+        ..isAtEnd
+        ..value.equals('abcd');
+      check(parser).parse('abcd*').isSuccess
+        ..position.equals(4)
+        ..value.equals('abcd');
     });
     test('failure at 0', () {
-      check(parser).parseFailure('', message: '"a" expected', position: 0);
-      check(parser).parseFailure('*', message: '"a" expected', position: 0);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('*').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
     });
     test('failure at 1', () {
-      check(parser).parseFailure('a', message: '"b" expected', position: 1);
-      check(parser).parseFailure('a*', message: '"b" expected', position: 1);
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
+      check(parser).parse('a*').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
     });
     test('failure at 2', () {
-      check(parser).parseFailure('ab', message: '"c" expected', position: 2);
-      check(parser).parseFailure('ab*', message: '"c" expected', position: 2);
+      check(parser).parse('ab').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
+      check(parser).parse('ab*').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
     });
     test('failure at 3', () {
-      check(parser).parseFailure('abc', message: '"d" expected', position: 3);
-      check(parser).parseFailure('abc*', message: '"d" expected', position: 3);
+      check(parser).parse('abc').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
+      check(parser).parse('abc*').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
     });
   });
   group('record', () {
@@ -280,30 +376,54 @@ void main() {
   group('seq5', () {
     final parser = seq5(char('a'), char('b'), char('c'), char('d'), char('e'));
     const record = ('a', 'b', 'c', 'd', 'e');
-    expectParserInvariants(parser);
+    checkParserInvariants(parser);
     test('success', () {
-      check(parser).parseSuccess('abcde', result: record);
-      check(parser).parseSuccess('abcde*', result: record, position: 5);
+      check(parser).parse('abcde').isSuccess
+        ..isAtEnd
+        ..value.equals(record);
+      check(parser).parse('abcde*').isSuccess
+        ..position.equals(5)
+        ..value.equals(record);
     });
     test('failure at 0', () {
-      check(parser).parseFailure('', message: '"a" expected', position: 0);
-      check(parser).parseFailure('*', message: '"a" expected', position: 0);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('*').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
     });
     test('failure at 1', () {
-      check(parser).parseFailure('a', message: '"b" expected', position: 1);
-      check(parser).parseFailure('a*', message: '"b" expected', position: 1);
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
+      check(parser).parse('a*').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
     });
     test('failure at 2', () {
-      check(parser).parseFailure('ab', message: '"c" expected', position: 2);
-      check(parser).parseFailure('ab*', message: '"c" expected', position: 2);
+      check(parser).parse('ab').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
+      check(parser).parse('ab*').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
     });
     test('failure at 3', () {
-      check(parser).parseFailure('abc', message: '"d" expected', position: 3);
-      check(parser).parseFailure('abc*', message: '"d" expected', position: 3);
+      check(parser).parse('abc').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
+      check(parser).parse('abc*').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
     });
     test('failure at 4', () {
-      check(parser).parseFailure('abcd', message: '"e" expected', position: 4);
-      check(parser).parseFailure('abcd*', message: '"e" expected', position: 4);
+      check(parser).parse('abcd').isFailure
+        ..position.equals(4)
+        ..message.equals('"e" expected');
+      check(parser).parse('abcd*').isFailure
+        ..position.equals(4)
+        ..message.equals('"e" expected');
     });
     test('toSequenceParser()', () {
       final alternate = (
@@ -332,30 +452,54 @@ void main() {
       char('d'),
       char('e'),
     ).map5((a, b, c, d, e) => '$a$b$c$d$e');
-    expectParserInvariants(parser);
+    checkParserInvariants(parser);
     test('success', () {
-      check(parser).parseSuccess('abcde', result: 'abcde');
-      check(parser).parseSuccess('abcde*', result: 'abcde', position: 5);
+      check(parser).parse('abcde').isSuccess
+        ..isAtEnd
+        ..value.equals('abcde');
+      check(parser).parse('abcde*').isSuccess
+        ..position.equals(5)
+        ..value.equals('abcde');
     });
     test('failure at 0', () {
-      check(parser).parseFailure('', message: '"a" expected', position: 0);
-      check(parser).parseFailure('*', message: '"a" expected', position: 0);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('*').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
     });
     test('failure at 1', () {
-      check(parser).parseFailure('a', message: '"b" expected', position: 1);
-      check(parser).parseFailure('a*', message: '"b" expected', position: 1);
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
+      check(parser).parse('a*').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
     });
     test('failure at 2', () {
-      check(parser).parseFailure('ab', message: '"c" expected', position: 2);
-      check(parser).parseFailure('ab*', message: '"c" expected', position: 2);
+      check(parser).parse('ab').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
+      check(parser).parse('ab*').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
     });
     test('failure at 3', () {
-      check(parser).parseFailure('abc', message: '"d" expected', position: 3);
-      check(parser).parseFailure('abc*', message: '"d" expected', position: 3);
+      check(parser).parse('abc').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
+      check(parser).parse('abc*').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
     });
     test('failure at 4', () {
-      check(parser).parseFailure('abcd', message: '"e" expected', position: 4);
-      check(parser).parseFailure('abcd*', message: '"e" expected', position: 4);
+      check(parser).parse('abcd').isFailure
+        ..position.equals(4)
+        ..message.equals('"e" expected');
+      check(parser).parse('abcd*').isFailure
+        ..position.equals(4)
+        ..message.equals('"e" expected');
     });
   });
   group('record', () {
@@ -407,35 +551,62 @@ void main() {
       char('f'),
     );
     const record = ('a', 'b', 'c', 'd', 'e', 'f');
-    expectParserInvariants(parser);
+    checkParserInvariants(parser);
     test('success', () {
-      check(parser).parseSuccess('abcdef', result: record);
-      check(parser).parseSuccess('abcdef*', result: record, position: 6);
+      check(parser).parse('abcdef').isSuccess
+        ..isAtEnd
+        ..value.equals(record);
+      check(parser).parse('abcdef*').isSuccess
+        ..position.equals(6)
+        ..value.equals(record);
     });
     test('failure at 0', () {
-      check(parser).parseFailure('', message: '"a" expected', position: 0);
-      check(parser).parseFailure('*', message: '"a" expected', position: 0);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('*').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
     });
     test('failure at 1', () {
-      check(parser).parseFailure('a', message: '"b" expected', position: 1);
-      check(parser).parseFailure('a*', message: '"b" expected', position: 1);
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
+      check(parser).parse('a*').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
     });
     test('failure at 2', () {
-      check(parser).parseFailure('ab', message: '"c" expected', position: 2);
-      check(parser).parseFailure('ab*', message: '"c" expected', position: 2);
+      check(parser).parse('ab').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
+      check(parser).parse('ab*').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
     });
     test('failure at 3', () {
-      check(parser).parseFailure('abc', message: '"d" expected', position: 3);
-      check(parser).parseFailure('abc*', message: '"d" expected', position: 3);
+      check(parser).parse('abc').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
+      check(parser).parse('abc*').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
     });
     test('failure at 4', () {
-      check(parser).parseFailure('abcd', message: '"e" expected', position: 4);
-      check(parser).parseFailure('abcd*', message: '"e" expected', position: 4);
+      check(parser).parse('abcd').isFailure
+        ..position.equals(4)
+        ..message.equals('"e" expected');
+      check(parser).parse('abcd*').isFailure
+        ..position.equals(4)
+        ..message.equals('"e" expected');
     });
     test('failure at 5', () {
-      check(parser).parseFailure('abcde', message: '"f" expected', position: 5);
-      check(parser)
-          .parseFailure('abcde*', message: '"f" expected', position: 5);
+      check(parser).parse('abcde').isFailure
+        ..position.equals(5)
+        ..message.equals('"f" expected');
+      check(parser).parse('abcde*').isFailure
+        ..position.equals(5)
+        ..message.equals('"f" expected');
     });
     test('toSequenceParser()', () {
       final alternate = (
@@ -467,35 +638,62 @@ void main() {
       char('e'),
       char('f'),
     ).map6((a, b, c, d, e, f) => '$a$b$c$d$e$f');
-    expectParserInvariants(parser);
+    checkParserInvariants(parser);
     test('success', () {
-      check(parser).parseSuccess('abcdef', result: 'abcdef');
-      check(parser).parseSuccess('abcdef*', result: 'abcdef', position: 6);
+      check(parser).parse('abcdef').isSuccess
+        ..isAtEnd
+        ..value.equals('abcdef');
+      check(parser).parse('abcdef*').isSuccess
+        ..position.equals(6)
+        ..value.equals('abcdef');
     });
     test('failure at 0', () {
-      check(parser).parseFailure('', message: '"a" expected', position: 0);
-      check(parser).parseFailure('*', message: '"a" expected', position: 0);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('*').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
     });
     test('failure at 1', () {
-      check(parser).parseFailure('a', message: '"b" expected', position: 1);
-      check(parser).parseFailure('a*', message: '"b" expected', position: 1);
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
+      check(parser).parse('a*').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
     });
     test('failure at 2', () {
-      check(parser).parseFailure('ab', message: '"c" expected', position: 2);
-      check(parser).parseFailure('ab*', message: '"c" expected', position: 2);
+      check(parser).parse('ab').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
+      check(parser).parse('ab*').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
     });
     test('failure at 3', () {
-      check(parser).parseFailure('abc', message: '"d" expected', position: 3);
-      check(parser).parseFailure('abc*', message: '"d" expected', position: 3);
+      check(parser).parse('abc').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
+      check(parser).parse('abc*').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
     });
     test('failure at 4', () {
-      check(parser).parseFailure('abcd', message: '"e" expected', position: 4);
-      check(parser).parseFailure('abcd*', message: '"e" expected', position: 4);
+      check(parser).parse('abcd').isFailure
+        ..position.equals(4)
+        ..message.equals('"e" expected');
+      check(parser).parse('abcd*').isFailure
+        ..position.equals(4)
+        ..message.equals('"e" expected');
     });
     test('failure at 5', () {
-      check(parser).parseFailure('abcde', message: '"f" expected', position: 5);
-      check(parser)
-          .parseFailure('abcde*', message: '"f" expected', position: 5);
+      check(parser).parse('abcde').isFailure
+        ..position.equals(5)
+        ..message.equals('"f" expected');
+      check(parser).parse('abcde*').isFailure
+        ..position.equals(5)
+        ..message.equals('"f" expected');
     });
   });
   group('record', () {
@@ -550,41 +748,70 @@ void main() {
       char('g'),
     );
     const record = ('a', 'b', 'c', 'd', 'e', 'f', 'g');
-    expectParserInvariants(parser);
+    checkParserInvariants(parser);
     test('success', () {
-      check(parser).parseSuccess('abcdefg', result: record);
-      check(parser).parseSuccess('abcdefg*', result: record, position: 7);
+      check(parser).parse('abcdefg').isSuccess
+        ..isAtEnd
+        ..value.equals(record);
+      check(parser).parse('abcdefg*').isSuccess
+        ..position.equals(7)
+        ..value.equals(record);
     });
     test('failure at 0', () {
-      check(parser).parseFailure('', message: '"a" expected', position: 0);
-      check(parser).parseFailure('*', message: '"a" expected', position: 0);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('*').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
     });
     test('failure at 1', () {
-      check(parser).parseFailure('a', message: '"b" expected', position: 1);
-      check(parser).parseFailure('a*', message: '"b" expected', position: 1);
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
+      check(parser).parse('a*').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
     });
     test('failure at 2', () {
-      check(parser).parseFailure('ab', message: '"c" expected', position: 2);
-      check(parser).parseFailure('ab*', message: '"c" expected', position: 2);
+      check(parser).parse('ab').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
+      check(parser).parse('ab*').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
     });
     test('failure at 3', () {
-      check(parser).parseFailure('abc', message: '"d" expected', position: 3);
-      check(parser).parseFailure('abc*', message: '"d" expected', position: 3);
+      check(parser).parse('abc').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
+      check(parser).parse('abc*').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
     });
     test('failure at 4', () {
-      check(parser).parseFailure('abcd', message: '"e" expected', position: 4);
-      check(parser).parseFailure('abcd*', message: '"e" expected', position: 4);
+      check(parser).parse('abcd').isFailure
+        ..position.equals(4)
+        ..message.equals('"e" expected');
+      check(parser).parse('abcd*').isFailure
+        ..position.equals(4)
+        ..message.equals('"e" expected');
     });
     test('failure at 5', () {
-      check(parser).parseFailure('abcde', message: '"f" expected', position: 5);
-      check(parser)
-          .parseFailure('abcde*', message: '"f" expected', position: 5);
+      check(parser).parse('abcde').isFailure
+        ..position.equals(5)
+        ..message.equals('"f" expected');
+      check(parser).parse('abcde*').isFailure
+        ..position.equals(5)
+        ..message.equals('"f" expected');
     });
     test('failure at 6', () {
-      check(parser)
-          .parseFailure('abcdef', message: '"g" expected', position: 6);
-      check(parser)
-          .parseFailure('abcdef*', message: '"g" expected', position: 6);
+      check(parser).parse('abcdef').isFailure
+        ..position.equals(6)
+        ..message.equals('"g" expected');
+      check(parser).parse('abcdef*').isFailure
+        ..position.equals(6)
+        ..message.equals('"g" expected');
     });
     test('toSequenceParser()', () {
       final alternate = (
@@ -619,41 +846,70 @@ void main() {
       char('f'),
       char('g'),
     ).map7((a, b, c, d, e, f, g) => '$a$b$c$d$e$f$g');
-    expectParserInvariants(parser);
+    checkParserInvariants(parser);
     test('success', () {
-      check(parser).parseSuccess('abcdefg', result: 'abcdefg');
-      check(parser).parseSuccess('abcdefg*', result: 'abcdefg', position: 7);
+      check(parser).parse('abcdefg').isSuccess
+        ..isAtEnd
+        ..value.equals('abcdefg');
+      check(parser).parse('abcdefg*').isSuccess
+        ..position.equals(7)
+        ..value.equals('abcdefg');
     });
     test('failure at 0', () {
-      check(parser).parseFailure('', message: '"a" expected', position: 0);
-      check(parser).parseFailure('*', message: '"a" expected', position: 0);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('*').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
     });
     test('failure at 1', () {
-      check(parser).parseFailure('a', message: '"b" expected', position: 1);
-      check(parser).parseFailure('a*', message: '"b" expected', position: 1);
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
+      check(parser).parse('a*').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
     });
     test('failure at 2', () {
-      check(parser).parseFailure('ab', message: '"c" expected', position: 2);
-      check(parser).parseFailure('ab*', message: '"c" expected', position: 2);
+      check(parser).parse('ab').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
+      check(parser).parse('ab*').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
     });
     test('failure at 3', () {
-      check(parser).parseFailure('abc', message: '"d" expected', position: 3);
-      check(parser).parseFailure('abc*', message: '"d" expected', position: 3);
+      check(parser).parse('abc').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
+      check(parser).parse('abc*').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
     });
     test('failure at 4', () {
-      check(parser).parseFailure('abcd', message: '"e" expected', position: 4);
-      check(parser).parseFailure('abcd*', message: '"e" expected', position: 4);
+      check(parser).parse('abcd').isFailure
+        ..position.equals(4)
+        ..message.equals('"e" expected');
+      check(parser).parse('abcd*').isFailure
+        ..position.equals(4)
+        ..message.equals('"e" expected');
     });
     test('failure at 5', () {
-      check(parser).parseFailure('abcde', message: '"f" expected', position: 5);
-      check(parser)
-          .parseFailure('abcde*', message: '"f" expected', position: 5);
+      check(parser).parse('abcde').isFailure
+        ..position.equals(5)
+        ..message.equals('"f" expected');
+      check(parser).parse('abcde*').isFailure
+        ..position.equals(5)
+        ..message.equals('"f" expected');
     });
     test('failure at 6', () {
-      check(parser)
-          .parseFailure('abcdef', message: '"g" expected', position: 6);
-      check(parser)
-          .parseFailure('abcdef*', message: '"g" expected', position: 6);
+      check(parser).parse('abcdef').isFailure
+        ..position.equals(6)
+        ..message.equals('"g" expected');
+      check(parser).parse('abcdef*').isFailure
+        ..position.equals(6)
+        ..message.equals('"g" expected');
     });
   });
   group('record', () {
@@ -711,47 +967,78 @@ void main() {
       char('h'),
     );
     const record = ('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h');
-    expectParserInvariants(parser);
+    checkParserInvariants(parser);
     test('success', () {
-      check(parser).parseSuccess('abcdefgh', result: record);
-      check(parser).parseSuccess('abcdefgh*', result: record, position: 8);
+      check(parser).parse('abcdefgh').isSuccess
+        ..isAtEnd
+        ..value.equals(record);
+      check(parser).parse('abcdefgh*').isSuccess
+        ..position.equals(8)
+        ..value.equals(record);
     });
     test('failure at 0', () {
-      check(parser).parseFailure('', message: '"a" expected', position: 0);
-      check(parser).parseFailure('*', message: '"a" expected', position: 0);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('*').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
     });
     test('failure at 1', () {
-      check(parser).parseFailure('a', message: '"b" expected', position: 1);
-      check(parser).parseFailure('a*', message: '"b" expected', position: 1);
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
+      check(parser).parse('a*').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
     });
     test('failure at 2', () {
-      check(parser).parseFailure('ab', message: '"c" expected', position: 2);
-      check(parser).parseFailure('ab*', message: '"c" expected', position: 2);
+      check(parser).parse('ab').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
+      check(parser).parse('ab*').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
     });
     test('failure at 3', () {
-      check(parser).parseFailure('abc', message: '"d" expected', position: 3);
-      check(parser).parseFailure('abc*', message: '"d" expected', position: 3);
+      check(parser).parse('abc').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
+      check(parser).parse('abc*').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
     });
     test('failure at 4', () {
-      check(parser).parseFailure('abcd', message: '"e" expected', position: 4);
-      check(parser).parseFailure('abcd*', message: '"e" expected', position: 4);
+      check(parser).parse('abcd').isFailure
+        ..position.equals(4)
+        ..message.equals('"e" expected');
+      check(parser).parse('abcd*').isFailure
+        ..position.equals(4)
+        ..message.equals('"e" expected');
     });
     test('failure at 5', () {
-      check(parser).parseFailure('abcde', message: '"f" expected', position: 5);
-      check(parser)
-          .parseFailure('abcde*', message: '"f" expected', position: 5);
+      check(parser).parse('abcde').isFailure
+        ..position.equals(5)
+        ..message.equals('"f" expected');
+      check(parser).parse('abcde*').isFailure
+        ..position.equals(5)
+        ..message.equals('"f" expected');
     });
     test('failure at 6', () {
-      check(parser)
-          .parseFailure('abcdef', message: '"g" expected', position: 6);
-      check(parser)
-          .parseFailure('abcdef*', message: '"g" expected', position: 6);
+      check(parser).parse('abcdef').isFailure
+        ..position.equals(6)
+        ..message.equals('"g" expected');
+      check(parser).parse('abcdef*').isFailure
+        ..position.equals(6)
+        ..message.equals('"g" expected');
     });
     test('failure at 7', () {
-      check(parser)
-          .parseFailure('abcdefg', message: '"h" expected', position: 7);
-      check(parser)
-          .parseFailure('abcdefg*', message: '"h" expected', position: 7);
+      check(parser).parse('abcdefg').isFailure
+        ..position.equals(7)
+        ..message.equals('"h" expected');
+      check(parser).parse('abcdefg*').isFailure
+        ..position.equals(7)
+        ..message.equals('"h" expected');
     });
     test('toSequenceParser()', () {
       final alternate = (
@@ -789,47 +1076,78 @@ void main() {
       char('g'),
       char('h'),
     ).map8((a, b, c, d, e, f, g, h) => '$a$b$c$d$e$f$g$h');
-    expectParserInvariants(parser);
+    checkParserInvariants(parser);
     test('success', () {
-      check(parser).parseSuccess('abcdefgh', result: 'abcdefgh');
-      check(parser).parseSuccess('abcdefgh*', result: 'abcdefgh', position: 8);
+      check(parser).parse('abcdefgh').isSuccess
+        ..isAtEnd
+        ..value.equals('abcdefgh');
+      check(parser).parse('abcdefgh*').isSuccess
+        ..position.equals(8)
+        ..value.equals('abcdefgh');
     });
     test('failure at 0', () {
-      check(parser).parseFailure('', message: '"a" expected', position: 0);
-      check(parser).parseFailure('*', message: '"a" expected', position: 0);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('*').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
     });
     test('failure at 1', () {
-      check(parser).parseFailure('a', message: '"b" expected', position: 1);
-      check(parser).parseFailure('a*', message: '"b" expected', position: 1);
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
+      check(parser).parse('a*').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
     });
     test('failure at 2', () {
-      check(parser).parseFailure('ab', message: '"c" expected', position: 2);
-      check(parser).parseFailure('ab*', message: '"c" expected', position: 2);
+      check(parser).parse('ab').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
+      check(parser).parse('ab*').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
     });
     test('failure at 3', () {
-      check(parser).parseFailure('abc', message: '"d" expected', position: 3);
-      check(parser).parseFailure('abc*', message: '"d" expected', position: 3);
+      check(parser).parse('abc').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
+      check(parser).parse('abc*').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
     });
     test('failure at 4', () {
-      check(parser).parseFailure('abcd', message: '"e" expected', position: 4);
-      check(parser).parseFailure('abcd*', message: '"e" expected', position: 4);
+      check(parser).parse('abcd').isFailure
+        ..position.equals(4)
+        ..message.equals('"e" expected');
+      check(parser).parse('abcd*').isFailure
+        ..position.equals(4)
+        ..message.equals('"e" expected');
     });
     test('failure at 5', () {
-      check(parser).parseFailure('abcde', message: '"f" expected', position: 5);
-      check(parser)
-          .parseFailure('abcde*', message: '"f" expected', position: 5);
+      check(parser).parse('abcde').isFailure
+        ..position.equals(5)
+        ..message.equals('"f" expected');
+      check(parser).parse('abcde*').isFailure
+        ..position.equals(5)
+        ..message.equals('"f" expected');
     });
     test('failure at 6', () {
-      check(parser)
-          .parseFailure('abcdef', message: '"g" expected', position: 6);
-      check(parser)
-          .parseFailure('abcdef*', message: '"g" expected', position: 6);
+      check(parser).parse('abcdef').isFailure
+        ..position.equals(6)
+        ..message.equals('"g" expected');
+      check(parser).parse('abcdef*').isFailure
+        ..position.equals(6)
+        ..message.equals('"g" expected');
     });
     test('failure at 7', () {
-      check(parser)
-          .parseFailure('abcdefg', message: '"h" expected', position: 7);
-      check(parser)
-          .parseFailure('abcdefg*', message: '"h" expected', position: 7);
+      check(parser).parse('abcdefg').isFailure
+        ..position.equals(7)
+        ..message.equals('"h" expected');
+      check(parser).parse('abcdefg*').isFailure
+        ..position.equals(7)
+        ..message.equals('"h" expected');
     });
   });
   group('record', () {
@@ -890,53 +1208,86 @@ void main() {
       char('i'),
     );
     const record = ('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i');
-    expectParserInvariants(parser);
+    checkParserInvariants(parser);
     test('success', () {
-      check(parser).parseSuccess('abcdefghi', result: record);
-      check(parser).parseSuccess('abcdefghi*', result: record, position: 9);
+      check(parser).parse('abcdefghi').isSuccess
+        ..isAtEnd
+        ..value.equals(record);
+      check(parser).parse('abcdefghi*').isSuccess
+        ..position.equals(9)
+        ..value.equals(record);
     });
     test('failure at 0', () {
-      check(parser).parseFailure('', message: '"a" expected', position: 0);
-      check(parser).parseFailure('*', message: '"a" expected', position: 0);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('*').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
     });
     test('failure at 1', () {
-      check(parser).parseFailure('a', message: '"b" expected', position: 1);
-      check(parser).parseFailure('a*', message: '"b" expected', position: 1);
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
+      check(parser).parse('a*').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
     });
     test('failure at 2', () {
-      check(parser).parseFailure('ab', message: '"c" expected', position: 2);
-      check(parser).parseFailure('ab*', message: '"c" expected', position: 2);
+      check(parser).parse('ab').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
+      check(parser).parse('ab*').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
     });
     test('failure at 3', () {
-      check(parser).parseFailure('abc', message: '"d" expected', position: 3);
-      check(parser).parseFailure('abc*', message: '"d" expected', position: 3);
+      check(parser).parse('abc').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
+      check(parser).parse('abc*').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
     });
     test('failure at 4', () {
-      check(parser).parseFailure('abcd', message: '"e" expected', position: 4);
-      check(parser).parseFailure('abcd*', message: '"e" expected', position: 4);
+      check(parser).parse('abcd').isFailure
+        ..position.equals(4)
+        ..message.equals('"e" expected');
+      check(parser).parse('abcd*').isFailure
+        ..position.equals(4)
+        ..message.equals('"e" expected');
     });
     test('failure at 5', () {
-      check(parser).parseFailure('abcde', message: '"f" expected', position: 5);
-      check(parser)
-          .parseFailure('abcde*', message: '"f" expected', position: 5);
+      check(parser).parse('abcde').isFailure
+        ..position.equals(5)
+        ..message.equals('"f" expected');
+      check(parser).parse('abcde*').isFailure
+        ..position.equals(5)
+        ..message.equals('"f" expected');
     });
     test('failure at 6', () {
-      check(parser)
-          .parseFailure('abcdef', message: '"g" expected', position: 6);
-      check(parser)
-          .parseFailure('abcdef*', message: '"g" expected', position: 6);
+      check(parser).parse('abcdef').isFailure
+        ..position.equals(6)
+        ..message.equals('"g" expected');
+      check(parser).parse('abcdef*').isFailure
+        ..position.equals(6)
+        ..message.equals('"g" expected');
     });
     test('failure at 7', () {
-      check(parser)
-          .parseFailure('abcdefg', message: '"h" expected', position: 7);
-      check(parser)
-          .parseFailure('abcdefg*', message: '"h" expected', position: 7);
+      check(parser).parse('abcdefg').isFailure
+        ..position.equals(7)
+        ..message.equals('"h" expected');
+      check(parser).parse('abcdefg*').isFailure
+        ..position.equals(7)
+        ..message.equals('"h" expected');
     });
     test('failure at 8', () {
-      check(parser)
-          .parseFailure('abcdefgh', message: '"i" expected', position: 8);
-      check(parser)
-          .parseFailure('abcdefgh*', message: '"i" expected', position: 8);
+      check(parser).parse('abcdefgh').isFailure
+        ..position.equals(8)
+        ..message.equals('"i" expected');
+      check(parser).parse('abcdefgh*').isFailure
+        ..position.equals(8)
+        ..message.equals('"i" expected');
     });
     test('toSequenceParser()', () {
       final alternate = (
@@ -977,54 +1328,86 @@ void main() {
       char('h'),
       char('i'),
     ).map9((a, b, c, d, e, f, g, h, i) => '$a$b$c$d$e$f$g$h$i');
-    expectParserInvariants(parser);
+    checkParserInvariants(parser);
     test('success', () {
-      check(parser).parseSuccess('abcdefghi', result: 'abcdefghi');
-      check(parser)
-          .parseSuccess('abcdefghi*', result: 'abcdefghi', position: 9);
+      check(parser).parse('abcdefghi').isSuccess
+        ..isAtEnd
+        ..value.equals('abcdefghi');
+      check(parser).parse('abcdefghi*').isSuccess
+        ..position.equals(9)
+        ..value.equals('abcdefghi');
     });
     test('failure at 0', () {
-      check(parser).parseFailure('', message: '"a" expected', position: 0);
-      check(parser).parseFailure('*', message: '"a" expected', position: 0);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('*').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
     });
     test('failure at 1', () {
-      check(parser).parseFailure('a', message: '"b" expected', position: 1);
-      check(parser).parseFailure('a*', message: '"b" expected', position: 1);
+      check(parser).parse('a').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
+      check(parser).parse('a*').isFailure
+        ..position.equals(1)
+        ..message.equals('"b" expected');
     });
     test('failure at 2', () {
-      check(parser).parseFailure('ab', message: '"c" expected', position: 2);
-      check(parser).parseFailure('ab*', message: '"c" expected', position: 2);
+      check(parser).parse('ab').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
+      check(parser).parse('ab*').isFailure
+        ..position.equals(2)
+        ..message.equals('"c" expected');
     });
     test('failure at 3', () {
-      check(parser).parseFailure('abc', message: '"d" expected', position: 3);
-      check(parser).parseFailure('abc*', message: '"d" expected', position: 3);
+      check(parser).parse('abc').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
+      check(parser).parse('abc*').isFailure
+        ..position.equals(3)
+        ..message.equals('"d" expected');
     });
     test('failure at 4', () {
-      check(parser).parseFailure('abcd', message: '"e" expected', position: 4);
-      check(parser).parseFailure('abcd*', message: '"e" expected', position: 4);
+      check(parser).parse('abcd').isFailure
+        ..position.equals(4)
+        ..message.equals('"e" expected');
+      check(parser).parse('abcd*').isFailure
+        ..position.equals(4)
+        ..message.equals('"e" expected');
     });
     test('failure at 5', () {
-      check(parser).parseFailure('abcde', message: '"f" expected', position: 5);
-      check(parser)
-          .parseFailure('abcde*', message: '"f" expected', position: 5);
+      check(parser).parse('abcde').isFailure
+        ..position.equals(5)
+        ..message.equals('"f" expected');
+      check(parser).parse('abcde*').isFailure
+        ..position.equals(5)
+        ..message.equals('"f" expected');
     });
     test('failure at 6', () {
-      check(parser)
-          .parseFailure('abcdef', message: '"g" expected', position: 6);
-      check(parser)
-          .parseFailure('abcdef*', message: '"g" expected', position: 6);
+      check(parser).parse('abcdef').isFailure
+        ..position.equals(6)
+        ..message.equals('"g" expected');
+      check(parser).parse('abcdef*').isFailure
+        ..position.equals(6)
+        ..message.equals('"g" expected');
     });
     test('failure at 7', () {
-      check(parser)
-          .parseFailure('abcdefg', message: '"h" expected', position: 7);
-      check(parser)
-          .parseFailure('abcdefg*', message: '"h" expected', position: 7);
+      check(parser).parse('abcdefg').isFailure
+        ..position.equals(7)
+        ..message.equals('"h" expected');
+      check(parser).parse('abcdefg*').isFailure
+        ..position.equals(7)
+        ..message.equals('"h" expected');
     });
     test('failure at 8', () {
-      check(parser)
-          .parseFailure('abcdefgh', message: '"i" expected', position: 8);
-      check(parser)
-          .parseFailure('abcdefgh*', message: '"i" expected', position: 8);
+      check(parser).parse('abcdefgh').isFailure
+        ..position.equals(8)
+        ..message.equals('"i" expected');
+      check(parser).parse('abcdefgh*').isFailure
+        ..position.equals(8)
+        ..message.equals('"i" expected');
     });
   });
   group('record', () {

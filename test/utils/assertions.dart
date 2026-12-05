@@ -6,33 +6,35 @@ import 'package:test/scaffolding.dart';
 import 'checks.dart';
 
 /// Shared invariants for all parsers.
-void expectParserInvariants<T>(Parser<T> parser) {
+void checkParserInvariants<T>(Parser<T> parser) {
   test('copy', () {
     final copy = parser.copy();
-    check(copy).not(.it()..identicalTo(parser));
-    check(copy.toString()).equals(parser.toString());
-    check(copy.runtimeType).equals(parser.runtimeType);
+    check(copy)
+      ..not(.it()..identicalTo(parser))
+      ..stringRepresentation.equals(parser.toString())
+      ..has('runtimeType', (p) => p.runtimeType).equals(parser.runtimeType)
+      ..isDeepEqualTo(parser);
     check(copy.children).pairwiseMatches(
       parser.children,
       (expected) => .it()..identicalTo(expected),
       'identical children',
     );
-    check(copy).isDeepEqualTo(parser);
   });
   test('transform', () {
     final copy = transformParser(parser, <P>(parser) => parser);
-    check(copy).not(.it()..identicalTo(parser));
-    check(copy.toString()).equals(parser.toString());
-    check(copy.runtimeType).equals(parser.runtimeType);
+    check(copy)
+      ..not(.it()..identicalTo(parser))
+      ..stringRepresentation.equals(parser.toString())
+      ..has('runtimeType', (p) => p.runtimeType).equals(parser.runtimeType)
+      ..isDeepEqualTo(parser);
     check(copy.children).pairwiseMatches(
       parser.children,
       (expected) => .it()
         ..not(.it()..identicalTo(expected))
-        ..has('toString()', (p) => p.toString()).equals(expected.toString())
+        ..stringRepresentation.equals(expected.toString())
         ..has('runtimeType', (p) => p.runtimeType).equals(expected.runtimeType),
       'transformed children',
     );
-    check(copy).isDeepEqualTo(parser);
   });
   test('isEqualTo', () {
     final copy = parser.copy();

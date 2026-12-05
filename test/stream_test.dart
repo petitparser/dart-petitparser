@@ -6,6 +6,8 @@ import 'package:petitparser/parser.dart';
 import 'package:petitparser/stream.dart';
 import 'package:test/scaffolding.dart';
 
+import 'utils/checks.dart';
+
 void main() {
   group('parseIterable', () {
     final word = letter().plus().flatten();
@@ -92,7 +94,7 @@ void main() {
       final errors = <Failure>[];
       final iterable = parser.parseIterable('a!a?a', onError: errors.add);
       check(iterable.toList()).deepEquals(['a', 'a', 'a']);
-      check(errors.length).equals(2);
+      check(errors).length.equals(2);
       check(errors[0].position).equals(1);
       check(errors[1].position).equals(3);
     });
@@ -179,9 +181,7 @@ void main() {
     test('throws on invalid syntax at EOF', () async {
       final chunks = Stream.fromIterable(['<foo>', '<broken']);
       await check(token.parseStreamChunks(chunks).toList())
-          .throws<ParserException>(
-            .it()..has('offset', (e) => e.offset).equals(12),
-          );
+          .throws<ParserException>(.it()..offset.equals(12));
     });
 
     test('global offset tracking', () async {
@@ -253,7 +253,7 @@ void main() {
           .parseStreamChunks(chunks, onError: errors.add)
           .toList();
       check(results).deepEquals(['<foo>', '<bar>', '<baz>']);
-      check(errors.length).equals(1);
+      check(errors).length.equals(1);
       check(errors.first.position).equals(5);
     });
 
@@ -424,7 +424,7 @@ void main() {
       final decoder = ParseDecoder(char('a'), onError: errors.add);
       final list = decoder.convert('a!a');
       check(list).deepEquals(['a', 'a']);
-      check(errors.length).equals(1);
+      check(errors).length.equals(1);
       check(errors.single.position).equals(1);
     });
 
@@ -587,7 +587,7 @@ void main() {
       );
       sink.addSlice('aa', 0, 2, false);
       sink.addSlice('!a', 0, 2, true);
-      check(errors.length).equals(1);
+      check(errors).length.equals(1);
       check(errors.single.position).equals(2);
       check(errors.single.toPositionString()).equals('2');
       check(ParserException(errors.single).toString())
@@ -600,7 +600,7 @@ void main() {
         onError: firstChunkErrors.add,
       );
       firstChunkSink.addSlice('!a', 0, 2, true);
-      check(firstChunkErrors.length).equals(1);
+      check(firstChunkErrors).length.equals(1);
       check(firstChunkErrors.single.position).equals(0);
       check(firstChunkErrors.single.toPositionString()).equals('1:1');
     });
@@ -702,7 +702,7 @@ void main() {
       ).toList();
       check(results).deepEquals(['a', 'a']);
       check(matches).deepEquals(['0:1:a', '2:3:a']);
-      check(errors.length).equals(1);
+      check(errors).length.equals(1);
       check(closedAt).equals(3);
     });
   });

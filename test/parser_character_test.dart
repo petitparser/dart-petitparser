@@ -33,11 +33,13 @@ void variation<P extends CharacterParser>(
   Condition<CharacterPredicate>? whichPredicate,
 }) {
   group(label, () {
-    expectParserInvariants(parser);
+    checkParserInvariants(parser);
     if (accept.isNotEmpty) {
       test('accept', () {
         for (final char in accept) {
-          check(parser).parseSuccess(char, result: char);
+          check(parser).parse(char).isSuccess
+            ..isAtEnd
+            ..value.equals(char);
         }
       });
     }
@@ -45,18 +47,22 @@ void variation<P extends CharacterParser>(
       test('reject', () {
         for (final char in reject) {
           if (message != null) {
-            check(parser).parseFailure(char, message: message);
+            check(parser).parse(char).isFailure
+              ..isAtStart
+              ..message.equals(message);
           } else {
-            check(parser).parseFailure(char);
+            check(parser).parse(char).isFailure.isAtStart;
           }
         }
       });
     }
     test('empty', () {
       if (message != null) {
-        check(parser).parseFailure('', message: message);
+        check(parser).parse('').isFailure
+          ..isAtStart
+          ..message.equals(message);
       } else {
-        check(parser).parseFailure('');
+        check(parser).parse('').isFailure.isAtStart;
       }
     });
     test('state', () {

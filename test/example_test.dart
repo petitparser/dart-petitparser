@@ -26,152 +26,328 @@ void main() {
       .seq(string('"""'))
       .pick(1);
   test('valid identifier', () {
-    check(identifier).parseSuccess('a', result: 'a');
-    check(identifier).parseSuccess('a1', result: 'a1');
-    check(identifier).parseSuccess('a12', result: 'a12');
-    check(identifier).parseSuccess('ab', result: 'ab');
-    check(identifier).parseSuccess('a1b', result: 'a1b');
+    check(identifier).parse('a').isSuccess
+      ..isAtEnd
+      ..value.equals('a');
+    check(identifier).parse('a1').isSuccess
+      ..isAtEnd
+      ..value.equals('a1');
+    check(identifier).parse('a12').isSuccess
+      ..isAtEnd
+      ..value.equals('a12');
+    check(identifier).parse('ab').isSuccess
+      ..isAtEnd
+      ..value.equals('ab');
+    check(identifier).parse('a1b').isSuccess
+      ..isAtEnd
+      ..value.equals('a1b');
   });
   test('incomplete identifier', () {
-    check(identifier).parseSuccess('a=', result: 'a', position: 1);
-    check(identifier).parseSuccess('a1-', result: 'a1', position: 2);
-    check(identifier).parseSuccess('a12+', result: 'a12', position: 3);
-    check(identifier).parseSuccess('ab ', result: 'ab', position: 2);
+    check(identifier).parse('a=').isSuccess
+      ..position.equals(1)
+      ..value.equals('a');
+    check(identifier).parse('a1-').isSuccess
+      ..position.equals(2)
+      ..value.equals('a1');
+    check(identifier).parse('a12+').isSuccess
+      ..position.equals(3)
+      ..value.equals('a12');
+    check(identifier).parse('ab ').isSuccess
+      ..position.equals(2)
+      ..value.equals('ab');
   });
   test('invalid identifier', () {
-    check(identifier).parseFailure('', message: 'letter expected');
-    check(identifier).parseFailure('1', message: 'letter expected');
-    check(identifier).parseFailure('1a', message: 'letter expected');
+    check(identifier).parse('').isFailure
+      ..isAtStart
+      ..message.equals('letter expected');
+    check(identifier).parse('1').isFailure
+      ..isAtStart
+      ..message.equals('letter expected');
+    check(identifier).parse('1a').isFailure
+      ..isAtStart
+      ..message.equals('letter expected');
   });
   test('positive number', () {
-    check(number).parseSuccess('1', result: '1');
-    check(number).parseSuccess('12', result: '12');
-    check(number).parseSuccess('12.3', result: '12.3');
-    check(number).parseSuccess('12.34', result: '12.34');
+    check(number).parse('1').isSuccess
+      ..isAtEnd
+      ..value.equals('1');
+    check(number).parse('12').isSuccess
+      ..isAtEnd
+      ..value.equals('12');
+    check(number).parse('12.3').isSuccess
+      ..isAtEnd
+      ..value.equals('12.3');
+    check(number).parse('12.34').isSuccess
+      ..isAtEnd
+      ..value.equals('12.34');
   });
   test('negative number', () {
-    check(number).parseSuccess('-1', result: '-1');
-    check(number).parseSuccess('-12', result: '-12');
-    check(number).parseSuccess('-12.3', result: '-12.3');
-    check(number).parseSuccess('-12.34', result: '-12.34');
+    check(number).parse('-1').isSuccess
+      ..isAtEnd
+      ..value.equals('-1');
+    check(number).parse('-12').isSuccess
+      ..isAtEnd
+      ..value.equals('-12');
+    check(number).parse('-12.3').isSuccess
+      ..isAtEnd
+      ..value.equals('-12.3');
+    check(number).parse('-12.34').isSuccess
+      ..isAtEnd
+      ..value.equals('-12.34');
   });
   test('incomplete number', () {
-    check(number).parseSuccess('1..', result: '1', position: 1);
-    check(number).parseSuccess('12-', result: '12', position: 2);
-    check(number).parseSuccess('12.3.', result: '12.3', position: 4);
-    check(number).parseSuccess('12.34.', result: '12.34', position: 5);
+    check(number).parse('1..').isSuccess
+      ..position.equals(1)
+      ..value.equals('1');
+    check(number).parse('12-').isSuccess
+      ..position.equals(2)
+      ..value.equals('12');
+    check(number).parse('12.3.').isSuccess
+      ..position.equals(4)
+      ..value.equals('12.3');
+    check(number).parse('12.34.').isSuccess
+      ..position.equals(5)
+      ..value.equals('12.34');
   });
   test('invalid number', () {
-    check(number).parseFailure('', position: 0, message: 'digit expected');
-    check(number).parseFailure('-', position: 1, message: 'digit expected');
-    check(number).parseFailure('-x', position: 1, message: 'digit expected');
-    check(number).parseFailure('.', message: 'digit expected');
-    check(number).parseFailure('.1', message: 'digit expected');
+    check(number).parse('').isFailure
+      ..isAtStart
+      ..message.equals('digit expected');
+    check(number).parse('-').isFailure
+      ..position.equals(1)
+      ..message.equals('digit expected');
+    check(number).parse('-x').isFailure
+      ..position.equals(1)
+      ..message.equals('digit expected');
+    check(number).parse('.').isFailure
+      ..isAtStart
+      ..message.equals('digit expected');
+    check(number).parse('.1').isFailure
+      ..isAtStart
+      ..message.equals('digit expected');
   });
   test('valid string', () {
-    check(quoted).parseSuccess('""', result: '""');
-    check(quoted).parseSuccess('"a"', result: '"a"');
-    check(quoted).parseSuccess('"ab"', result: '"ab"');
-    check(quoted).parseSuccess('"abc"', result: '"abc"');
+    check(quoted).parse('""').isSuccess
+      ..isAtEnd
+      ..value.equals('""');
+    check(quoted).parse('"a"').isSuccess
+      ..isAtEnd
+      ..value.equals('"a"');
+    check(quoted).parse('"ab"').isSuccess
+      ..isAtEnd
+      ..value.equals('"ab"');
+    check(quoted).parse('"abc"').isSuccess
+      ..isAtEnd
+      ..value.equals('"abc"');
   });
   test('incomplete string', () {
-    check(quoted).parseSuccess('""x', result: '""', position: 2);
-    check(quoted).parseSuccess('"a"x', result: '"a"', position: 3);
-    check(quoted).parseSuccess('"ab"x', result: '"ab"', position: 4);
-    check(quoted).parseSuccess('"abc"x', result: '"abc"', position: 5);
+    check(quoted).parse('""x').isSuccess
+      ..position.equals(2)
+      ..value.equals('""');
+    check(quoted).parse('"a"x').isSuccess
+      ..position.equals(3)
+      ..value.equals('"a"');
+    check(quoted).parse('"ab"x').isSuccess
+      ..position.equals(4)
+      ..value.equals('"ab"');
+    check(quoted).parse('"abc"x').isSuccess
+      ..position.equals(5)
+      ..value.equals('"abc"');
   });
   test('invalid string', () {
-    check(quoted).parseFailure('"', position: 1, message: '"\\"" expected');
-    check(quoted).parseFailure('"a', position: 2, message: '"\\"" expected');
-    check(quoted).parseFailure('"ab', position: 3, message: '"\\"" expected');
-    check(quoted).parseFailure('a"', message: '"\\"" expected');
-    check(quoted).parseFailure('ab"', message: '"\\"" expected');
+    check(quoted).parse('"').isFailure
+      ..position.equals(1)
+      ..message.equals('"\\"" expected');
+    check(quoted).parse('"a').isFailure
+      ..position.equals(2)
+      ..message.equals('"\\"" expected');
+    check(quoted).parse('"ab').isFailure
+      ..position.equals(3)
+      ..message.equals('"\\"" expected');
+    check(quoted).parse('a"').isFailure
+      ..isAtStart
+      ..message.equals('"\\"" expected');
+    check(quoted).parse('ab"').isFailure
+      ..isAtStart
+      ..message.equals('"\\"" expected');
   });
   test('return statement', () {
-    check(keyword).parseSuccess('return f', result: 'f');
-    check(keyword).parseSuccess('return  f', result: 'f');
-    check(keyword).parseSuccess('return foo', result: 'foo');
-    check(keyword).parseSuccess('return    foo', result: 'foo');
-    check(keyword).parseSuccess('return 1', result: '1');
-    check(keyword).parseSuccess('return  1', result: '1');
-    check(keyword).parseSuccess('return -2.3', result: '-2.3');
-    check(keyword).parseSuccess('return    -2.3', result: '-2.3');
-    check(keyword).parseSuccess('return "a"', result: '"a"');
-    check(keyword).parseSuccess('return  "a"', result: '"a"');
+    check(keyword).parse('return f').isSuccess
+      ..isAtEnd
+      ..value.equals('f');
+    check(keyword).parse('return  f').isSuccess
+      ..isAtEnd
+      ..value.equals('f');
+    check(keyword).parse('return foo').isSuccess
+      ..isAtEnd
+      ..value.equals('foo');
+    check(keyword).parse('return    foo').isSuccess
+      ..isAtEnd
+      ..value.equals('foo');
+    check(keyword).parse('return 1').isSuccess
+      ..isAtEnd
+      ..value.equals('1');
+    check(keyword).parse('return  1').isSuccess
+      ..isAtEnd
+      ..value.equals('1');
+    check(keyword).parse('return -2.3').isSuccess
+      ..isAtEnd
+      ..value.equals('-2.3');
+    check(keyword).parse('return    -2.3').isSuccess
+      ..isAtEnd
+      ..value.equals('-2.3');
+    check(keyword).parse('return "a"').isSuccess
+      ..isAtEnd
+      ..value.equals('"a"');
+    check(keyword).parse('return  "a"').isSuccess
+      ..isAtEnd
+      ..value.equals('"a"');
   });
   test('invalid statement', () {
-    check(keyword).parseFailure('retur f', message: '"return" expected');
-    check(keyword)
-        .parseFailure('return1', position: 6, message: 'whitespace expected');
-    check(keyword)
-        .parseFailure('return  _', position: 8, message: '"\\"" expected');
+    check(keyword).parse('retur f').isFailure
+      ..isAtStart
+      ..message.equals('"return" expected');
+    check(keyword).parse('return1').isFailure
+      ..position.equals(6)
+      ..message.equals('whitespace expected');
+    check(keyword).parse('return  _').isFailure
+      ..position.equals(8)
+      ..message.equals('"\\"" expected');
   });
   test('javadoc', () {
-    check(javadoc).parseSuccess('/** foo */', result: '/** foo */');
-    check(javadoc).parseSuccess('/** * * */', result: '/** * * */');
+    check(javadoc).parse('/** foo */').isSuccess
+      ..isAtEnd
+      ..value.equals('/** foo */');
+    check(javadoc).parse('/** * * */').isSuccess
+      ..isAtEnd
+      ..value.equals('/** * * */');
   });
   test('multiline', () {
-    check(multiLine).parseSuccess(r'"""abc"""', result: r'abc');
-    check(multiLine).parseSuccess(r'"""abc\n"""', result: r'abc\n');
-    check(multiLine).parseSuccess(r'"""abc\"""def"""', result: r'abc\"""def');
+    check(multiLine).parse(r'"""abc"""').isSuccess
+      ..isAtEnd
+      ..value.equals(r'abc');
+    check(multiLine).parse(r'"""abc\n"""').isSuccess
+      ..isAtEnd
+      ..value.equals(r'abc\n');
+    check(multiLine).parse(r'"""abc\"""def"""').isSuccess
+      ..isAtEnd
+      ..value.equals(r'abc\"""def');
   });
   group('calc', () {
     final parser = buildParser();
     group('parse', () {
       test('integer', () {
-        check(parser).parseSuccess('42', result: 42);
+        check(parser).parse('42').isSuccess
+          ..isAtEnd
+          ..value.equals(42);
       });
       test('float', () {
-        check(parser).parseSuccess('3.14', result: 3.14);
+        check(parser).parse('3.14').isSuccess
+          ..isAtEnd
+          ..value.equals(3.14);
       });
       test('scientific notation', () {
-        check(parser).parseSuccess('1.5e3', result: 1500);
-        check(parser).parseSuccess('2.5E-2', result: 0.025);
+        check(parser).parse('1.5e3').isSuccess
+          ..isAtEnd
+          ..value.equals(1500);
+        check(parser).parse('2.5E-2').isSuccess
+          ..isAtEnd
+          ..value.equals(0.025);
       });
       test('negative number', () {
-        check(parser).parseSuccess('-5', result: -5);
+        check(parser).parse('-5').isSuccess
+          ..isAtEnd
+          ..value.equals(-5);
       });
       test('prefix negation', () {
-        check(parser).parseSuccess('--5', result: 5);
+        check(parser).parse('--5').isSuccess
+          ..isAtEnd
+          ..value.equals(5);
       });
       test('parentheses', () {
-        check(parser).parseSuccess('(42)', result: 42);
-        check(parser).parseSuccess('((42))', result: 42);
+        check(parser).parse('(42)').isSuccess
+          ..isAtEnd
+          ..value.equals(42);
+        check(parser).parse('((42))').isSuccess
+          ..isAtEnd
+          ..value.equals(42);
       });
       test('addition', () {
-        check(parser).parseSuccess('1 + 2', result: 3);
-        check(parser).parseSuccess('1 + 2 + 3', result: 6);
+        check(parser).parse('1 + 2').isSuccess
+          ..isAtEnd
+          ..value.equals(3);
+        check(parser).parse('1 + 2 + 3').isSuccess
+          ..isAtEnd
+          ..value.equals(6);
       });
       test('subtraction', () {
-        check(parser).parseSuccess('5 - 2', result: 3);
-        check(parser).parseSuccess('10 - 3 - 2', result: 5);
+        check(parser).parse('5 - 2').isSuccess
+          ..isAtEnd
+          ..value.equals(3);
+        check(parser).parse('10 - 3 - 2').isSuccess
+          ..isAtEnd
+          ..value.equals(5);
       });
       test('multiplication', () {
-        check(parser).parseSuccess('3 * 4', result: 12);
-        check(parser).parseSuccess('2 * 3 * 4', result: 24);
+        check(parser).parse('3 * 4').isSuccess
+          ..isAtEnd
+          ..value.equals(12);
+        check(parser).parse('2 * 3 * 4').isSuccess
+          ..isAtEnd
+          ..value.equals(24);
       });
       test('division', () {
-        check(parser).parseSuccess('12 / 3', result: 4);
-        check(parser).parseSuccess('24 / 4 / 2', result: 3);
+        check(parser).parse('12 / 3').isSuccess
+          ..isAtEnd
+          ..value.equals(4);
+        check(parser).parse('24 / 4 / 2').isSuccess
+          ..isAtEnd
+          ..value.equals(3);
       });
       test('power', () {
-        check(parser).parseSuccess('2 ^ 3', result: 8);
-        check(parser).parseSuccess('2 ^ 2 ^ 3', result: 256);
-        check(parser).parseSuccess('2 ^ -3', result: 0.125);
-        check(parser).parseSuccess('-2 ^ -3', result: -0.125);
-        check(parser).parseSuccess('2 ^ -2 ^ 3', result: 0.00390625);
-        check(parser).parseSuccess('2 ^ --3', result: 8);
+        check(parser).parse('2 ^ 3').isSuccess
+          ..isAtEnd
+          ..value.equals(8);
+        check(parser).parse('2 ^ 2 ^ 3').isSuccess
+          ..isAtEnd
+          ..value.equals(256);
+        check(parser).parse('2 ^ -3').isSuccess
+          ..isAtEnd
+          ..value.equals(0.125);
+        check(parser).parse('-2 ^ -3').isSuccess
+          ..isAtEnd
+          ..value.equals(-0.125);
+        check(parser).parse('2 ^ -2 ^ 3').isSuccess
+          ..isAtEnd
+          ..value.equals(0.00390625);
+        check(parser).parse('2 ^ --3').isSuccess
+          ..isAtEnd
+          ..value.equals(8);
       });
       test('precedence', () {
-        check(parser).parseSuccess('1 + 2 * 3', result: 7);
-        check(parser).parseSuccess('(1 + 2) * 3', result: 9);
-        check(parser).parseSuccess('2 * 3 ^ 2', result: 18);
-        check(parser).parseSuccess('-2 ^ 2', result: -4);
-        check(parser).parseSuccess('(-2) ^ 2', result: 4);
-        check(parser).parseSuccess('-2 * (3 + 4)', result: -14);
+        check(parser).parse('1 + 2 * 3').isSuccess
+          ..isAtEnd
+          ..value.equals(7);
+        check(parser).parse('(1 + 2) * 3').isSuccess
+          ..isAtEnd
+          ..value.equals(9);
+        check(parser).parse('2 * 3 ^ 2').isSuccess
+          ..isAtEnd
+          ..value.equals(18);
+        check(parser).parse('-2 ^ 2').isSuccess
+          ..isAtEnd
+          ..value.equals(-4);
+        check(parser).parse('(-2) ^ 2').isSuccess
+          ..isAtEnd
+          ..value.equals(4);
+        check(parser).parse('-2 * (3 + 4)').isSuccess
+          ..isAtEnd
+          ..value.equals(-14);
       });
       test('whitespace', () {
-        check(parser).parseSuccess('  1   +   2  ', result: 3);
+        check(parser).parse('  1   +   2  ').isSuccess
+          ..isAtEnd
+          ..value.equals(3);
       });
     });
     group('failure & caret position', () {
@@ -180,13 +356,11 @@ void main() {
         int expectedPosition,
         String expectedMessage,
       ) {
-        check(parser).parseFailure(
-          input,
-          position: expectedPosition,
-          message: expectedMessage,
-        );
+        check(parser).parse(input).isFailure
+          ..position.equals(expectedPosition)
+          ..message.equals(expectedMessage);
         final result = parser.parse(input);
-        check(result).isA<Failure>();
+        check(result).isFailure;
         final failure = result as Failure;
         final caretLine = '${' ' * failure.position}^-- ${failure.message}';
         check(caretLine.indexOf('^')).equals(expectedPosition);

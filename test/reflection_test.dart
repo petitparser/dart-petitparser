@@ -255,7 +255,7 @@ void main() {
         final analyzer = Analyzer(parser);
         final paths = analyzer.findAllPathsTo(parser, terminal);
         check(paths.first.indexes).deepEquals([0, 0]);
-        check(paths.length).equals(2);
+        check(paths).length.equals(2);
         check(paths.map((p) => p.indexes)).deepEquals([
           [0, 0],
           [1],
@@ -784,33 +784,31 @@ void main() {
         parser,
         callback,
       ) {
-        check(identical(parser, input)).isTrue;
+        check(parser).identicalTo(input);
         callback(LinterIssue(rule, parser, 'Described'));
       });
-      check(rule).isLinterRule(
-        type: LinterType.error,
-        title: 'Fake Rule',
-        toString: isToString(
+      check(rule)
+        ..type.equals(LinterType.error)
+        ..title.equals('Fake Rule')
+        ..stringRepresentation.isCustomToString(
           name: 'LinterRule',
           rest: ['(type: LinterType.error, title: Fake Rule)'],
-        ),
-      );
+        );
       final results = linter(input, rules: [rule], callback: called.add);
       check(results).matchesInOrder([
-        isLinterIssue(
-          rule: rule,
-          type: LinterType.error,
-          title: 'Fake Rule',
-          parser: input,
-          description: 'Described',
-          toString: isToString(
+        .it()
+          ..rule.equals(rule)
+          ..type.equals(LinterType.error)
+          ..title.equals('Fake Rule')
+          ..parser.isDeepEqualTo(input)
+          ..description.equals('Described')
+          ..stringRepresentation.isCustomToString(
             name: 'LinterIssue',
             rest: [
               '(type: LinterType.error, title: Fake Rule',
               'description: Described)',
             ],
           ),
-        ),
       ]);
       check(called).deepEquals(results);
     });
@@ -821,22 +819,20 @@ void main() {
           final parser = char('a').star().flatten();
           final results = linter(parser, rules: rules);
           check(results).matchesInOrder([
-            isLinterIssue(
-              parser: parser,
-              type: LinterType.warning,
-              title: 'Character repeater',
-            ),
+            .it()
+              ..parser.isDeepEqualTo(parser)
+              ..type.equals(LinterType.warning)
+              ..title.equals('Character repeater'),
           ]);
         });
         test('with any parser', () {
           final parser = any().plus().flatten();
           final results = linter(parser, rules: rules);
           check(results).matchesInOrder([
-            isLinterIssue(
-              parser: parser,
-              type: LinterType.warning,
-              title: 'Character repeater',
-            ),
+            .it()
+              ..parser.isDeepEqualTo(parser)
+              ..type.equals(LinterType.warning)
+              ..title.equals('Character repeater'),
           ]);
         });
         test('without issue', () {
@@ -851,11 +847,10 @@ void main() {
           final parser = seq2(digit(), digit());
           final results = linter(parser, rules: rules);
           check(results).matchesInOrder([
-            isLinterIssue(
-              parser: parser.children[0],
-              type: LinterType.info,
-              title: 'Duplicate parser',
-            ),
+            .it()
+              ..parser.isDeepEqualTo(parser.children[0])
+              ..type.equals(LinterType.info)
+              ..title.equals('Duplicate parser'),
           ]);
         });
         test('without issue', () {
@@ -873,11 +868,10 @@ void main() {
           final parser = createSelfReference();
           final results = linter(parser, rules: rules);
           check(results).matchesInOrder([
-            isLinterIssue(
-              parser: parser.children[0],
-              type: LinterType.error,
-              title: 'Left recursion',
-            ),
+            .it()
+              ..parser.isDeepEqualTo(parser.children[0])
+              ..type.equals(LinterType.error)
+              ..title.equals('Left recursion'),
           ]);
         });
         test('without issue', () {
@@ -896,11 +890,10 @@ void main() {
           ].toChoiceParser();
           final results = linter(parser, rules: rules);
           check(results).matchesInOrder([
-            isLinterIssue(
-              parser: parser,
-              type: LinterType.info,
-              title: 'Nested choice',
-            ),
+            .it()
+              ..parser.isDeepEqualTo(parser)
+              ..type.equals(LinterType.info)
+              ..title.equals('Nested choice'),
           ]);
         });
         test('with issue at end', () {
@@ -910,11 +903,10 @@ void main() {
           ].toChoiceParser();
           final results = linter(parser, rules: rules);
           check(results).matchesInOrder([
-            isLinterIssue(
-              parser: parser,
-              type: LinterType.info,
-              title: 'Nested choice',
-            ),
+            .it()
+              ..parser.isDeepEqualTo(parser)
+              ..type.equals(LinterType.info)
+              ..title.equals('Nested choice'),
           ]);
         });
         test('without issue', () {
@@ -933,11 +925,10 @@ void main() {
           final parser = epsilon().star().optional();
           final results = linter(parser, rules: rules);
           check(results).matchesInOrder([
-            isLinterIssue(
-              parser: parser.children[0],
-              type: LinterType.error,
-              title: 'Nullable repeater',
-            ),
+            .it()
+              ..parser.isDeepEqualTo(parser.children[0])
+              ..type.equals(LinterType.error)
+              ..title.equals('Nullable repeater'),
           ]);
         });
         test('without issue', () {
@@ -948,19 +939,17 @@ void main() {
         test('trimming with nullable trimmer triggers issue', () {
           final leftParser = char('a').trim(epsilon(), char(' '));
           check(linter(leftParser, rules: rules)).matchesInOrder([
-            isLinterIssue(
-              parser: leftParser,
-              type: LinterType.error,
-              title: 'Nullable repeater',
-            ),
+            .it()
+              ..parser.isDeepEqualTo(leftParser)
+              ..type.equals(LinterType.error)
+              ..title.equals('Nullable repeater'),
           ]);
           final rightParser = char('a').trim(char(' '), epsilon());
           check(linter(rightParser, rules: rules)).matchesInOrder([
-            isLinterIssue(
-              parser: rightParser,
-              type: LinterType.error,
-              title: 'Nullable repeater',
-            ),
+            .it()
+              ..parser.isDeepEqualTo(rightParser)
+              ..type.equals(LinterType.error)
+              ..title.equals('Nullable repeater'),
           ]);
         });
       });
@@ -975,11 +964,10 @@ void main() {
           ].toChoiceParser();
           final results = linter(parser, rules: rules);
           check(results).matchesInOrder([
-            isLinterIssue(
-              parser: parser,
-              type: LinterType.info,
-              title: 'Overlapping choice',
-            ),
+            .it()
+              ..parser.isDeepEqualTo(parser)
+              ..type.equals(LinterType.info)
+              ..title.equals('Overlapping choice'),
           ]);
         });
         test('without issue', () {
@@ -1000,11 +988,10 @@ void main() {
           ].toChoiceParser();
           final results = linter(parser, rules: rules);
           check(results).matchesInOrder([
-            isLinterIssue(
-              parser: parser,
-              type: LinterType.warning,
-              title: 'Repeated choice',
-            ),
+            .it()
+              ..parser.isDeepEqualTo(parser)
+              ..type.equals(LinterType.warning)
+              ..title.equals('Repeated choice'),
           ]);
         });
         test('without issue', () {
@@ -1024,11 +1011,10 @@ void main() {
           final parser = any().flatten();
           final results = linter(parser, rules: rules);
           check(results).matchesInOrder([
-            isLinterIssue(
-              parser: parser,
-              type: LinterType.warning,
-              title: 'Unnecessary flatten',
-            ),
+            .it()
+              ..parser.isDeepEqualTo(parser)
+              ..type.equals(LinterType.warning)
+              ..title.equals('Unnecessary flatten'),
           ]);
         });
         test('without issue', () {
@@ -1043,11 +1029,10 @@ void main() {
           final parser = char('a').settable();
           final results = linter(parser, rules: rules);
           check(results).matchesInOrder([
-            isLinterIssue(
-              parser: parser,
-              type: LinterType.warning,
-              title: 'Unnecessary resolvable',
-            ),
+            .it()
+              ..parser.isDeepEqualTo(parser)
+              ..type.equals(LinterType.warning)
+              ..title.equals('Unnecessary resolvable'),
           ]);
         });
         test('without issue', () {
@@ -1062,11 +1047,10 @@ void main() {
           final parser = any().flatten();
           final results = linter(parser, rules: rules);
           check(results).matchesInOrder([
-            isLinterIssue(
-              parser: parser,
-              type: LinterType.info,
-              title: 'Unoptimized flatten',
-            ),
+            .it()
+              ..parser.isDeepEqualTo(parser)
+              ..type.equals(LinterType.info)
+              ..title.equals('Unoptimized flatten'),
           ]);
         });
         test('without issue', () {
@@ -1086,11 +1070,10 @@ void main() {
           ].toChoiceParser();
           final results = linter(parser, rules: rules);
           check(results).matchesInOrder([
-            isLinterIssue(
-              parser: parser,
-              type: LinterType.warning,
-              title: 'Unreachable choice',
-            ),
+            .it()
+              ..parser.isDeepEqualTo(parser)
+              ..type.equals(LinterType.warning)
+              ..title.equals('Unreachable choice'),
           ]);
         });
         test('without issue', () {
@@ -1105,11 +1088,10 @@ void main() {
           final parser = undefined<void>();
           final results = linter(parser, rules: rules);
           check(results).matchesInOrder([
-            isLinterIssue(
-              parser: parser,
-              type: LinterType.error,
-              title: 'Unresolved settable',
-            ),
+            .it()
+              ..parser.isDeepEqualTo(parser)
+              ..type.equals(LinterType.error)
+              ..title.equals('Unresolved settable'),
           ]);
         });
         test('without issue', () {
@@ -1124,11 +1106,10 @@ void main() {
           final parser = digit().map(int.parse).star().flatten();
           final results = linter(parser, rules: rules);
           check(results).matchesInOrder([
-            isLinterIssue(
-              parser: parser,
-              type: LinterType.info,
-              title: 'Unused result',
-            ),
+            .it()
+              ..parser.isDeepEqualTo(parser)
+              ..type.equals(LinterType.info)
+              ..title.equals('Unused result'),
           ]);
         });
         test('without issue', () {
@@ -1158,7 +1139,7 @@ void main() {
         // Both repeater and separator are nullable, this might cause an
         // infinite loop.
         check(linter(epsilon().starSeparated(epsilon()), rules: rules))
-            .matchesInOrder([isLinterIssue(title: 'Nullable repeater')]);
+            .matchesInOrder([.it()..title.equals('Nullable repeater')]);
         // If either the repeater or the separator is non-nullable, everything
         // is fine.
         check(linter(epsilon().starSeparated(any()), rules: rules)).isEmpty;
@@ -1170,13 +1151,13 @@ void main() {
             string('').star(),
             rules: const [linter_rules.NullableRepeater()],
           ),
-        ).matchesInOrder([isLinterIssue(title: 'Nullable repeater')]);
+        ).matchesInOrder([.it()..title.equals('Nullable repeater')]);
         check(
           linter(
             string('') | char('a'),
             rules: const [linter_rules.UnreachableChoice()],
           ),
-        ).matchesInOrder([isLinterIssue(title: 'Unreachable choice')]);
+        ).matchesInOrder([.it()..title.equals('Unreachable choice')]);
       });
     });
   });
@@ -1184,9 +1165,10 @@ void main() {
     test('copy', () {
       final input = lowercase().settable();
       final output = transformParser(input, <T>(parser) => parser);
-      check(input == output).isFalse;
-      check(input.isEqualTo(output)).isTrue;
-      check(input.children.single == output.children.single).isFalse;
+      check<Parser>(input)
+        ..not(.it()..equals(output))
+        ..isDeepEqualTo(output);
+      check(input.children.single).not(.it()..equals(output.children.single));
     });
     test('root', () {
       final source = lowercase();
@@ -1196,9 +1178,10 @@ void main() {
         input,
         <T>(parser) => source.isEqualTo(parser) ? target as Parser<T> : parser,
       );
-      check(input == output).isFalse;
-      check(input.isEqualTo(output)).isFalse;
-      check(input).equals(source);
+      check(input)
+        ..not(.it()..equals(output))
+        ..not(.it()..isDeepEqualTo(output))
+        ..equals(source);
       check(output).equals(target);
     });
     test('single', () {
@@ -1209,8 +1192,9 @@ void main() {
         input,
         <T>(parser) => source.isEqualTo(parser) ? target as Parser<T> : parser,
       );
-      check(input == output).isFalse;
-      check(input.isEqualTo(output)).isFalse;
+      check<Parser>(input)
+        ..not(.it()..equals(output))
+        ..not(.it()..isDeepEqualTo(output));
       check(input.children.single).equals(source);
       check(output.children.single).equals(target);
     });
@@ -1222,11 +1206,12 @@ void main() {
         input,
         <T>(parser) => source.isEqualTo(parser) ? target as Parser<T> : parser,
       );
-      check(input == output).isFalse;
-      check(input.isEqualTo(output)).isFalse;
-      check(input.isEqualTo(source & source)).isTrue;
+      check(input)
+        ..not(.it()..equals(output))
+        ..not(.it()..isDeepEqualTo(output))
+        ..isDeepEqualTo(source & source);
       check(input.children.first).equals(input.children.last);
-      check(output.isEqualTo(target & target)).isTrue;
+      check(output).isDeepEqualTo(target & target);
       check(output.children.first).equals(output.children.last);
     });
     test('loop (existing)', () {
@@ -1234,15 +1219,16 @@ void main() {
       final outer = inner.settable().settable();
       inner.set(outer);
       final output = transformParser(outer, <T>(parser) => parser);
-      check(outer == output).isFalse;
-      check(outer.isEqualTo(output)).isTrue;
+      check<Parser>(outer)
+        ..not(.it()..equals(output))
+        ..isDeepEqualTo(output);
       final inputs = allParser(outer).toSet();
       final outputs = allParser(output).toSet();
       for (final input in inputs) {
-        check(outputs.contains(input)).isFalse;
+        check(outputs).not(.it()..contains(input));
       }
       for (final output in outputs) {
-        check(inputs.contains(output)).isFalse;
+        check(inputs).not(.it()..contains(output));
       }
     });
     test('loop (new)', () {
@@ -1255,9 +1241,10 @@ void main() {
         input,
         <T>(parser) => source.isEqualTo(parser) ? outer as Parser<T> : parser,
       );
-      check(input == output).isFalse;
-      check(input.isEqualTo(output)).isFalse;
-      check(output.isEqualTo(outer)).isTrue;
+      check<Parser>(input)
+        ..not(.it()..equals(output))
+        ..not(.it()..isDeepEqualTo(output));
+      check(output).isDeepEqualTo(outer);
     });
   });
   group('optimize', () {
@@ -1272,13 +1259,13 @@ void main() {
         rules: [rule],
         callback: (source, target) => fail('No callback expected'),
       );
-      check(identical(result, input)).isTrue;
+      check(result).identicalTo(input);
       check(seen).deepEquals({input, input.children[0], input.children[1]});
     });
     test('root replacement performed', () {
       final input = 'input'.toParser(), output = 'output'.toParser();
       final rule = PluggableOptimizeRule(<R>(rule, analyzer, parser, replace) {
-        check(identical(parser, input)).isTrue;
+        check<Parser>(parser).identicalTo(input);
         replace(input as Parser<R>, output as Parser<R>);
       });
       final result = optimize(
@@ -1289,7 +1276,7 @@ void main() {
           check(target).equals(output);
         },
       );
-      check(identical(result, output)).isTrue;
+      check(result).identicalTo(output);
     });
     test('child replacement performed', () {
       final input = char('a') | char('b'), replacement = char('c');
@@ -1307,8 +1294,8 @@ void main() {
           check(target).equals(replacement);
         },
       );
-      check(identical(result, input)).isTrue;
-      check(identical(result.children[1], replacement)).isTrue;
+      check(result).identicalTo(input);
+      check(result.children[1]).identicalTo(replacement);
     });
     group('rules', () {
       group('character repeater', () {
@@ -1334,7 +1321,7 @@ void main() {
         test('without optimization', () {
           final parser = char('a').plus().token();
           final result = optimize(parser, rules: rules);
-          check(identical(result, parser)).isTrue;
+          check(result).identicalTo(parser);
         });
         test('with custom message and min <= 1', () {
           final parser = char('a').plus().flatten(message: 'letters');
@@ -1342,13 +1329,17 @@ void main() {
           check(result).isA<RepeatingCharacterParser>()
             ..has('min', (p) => p.min).equals(1)
             ..has('message', (p) => p.message).equals('letters');
-          check(result).parseFailure('', message: 'letters');
+          check(result).parse('').isFailure
+            ..isAtStart
+            ..message.equals('letters');
         });
         test('skips optimization with custom message and min > 1', () {
           final parser = char('a').repeat(2, 3).flatten(message: 'two a');
           final result = optimize(parser, rules: rules);
-          check(identical(result, parser)).isTrue;
-          check(result).parseFailure('a', position: 0, message: 'two a');
+          check(result).identicalTo(parser);
+          check(result).parse('a').isFailure
+            ..isAtStart
+            ..message.equals('two a');
         });
       });
       group('nested choice', () {
@@ -1382,7 +1373,7 @@ void main() {
             rules: rules,
             callback: (source, target) => fail('No replacement expected'),
           );
-          check(identical(result, parser)).isTrue;
+          check(result).identicalTo(parser);
         });
         test('without optimization (different joiner)', () {
           final parser = [
@@ -1398,7 +1389,7 @@ void main() {
             rules: rules,
             callback: (source, target) => fail('No replacement expected'),
           );
-          check(identical(result, parser)).isTrue;
+          check(result).identicalTo(parser);
         });
         test('three-level nested choices flatten completely', () {
           final parser = [
@@ -1422,23 +1413,23 @@ void main() {
         test('with single settable', () {
           final parser = char('a').settable();
           final result = optimize(parser, rules: rules);
-          check(identical(result, parser.children[0])).isTrue;
+          check<Parser>(result).identicalTo(parser.children[0]);
         });
         test('with single label', () {
           final parser = char('a').labeled('hello');
           final result = optimize(parser, rules: rules);
-          check(identical(result, parser.children[0])).isTrue;
+          check<Parser>(result).identicalTo(parser.children[0]);
         });
         test('with repeated settable', () {
           final parser = char('a').settable().settable();
           final result = optimize(parser, rules: rules);
-          check(identical(result, parser.children[0])).isTrue;
+          check<Parser>(result).identicalTo(parser.children[0]);
         });
         test('with loop', () {
           final parser = undefined<Object?>();
           parser.set(parser);
           final result = optimize(parser, rules: rules);
-          check(identical(result, parser)).isTrue;
+          check(result).identicalTo(parser);
         });
         test('chain emits one replacement per delegate without self-loops', () {
           final leaf = char('a');
@@ -1449,8 +1440,8 @@ void main() {
             rules: rules,
             callback: (source, target) => replacements.add((source, target)),
           );
-          check(identical(result, leaf)).isTrue;
-          check(replacements.length).equals(3);
+          check(result).identicalTo(leaf);
+          check(replacements).length.equals(3);
 
           final loop = undefined<Object?>();
           loop.set(loop);
@@ -1459,7 +1450,7 @@ void main() {
             rules: rules,
             callback: (source, target) => fail('No replacement for self-loop'),
           );
-          check(identical(loopResult, loop)).isTrue;
+          check(loopResult).identicalTo(loop);
         });
       });
       group('remove duplicate', () {
@@ -1467,7 +1458,7 @@ void main() {
         test('with duplicate', () {
           final parser = seq2(digit(), digit());
           final result = optimize(parser, rules: rules);
-          check(identical(result.children.first, result.children.last)).isTrue;
+          check(result.children.first).identicalTo(result.children.last);
         });
         test('without duplicate', () {
           final parser = seq2(
@@ -1479,7 +1470,8 @@ void main() {
             rules: rules,
             callback: (source, target) => fail('No replacement expected'),
           );
-          check(identical(result.children.first, result.children.last)).isFalse;
+          check(result.children.first)
+              .not(.it()..identicalTo(result.children.last));
         });
       });
       group('chained rules', () {
@@ -1488,15 +1480,17 @@ void main() {
           final parser = [char('1'), inner].toChoiceParser().settable();
           final result = optimize(parser);
           check(result).isA<ChoiceParser<String>>();
-          check(result.children.length).equals(3);
-          check(result).parseSuccess('2', result: '2');
+          check(result.children).length.equals(3);
+          check(result).parse('2').isSuccess
+            ..isAtEnd
+            ..value.equals('2');
         });
         test('RemoveDelegate and RemoveDuplicate', () {
           final a1 = digit().settable();
           final a2 = digit().settable();
           final parser = seq2(a1, a2);
           final result = optimize(parser);
-          check(identical(result.children.first, result.children.last)).isTrue;
+          check(result.children.first).identicalTo(result.children.last);
           check(result.children.first).isA<CharacterParser>();
         });
       });

@@ -8,8 +8,9 @@ void main() {
   const buffer = 'a\nc';
   const context = Context(buffer, 0);
   test('context', () {
-    check(context.buffer).equals(buffer);
-    check(context.position).equals(0);
+    check(context)
+      ..buffer.equals(buffer)
+      ..isAtStart;
     check(context.toPositionString()).equals('1:1');
     check(context.toString())
         .isCustomToString(name: 'Context', rest: ['[1:1]']);
@@ -17,9 +18,10 @@ void main() {
   group('success', () {
     test('default', () {
       final success = context.success('result');
-      check(success.buffer).equals(buffer);
-      check(success.position).equals(0);
-      check(success.value).equals('result');
+      check(success)
+        ..buffer.equals(buffer)
+        ..isAtStart
+        ..value.equals('result');
       check(() => success.message).throws<UnsupportedError>();
       check(success.toString()).isCustomToString(
         name: 'Success',
@@ -29,9 +31,10 @@ void main() {
     });
     test('with position', () {
       final success = context.success('result', 2);
-      check(success.buffer).equals(buffer);
-      check(success.position).equals(2);
-      check(success.value).equals('result');
+      check(success)
+        ..buffer.equals(buffer)
+        ..position.equals(2)
+        ..value.equals('result');
       check(() => success.message).throws<UnsupportedError>();
       check(success.toString()).isCustomToString(
         name: 'Success',
@@ -43,35 +46,37 @@ void main() {
   group('failure', () {
     test('default', () {
       final failure = context.failure('error');
-      check(failure.buffer).equals(buffer);
-      check(failure.position).equals(0);
+      check(failure)
+        ..buffer.equals(buffer)
+        ..isAtStart
+        ..message.equals('error');
       check(() => failure.value).throws<ParserException>()
-        ..has('failure', (error) => error.failure).identicalTo(failure)
-        ..has('message', (error) => error.message).equals('error')
-        ..has('offset', (error) => error.offset).equals(0)
-        ..has('source', (error) => error.source).identicalTo(buffer)
-        ..has(
-          'toString',
-          (error) => error.toString(),
-        ).isCustomToString(name: 'ParserException', rest: ['[1:1]: error']);
-      check(failure.message).equals('error');
+        ..failure.identicalTo(failure)
+        ..message.equals('error')
+        ..offset.equals(0)
+        ..source.identicalTo(buffer)
+        ..stringRepresentation.isCustomToString(
+          name: 'ParserException',
+          rest: ['[1:1]: error'],
+        );
       check(failure.toString())
           .isCustomToString(name: 'Failure', rest: ['[1:1]: error']);
     });
     test('with position', () {
       final failure = context.failure('error', 2);
-      check(failure.buffer).equals(buffer);
-      check(failure.position).equals(2);
+      check(failure)
+        ..buffer.equals(buffer)
+        ..position.equals(2)
+        ..message.equals('error');
       check(() => failure.value).throws<ParserException>()
-        ..has('failure', (error) => error.failure).identicalTo(failure)
-        ..has('message', (error) => error.message).equals('error')
-        ..has('offset', (error) => error.offset).equals(2)
-        ..has('source', (error) => error.source).identicalTo(buffer)
-        ..has(
-          'toString',
-          (error) => error.toString(),
-        ).isCustomToString(name: 'ParserException', rest: ['[2:1]: error']);
-      check(failure.message).equals('error');
+        ..failure.identicalTo(failure)
+        ..message.equals('error')
+        ..offset.equals(2)
+        ..source.identicalTo(buffer)
+        ..stringRepresentation.isCustomToString(
+          name: 'ParserException',
+          rest: ['[2:1]: error'],
+        );
       check(failure.toString())
           .isCustomToString(name: 'Failure', rest: ['[2:1]: error']);
     });

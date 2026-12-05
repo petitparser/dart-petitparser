@@ -192,41 +192,48 @@ void main() {
     test('reference without parameters', () {
       final firstReference = ref0(number);
       final secondReference = ref0(number);
-      check(firstReference).not(.it()..identicalTo(secondReference));
-      check(firstReference == secondReference).isTrue;
+      check(firstReference)
+        ..not(.it()..identicalTo(secondReference))
+        ..equals(secondReference);
     });
     test('reference with different production', () {
       final firstReference = ref0(number);
       final secondReference = ref0(numberToken);
-      check(identical(firstReference, secondReference)).isFalse;
-      // ignore: unrelated_type_equality_checks
-      check(firstReference == secondReference).isFalse;
+      check<Object>(firstReference)
+        ..not(.it()..identicalTo(secondReference))
+        ..not(.it()..equals(secondReference));
     });
     test('reference with same parameters', () {
       final firstReference = ref1(numberList, ',');
       final secondReference = ref1(numberList, ',');
-      check(firstReference).not(.it()..identicalTo(secondReference));
-      check(firstReference == secondReference).isTrue;
+      check(firstReference)
+        ..not(.it()..identicalTo(secondReference))
+        ..equals(secondReference);
     });
     test('reference with different parameters', () {
       final firstReference = ref1(numberList, ',');
       final secondReference = ref1(numberList, ';');
-      check(firstReference).not(.it()..identicalTo(secondReference));
-      check(firstReference == secondReference).isFalse;
+      check(firstReference)
+        ..not(.it()..identicalTo(secondReference))
+        ..not(.it()..equals(secondReference));
     });
     test('reference equality and structural equality', () {
       final grammar = TokenizedListGrammarDefinition();
       final listRef = ref0(grammar.list);
       final elementRef = ref0(grammar.element);
-      check(listRef.isEqualTo(ref0(grammar.list))).isTrue;
-      check(listRef.isEqualTo(elementRef)).isFalse;
+      check(listRef)
+        ..isDeepEqualTo(ref0(grammar.list))
+        ..not(.it()..isDeepEqualTo(elementRef));
       final wrappedList = ref1(grammar.token, ref0(grammar.list).trim());
       final wrappedElement = ref1(grammar.token, ref0(grammar.element).trim());
-      check(wrappedList == wrappedElement).isFalse;
-      check(wrappedList.isEqualTo(wrappedElement)).isFalse;
+      check(wrappedList)
+        ..not(.it()..equals(wrappedElement))
+        ..not(.it()..isDeepEqualTo(wrappedElement));
       final both = wrappedList.seq(wrappedElement).end();
       final resolved = resolve(both);
-      check(resolved).parseSuccess('1,2 3', result: ['1,2 ', '3']);
+      check(resolved).parse('1,2 3').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['1,2 ', '3']);
     });
     test('reference unsupported methods', () {
       final reference = ref0(number);
@@ -287,8 +294,9 @@ void main() {
       Parser<List<String>> f1(int a1) => ref2(f2, a1, 2);
       Parser<List<String>> f0() => ref1(f1, 1);
       Parser<List<String>> start() => ref0(f0);
-      check(resolve(start()))
-          .parseSuccess('123456789', result: '123456789'.split(''));
+      check(resolve(start())).parse('123456789').isSuccess
+        ..isAtEnd
+        ..value.deepEquals('123456789'.split(''));
     });
     test('references untyped', () {
       Parser<List<String>> f9(
@@ -342,16 +350,25 @@ void main() {
       Parser<List<String>> f1(int a1) => ref(f2, a1, 2);
       Parser<List<String>> f0() => ref(f1, 1);
       Parser<List<String>> start() => ref(f0);
-      check(resolve(start()))
-          .parseSuccess('123456789', result: '123456789'.split(''));
+      check(resolve(start())).parse('123456789').isSuccess
+        ..isAtEnd
+        ..value.deepEquals('123456789'.split(''));
     });
     test('resolved parser', () {
-      check(resolve(number())).parseSuccess('1', result: 1);
-      check(resolve(numberList())).parseSuccess('1,2', result: [1, 2]);
+      check(resolve(number())).parse('1').isSuccess
+        ..isAtEnd
+        ..value.equals(1);
+      check(resolve(numberList())).parse('1,2').isSuccess
+        ..isAtEnd
+        ..value.deepEquals([1, 2]);
     });
     test('resolved parser with arguments', () {
-      check(resolve(numberList())).parseSuccess('1,2', result: [1, 2]);
-      check(resolve(numberList(';'))).parseSuccess('3;4;5', result: [3, 4, 5]);
+      check(resolve(numberList())).parse('1,2').isSuccess
+        ..isAtEnd
+        ..value.deepEquals([1, 2]);
+      check(resolve(numberList(';'))).parse('3;4;5').isSuccess
+        ..isAtEnd
+        ..value.deepEquals([3, 4, 5]);
     });
     test('direct recursion', () {
       Parser<String> create() => ref0(create);
@@ -365,9 +382,15 @@ void main() {
         ref0(number).map((value) => [value]),
       ].toChoiceParser();
       final parser = resolve<List<num>>(list());
-      check(parser).parseSuccess('1', result: [1]);
-      check(parser).parseSuccess('1,2', result: [1, 2]);
-      check(parser).parseSuccess('1,2,2', result: [1, 2, 2]);
+      check(parser).parse('1').isSuccess
+        ..isAtEnd
+        ..value.deepEquals([1]);
+      check(parser).parse('1,2').isSuccess
+        ..isAtEnd
+        ..value.deepEquals([1, 2]);
+      check(parser).parse('1,2,2').isSuccess
+        ..isAtEnd
+        ..value.deepEquals([1, 2, 2]);
     });
   });
   group('definition', () {
@@ -383,38 +406,48 @@ void main() {
     test('reference without parameters', () {
       final firstReference = ref0(grammarDefinition.start);
       final secondReference = ref0(grammarDefinition.start);
-      check(firstReference).not(.it()..identicalTo(secondReference));
-      check(firstReference == secondReference).isTrue;
+      check(firstReference)
+        ..not(.it()..identicalTo(secondReference))
+        ..equals(secondReference);
     });
     test('reference with different production', () {
       final firstReference = ref0(grammarDefinition.start);
       final secondReference = ref0(grammarDefinition.element);
-      check(firstReference).not(.it()..identicalTo(secondReference));
-      check(firstReference == secondReference).isFalse;
+      check(firstReference)
+        ..not(.it()..identicalTo(secondReference))
+        ..not(.it()..equals(secondReference));
     });
     test('reference with same parameters', () {
       final firstReference = ref1(typedReferenceDefinition.f1, 42);
       final secondReference = ref1(typedReferenceDefinition.f1, 42);
-      check(firstReference).not(.it()..identicalTo(secondReference));
-      check(firstReference == secondReference).isTrue;
+      check(firstReference)
+        ..not(.it()..identicalTo(secondReference))
+        ..equals(secondReference);
     });
     test('reference with different parameters', () {
       final firstReference = ref1(typedReferenceDefinition.f1, 42);
       final secondReference = ref1(typedReferenceDefinition.f1, 43);
-      check(firstReference).not(.it()..identicalTo(secondReference));
-      check(firstReference == secondReference).isFalse;
+      check(firstReference)
+        ..not(.it()..identicalTo(secondReference))
+        ..not(.it()..equals(secondReference));
     });
     test('reference with multiple arguments', () {
       final parser = typedReferenceDefinition.build();
-      check(parser).parseSuccess('12345', result: ['1', '2', '3', '4', '5']);
+      check(parser).parse('12345').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['1', '2', '3', '4', '5']);
     });
     test('reference with multiple arguments (untyped)', () {
       final parser = untypedReferenceDefinition.build();
-      check(parser).parseSuccess('12345', result: ['1', '2', '3', '4', '5']);
+      check(parser).parse('12345').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['1', '2', '3', '4', '5']);
     });
     test('reference with multiple arguments (untyped, deprecated)', () {
       final parser = deprecatedUntypedReferenceDefinition.build();
-      check(parser).parseSuccess('12345', result: ['1', '2', '3', '4', '5']);
+      check(parser).parse('12345').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['1', '2', '3', '4', '5']);
     });
     test('reference unsupported methods', () {
       final reference = ref0(grammarDefinition.start);
@@ -423,39 +456,42 @@ void main() {
     });
     test('grammar', () {
       final parser = grammarDefinition.build();
-      check(parser).parseSuccess('1,2', result: ['1', ',', '2']);
-      check(parser).parseSuccess(
-        '1,2,3',
-        result: [
+      check(parser).parse('1,2').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['1', ',', '2']);
+      check(parser).parse('1,2,3').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '1',
           ',',
           ['2', ',', '3'],
-        ],
-      );
+        ]);
     });
     test('parser', () {
       final parser = parserDefinition.build();
-      check(parser).parseSuccess('1,2', result: [1, ',', 2]);
-      check(parser).parseSuccess(
-        '1,2,3',
-        result: [
+      check(parser).parse('1,2').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([1, ',', 2]);
+      check(parser).parse('1,2,3').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           1,
           ',',
           [2, ',', 3],
-        ],
-      );
+        ]);
     });
     test('token', () {
       final parser = tokenDefinition.build();
-      check(parser).parseSuccess('1, 2', result: ['1', ',', '2']);
-      check(parser).parseSuccess(
-        '1, 2, 3',
-        result: [
+      check(parser).parse('1, 2').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['1', ',', '2']);
+      check(parser).parse('1, 2, 3').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           '1',
           ',',
           ['2', ',', '3'],
-        ],
-      );
+        ]);
     });
     test('direct recursion', () {
       check(
@@ -484,35 +520,35 @@ void main() {
     test('lambda example', () {
       final definition = LambdaGrammarDefinition();
       final parser = definition.build();
-      check(parser).parseSuccess('x');
-      check(parser).parseSuccess('xy');
-      check(parser).parseSuccess('x12');
-      check(parser).parseSuccess('\\x.y');
-      check(parser).parseSuccess('\\x.\\y.z');
-      check(parser).parseSuccess('(x x)');
-      check(parser).parseSuccess('(x y)');
-      check(parser).parseSuccess('(x (y z))');
-      check(parser).parseSuccess('((x y) z)');
+      check(parser).parse('x').isSuccess.isAtEnd;
+      check(parser).parse('xy').isSuccess.isAtEnd;
+      check(parser).parse('x12').isSuccess.isAtEnd;
+      check(parser).parse('\\x.y').isSuccess.isAtEnd;
+      check(parser).parse('\\x.\\y.z').isSuccess.isAtEnd;
+      check(parser).parse('(x x)').isSuccess.isAtEnd;
+      check(parser).parse('(x y)').isSuccess.isAtEnd;
+      check(parser).parse('(x (y z))').isSuccess.isAtEnd;
+      check(parser).parse('((x y) z)').isSuccess.isAtEnd;
     });
     test('expression example', () {
       final definition = ExpressionGrammarDefinition();
       final parser = definition.build();
-      check(parser).parseSuccess('1');
-      check(parser).parseSuccess('12');
-      check(parser).parseSuccess('1.23');
-      check(parser).parseSuccess('-12.3');
-      check(parser).parseSuccess('1 + 2');
-      check(parser).parseSuccess('1 + 2 + 3');
-      check(parser).parseSuccess('1 - 2');
-      check(parser).parseSuccess('1 - 2 - 3');
-      check(parser).parseSuccess('1 * 2');
-      check(parser).parseSuccess('1 * 2 * 3');
-      check(parser).parseSuccess('1 / 2');
-      check(parser).parseSuccess('1 / 2 / 3');
-      check(parser).parseSuccess('1 ^ 2');
-      check(parser).parseSuccess('1 ^ 2 ^ 3');
-      check(parser).parseSuccess('1 + (2 * 3)');
-      check(parser).parseSuccess('(1 + 2) * 3');
+      check(parser).parse('1').isSuccess.isAtEnd;
+      check(parser).parse('12').isSuccess.isAtEnd;
+      check(parser).parse('1.23').isSuccess.isAtEnd;
+      check(parser).parse('-12.3').isSuccess.isAtEnd;
+      check(parser).parse('1 + 2').isSuccess.isAtEnd;
+      check(parser).parse('1 + 2 + 3').isSuccess.isAtEnd;
+      check(parser).parse('1 - 2').isSuccess.isAtEnd;
+      check(parser).parse('1 - 2 - 3').isSuccess.isAtEnd;
+      check(parser).parse('1 * 2').isSuccess.isAtEnd;
+      check(parser).parse('1 * 2 * 3').isSuccess.isAtEnd;
+      check(parser).parse('1 / 2').isSuccess.isAtEnd;
+      check(parser).parse('1 / 2 / 3').isSuccess.isAtEnd;
+      check(parser).parse('1 ^ 2').isSuccess.isAtEnd;
+      check(parser).parse('1 ^ 2 ^ 3').isSuccess.isAtEnd;
+      check(parser).parse('1 + (2 * 3)').isSuccess.isAtEnd;
+      check(parser).parse('(1 + 2) * 3').isSuccess.isAtEnd;
     });
   });
 }

@@ -97,15 +97,27 @@ class AssignmentGrammar extends GrammarDefinition {
 void main() {
   test('flatten().trim()', () {
     final parser = word().plus().flatten().trim();
-    check(parser).parseSuccess('ab1', result: 'ab1');
-    check(parser).parseSuccess(' ab1 ', result: 'ab1');
-    check(parser).parseSuccess('  ab1  ', result: 'ab1');
+    check(parser).parse('ab1').isSuccess
+      ..isAtEnd
+      ..value.equals('ab1');
+    check(parser).parse(' ab1 ').isSuccess
+      ..isAtEnd
+      ..value.equals('ab1');
+    check(parser).parse('  ab1  ').isSuccess
+      ..isAtEnd
+      ..value.equals('ab1');
   });
   test('trim().flatten()', () {
     final parser = word().plus().trim().flatten();
-    check(parser).parseSuccess('ab1', result: 'ab1');
-    check(parser).parseSuccess(' ab1 ', result: ' ab1 ');
-    check(parser).parseSuccess('  ab1  ', result: '  ab1  ');
+    check(parser).parse('ab1').isSuccess
+      ..isAtEnd
+      ..value.equals('ab1');
+    check(parser).parse(' ab1 ').isSuccess
+      ..isAtEnd
+      ..value.equals(' ab1 ');
+    check(parser).parse('  ab1  ').isSuccess
+      ..isAtEnd
+      ..value.equals('  ab1  ');
   });
   test('parse padded and limited number', () {
     final parser = digit().repeat(2).flatten().callCC<String>((
@@ -119,11 +131,21 @@ void main() {
         return result;
       }
     });
-    check(parser).parseSuccess('00', result: '00');
-    check(parser).parseSuccess('24', result: '24');
-    check(parser).parseSuccess('31', result: '31');
-    check(parser).parseFailure('32', message: '00-31 expected');
-    check(parser).parseFailure('3', position: 1, message: 'digit expected');
+    check(parser).parse('00').isSuccess
+      ..isAtEnd
+      ..value.equals('00');
+    check(parser).parse('24').isSuccess
+      ..isAtEnd
+      ..value.equals('24');
+    check(parser).parse('31').isSuccess
+      ..isAtEnd
+      ..value.equals('31');
+    check(parser).parse('32').isFailure
+      ..isAtStart
+      ..message.equals('00-31 expected');
+    check(parser).parse('3').isFailure
+      ..position.equals(1)
+      ..message.equals('digit expected');
   });
   group('date format parser', () {
     final day = 'dd'.toParser().map(
@@ -166,22 +188,39 @@ void main() {
 
     test('iso', () {
       final date = format.parse('yyyy-mm-dd').value;
-      check(date).parseSuccess('1980-06-11', result: DateTime(1980, 6, 11));
-      check(date).parseSuccess('1982-08-24', result: DateTime(1982, 8, 24));
-      check(date)
-          .parseFailure('1984.10.31', position: 4, message: '"-" expected');
+      check(date).parse('1980-06-11').isSuccess
+        ..isAtEnd
+        ..value.equals(DateTime(1980, 6, 11));
+      check(date).parse('1982-08-24').isSuccess
+        ..isAtEnd
+        ..value.equals(DateTime(1982, 8, 24));
+      check(date).parse('1984.10.31').isFailure
+        ..position.equals(4)
+        ..message.equals('"-" expected');
     });
     test('europe', () {
       final date = format.parse('dd.mm.yyyy').value;
-      check(date).parseSuccess('11.06.1980', result: DateTime(1980, 6, 11));
-      check(date).parseSuccess('24.08.1982', result: DateTime(1982, 8, 24));
-      check(date).parseFailure('1984', position: 2, message: '"." expected');
+      check(date).parse('11.06.1980').isSuccess
+        ..isAtEnd
+        ..value.equals(DateTime(1980, 6, 11));
+      check(date).parse('24.08.1982').isSuccess
+        ..isAtEnd
+        ..value.equals(DateTime(1982, 8, 24));
+      check(date).parse('1984').isFailure
+        ..position.equals(2)
+        ..message.equals('"." expected');
     });
     test('us', () {
       final date = format.parse('mm/dd/yyyy').value;
-      check(date).parseSuccess('06/11/1980', result: DateTime(1980, 6, 11));
-      check(date).parseSuccess('08/24/1982', result: DateTime(1982, 8, 24));
-      check(date).parseFailure('Hello', message: 'digit expected');
+      check(date).parse('06/11/1980').isSuccess
+        ..isAtEnd
+        ..value.equals(DateTime(1980, 6, 11));
+      check(date).parse('08/24/1982').isSuccess
+        ..isAtEnd
+        ..value.equals(DateTime(1982, 8, 24));
+      check(date).parse('Hello').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
     });
   });
   test('stackoverflow.com/questions/64670722', () {
@@ -194,11 +233,21 @@ void main() {
       ].toSequenceParser().pick(1);
       return parser.parseOn(context);
     });
-    check(delimited).parseSuccess('"hello"', result: 'hello');
-    check(delimited).parseSuccess('/hello/', result: 'hello');
-    check(delimited).parseSuccess(',hello,', result: 'hello');
-    check(delimited).parseSuccess('xhellox', result: 'hello');
-    check(delimited).parseFailure('abc', position: 3, message: '"a" expected');
+    check(delimited).parse('"hello"').isSuccess
+      ..isAtEnd
+      ..value.equals('hello');
+    check(delimited).parse('/hello/').isSuccess
+      ..isAtEnd
+      ..value.equals('hello');
+    check(delimited).parse(',hello,').isSuccess
+      ..isAtEnd
+      ..value.equals('hello');
+    check(delimited).parse('xhellox').isSuccess
+      ..isAtEnd
+      ..value.equals('hello');
+    check(delimited).parse('abc').isFailure
+      ..position.equals(3)
+      ..message.equals('"a" expected');
   });
   test('function evaluator', () {
     final builder = ExpressionBuilder<Evaluator>();
@@ -273,11 +322,21 @@ void main() {
     check(negExpPower(2)).equals(pow(2, -4));
   });
   test('stackoverflow.com/q/67617000/82303', () {
-    check(nestedParser).parseSuccess('()', result: '()');
-    check(nestedParser).parseSuccess('(a)', result: '(a)');
-    check(nestedParser).parseSuccess('(a()b)', result: '(a()b)');
-    check(nestedParser).parseSuccess('(a(b)c)', result: '(a(b)c)');
-    check(nestedParser).parseSuccess('(a()b(cd))', result: '(a()b(cd))');
+    check(nestedParser).parse('()').isSuccess
+      ..isAtEnd
+      ..value.equals('()');
+    check(nestedParser).parse('(a)').isSuccess
+      ..isAtEnd
+      ..value.equals('(a)');
+    check(nestedParser).parse('(a()b)').isSuccess
+      ..isAtEnd
+      ..value.equals('(a()b)');
+    check(nestedParser).parse('(a(b)c)').isSuccess
+      ..isAtEnd
+      ..value.equals('(a(b)c)');
+    check(nestedParser).parse('(a()b(cd))').isSuccess
+      ..isAtEnd
+      ..value.equals('(a()b(cd))');
   });
   group('github.com/petitparser/dart-petitparser/issues/109', () {
     // The digit defines how many characters are read by the data parser.
@@ -351,24 +410,48 @@ void main() {
           return result;
         }
       });
-      check(parser).parseSuccess('11', result: ['1', '1']);
-      check(parser).parseSuccess('22', result: ['2', '2']);
-      check(parser).parseSuccess('33', result: ['3', '3']);
-      check(parser).parseFailure('1', position: 1, message: 'digit expected');
-      check(parser).parseFailure('12', message: 'values do not match');
-      check(parser).parseFailure('21', message: 'values do not match');
+      check(parser).parse('11').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['1', '1']);
+      check(parser).parse('22').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['2', '2']);
+      check(parser).parse('33').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['3', '3']);
+      check(parser).parse('1').isFailure
+        ..position.equals(1)
+        ..message.equals('digit expected');
+      check(parser).parse('12').isFailure
+        ..isAtStart
+        ..message.equals('values do not match');
+      check(parser).parse('21').isFailure
+        ..isAtStart
+        ..message.equals('values do not match');
     });
     test('where', () {
       final parser = inner.where(
         (value) => value[0] == value[1],
         factory: (context, success) => context.failure('values do not match'),
       );
-      check(parser).parseSuccess('11', result: ['1', '1']);
-      check(parser).parseSuccess('22', result: ['2', '2']);
-      check(parser).parseSuccess('33', result: ['3', '3']);
-      check(parser).parseFailure('1', position: 1, message: 'digit expected');
-      check(parser).parseFailure('12', message: 'values do not match');
-      check(parser).parseFailure('21', message: 'values do not match');
+      check(parser).parse('11').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['1', '1']);
+      check(parser).parse('22').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['2', '2']);
+      check(parser).parse('33').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['3', '3']);
+      check(parser).parse('1').isFailure
+        ..position.equals(1)
+        ..message.equals('digit expected');
+      check(parser).parse('12').isFailure
+        ..isAtStart
+        ..message.equals('values do not match');
+      check(parser).parse('21').isFailure
+        ..isAtStart
+        ..message.equals('values do not match');
     });
   });
   test('github.com/petitparser/dart-petitparser/issues/121', () {
@@ -377,25 +460,31 @@ void main() {
                 (letter() | digit() | anyOf('_- ()')).star() &
                 char('.').not(message: 'end of id expected'))
             .flatten();
-    check(parser).parseSuccess('foo', result: 'foo');
-    check(parser)
-        .parseFailure('foo.1', message: 'end of id expected', position: 3);
+    check(parser).parse('foo').isSuccess
+      ..isAtEnd
+      ..value.equals('foo');
+    check(parser).parse('foo.1').isFailure
+      ..position.equals(3)
+      ..message.equals('end of id expected');
   });
   test('github.com/petitparser/dart-petitparser/issues/126', () {
     final parser = ParensGrammar().build();
-    check(parser).parseSuccess('', result: null);
-    check(parser).parseSuccess('()', result: ['(', null, ')']);
-    check(parser).parseSuccess(
-      '(())',
-      result: [
+    check(parser).parse('').isSuccess
+      ..isAtEnd
+      ..value.isNull;
+    check(parser).parse('()').isSuccess
+      ..isAtEnd
+      ..value.isA<Iterable<Object?>>().deepEquals(['(', null, ')']);
+    check(parser).parse('(())').isSuccess
+      ..isAtEnd
+      ..value.isA<Iterable<Object?>>().deepEquals([
         '(',
         ['(', null, ')'],
         ')',
-      ],
-    );
-    check(parser).parseSuccess(
-      '((()))',
-      result: [
+      ]);
+    check(parser).parse('((()))').isSuccess
+      ..isAtEnd
+      ..value.isA<Iterable<Object?>>().deepEquals([
         '(',
         [
           '(',
@@ -403,44 +492,40 @@ void main() {
           ')',
         ],
         ')',
-      ],
-    );
+      ]);
   });
   group('stackoverflow.com/questions/73260748', () {
     test('Case 1', () {
       final parser = resolve(NestedGrammar1().start());
-      check(parser).parseSuccess(
-        '(0)',
-        result: [
+      check(parser).parse('(0)').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           "'(' (nestedTerm)",
           "'0' (singleCharacter)",
           "')' (nestedTerm)",
-        ],
-      );
+        ]);
     });
     test('Case 2', () {
       final parser = resolve(NestedGrammar2().start());
-      check(parser).parseSuccess(
-        '(0)',
-        result: [
+      check(parser).parse('(0)').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           "'(' (singleCharacter)",
           "'0' (singleCharacter)",
           "')' (singleCharacter)",
-        ],
-      );
+        ]);
     });
     test('Case 3', () {
       final parser = resolve(NestedGrammar3().start());
-      check(parser).parseSuccess(
-        '(0)',
-        result: [
+      check(parser).parse('(0)').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals([
           [
             "'(' (nestedTerm)",
             ["'0' (singleCharacter)"],
             "')' (nestedTerm)",
           ],
-        ],
-      );
+        ]);
     });
   });
   group('stackoverflow.com/questions/75278583', () {
@@ -514,35 +599,40 @@ void main() {
       ..left(string('||').trim(), (a, op, b) => ['||', a, b]);
     final parser = builder.build().end();
     test('success', () {
-      check(parser).parseSuccess('S|69|L', result: 'S|69|L');
-      check(parser).parseSuccess('(S|69|L)', result: 'S|69|L');
-      check(parser)
-          .parseSuccess('S|69|L && S|69|R', result: ['&&', 'S|69|L', 'S|69|R']);
-      check(parser)
-          .parseSuccess('S|69|L || S|69|R', result: ['||', 'S|69|L', 'S|69|R']);
+      check(parser).parse('S|69|L').isSuccess
+        ..isAtEnd
+        ..value.equals('S|69|L');
+      check(parser).parse('(S|69|L)').isSuccess
+        ..isAtEnd
+        ..value.equals('S|69|L');
+      check(parser).parse('S|69|L && S|69|R').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['&&', 'S|69|L', 'S|69|R']);
+      check(parser).parse('S|69|L || S|69|R').isSuccess
+        ..isAtEnd
+        ..value.isA<Iterable<Object?>>().deepEquals(['||', 'S|69|L', 'S|69|R']);
     });
     test('value error', () {
-      check(parser)
-          .parseFailure('S|fail|L', position: 0, message: 'value expected');
-      check(parser)
-          .parseFailure('(S|fail|L)', position: 0, message: 'value expected');
-      check(parser).parseFailure(
-        'S|69|L && S|fail|R',
-        position: 7,
-        message: 'end of input expected',
-      );
-      check(parser).parseFailure(
-        'S|69|L || S|fail|R',
-        position: 7,
-        message: 'end of input expected',
-      );
+      check(parser).parse('S|fail|L').isFailure
+        ..isAtStart
+        ..message.equals('value expected');
+      check(parser).parse('(S|fail|L)').isFailure
+        ..isAtStart
+        ..message.equals('value expected');
+      check(parser).parse('S|69|L && S|fail|R').isFailure
+        ..position.equals(7)
+        ..message.equals('end of input expected');
+      check(parser).parse('S|69|L || S|fail|R').isFailure
+        ..position.equals(7)
+        ..message.equals('end of input expected');
     });
     test('other error', () {
-      check(parser)
-          .parseFailure('(S|69|L', position: 0, message: 'value expected');
-      check(
-        parser,
-      ).parseFailure('S|69|L &', position: 7, message: 'end of input expected');
+      check(parser).parse('(S|69|L').isFailure
+        ..isAtStart
+        ..message.equals('value expected');
+      check(parser).parse('S|69|L &').isFailure
+        ..position.equals(7)
+        ..message.equals('end of input expected');
     });
   });
   group('github.com/petitparser/dart-petitparser/issues/145', () {
@@ -581,12 +671,14 @@ void main() {
     test('laughing emoji', () {
       const input = '\u{1f606}';
       check(input).length.equals(2);
-      check(surrogatePair).parseSuccess(input, result: '😆');
+      check(surrogatePair).parse(input).isSuccess
+        ..isAtEnd
+        ..value.equals('😆');
     });
     test('heart character', () {
       const input = '\u2665';
       check(input).length.equals(1);
-      check(surrogatePair).parseFailure(input);
+      check(surrogatePair).parse(input).isFailure.isAtStart;
     });
   });
   group('github.com/petitparser/dart-petitparser/issues/155', () {
@@ -601,68 +693,92 @@ void main() {
     test('reference', () {
       final parser = resolve(reference());
       check(linter(parser))
-          .matchesInOrder([isLinterIssue(title: 'Character repeater')]);
+          .matchesInOrder([.it()..title.equals('Character repeater')]);
     });
     test('reference (optimized)', () {
       final parser = optimize(resolve(reference()));
       check(linter(parser)).isEmpty;
-      check(parser.isEqualTo(direct())).isTrue;
+      check(parser).isDeepEqualTo(direct());
     });
   });
   test('github.com/petitparser/dart-petitparser/issues/158', () {
     final extended = pattern('À-ÿ');
-    check(extended).parseSuccess('ä', result: 'ä');
-    check(extended).parseSuccess('ï', result: 'ï');
+    check(extended).parse('ä').isSuccess
+      ..isAtEnd
+      ..value.equals('ä');
+    check(extended).parse('ï').isSuccess
+      ..isAtEnd
+      ..value.equals('ï');
   });
   group('github.com/petitparser/dart-petitparser/issues/162', () {
     final uppercase = char('A').plus().map((_) => 'success');
     final anycase = char('A', ignoreCase: true).plus().map((_) => 'fallback');
     test('question', () {
       final parser = [uppercase, anycase].toChoiceParser().end();
-      check(parser).parseSuccess('AAAA', result: 'success');
-      check(parser).parseSuccess('aaaAAaaa', result: 'fallback');
-      check(
-        parser,
-      ).parseFailure('AAaaAA', position: 2, message: 'end of input expected');
+      check(parser).parse('AAAA').isSuccess
+        ..isAtEnd
+        ..value.equals('success');
+      check(parser).parse('aaaAAaaa').isSuccess
+        ..isAtEnd
+        ..value.equals('fallback');
+      check(parser).parse('AAaaAA').isFailure
+        ..position.equals(2)
+        ..message.equals('end of input expected');
     });
     test('possible fix', () {
       final parser = [uppercase.end(), anycase.end()].toChoiceParser();
-      check(parser).parseSuccess('AAAA', result: 'success');
-      check(parser).parseSuccess('aaaAAaaa', result: 'fallback');
-      check(parser).parseSuccess('AAaaAA', result: 'fallback');
+      check(parser).parse('AAAA').isSuccess
+        ..isAtEnd
+        ..value.equals('success');
+      check(parser).parse('aaaAAaaa').isSuccess
+        ..isAtEnd
+        ..value.equals('fallback');
+      check(parser).parse('AAaaAA').isSuccess
+        ..isAtEnd
+        ..value.equals('fallback');
     });
     test('more general', () {
       final parser = [
         uppercase.skip(after: anycase.not()),
         anycase,
       ].toChoiceParser().end();
-      check(parser).parseSuccess('AAAA', result: 'success');
-      check(parser).parseSuccess('aaaAAaaa', result: 'fallback');
-      check(parser).parseSuccess('AAaaAA', result: 'fallback');
+      check(parser).parse('AAAA').isSuccess
+        ..isAtEnd
+        ..value.equals('success');
+      check(parser).parse('aaaAAaaa').isSuccess
+        ..isAtEnd
+        ..value.equals('fallback');
+      check(parser).parse('AAaaAA').isSuccess
+        ..isAtEnd
+        ..value.equals('fallback');
     });
   });
   group('https://stackoverflow.com/questions/78078779', () {
     test('How to consume only as long as another parser accepts?', () {
       final parser = digit().plusLazy(digit().repeat(3).not());
-      check(parser).parseSuccess('123', result: ['1'], position: 1);
-      check(parser).parseSuccess('1234', result: ['1', '2'], position: 2);
+      check(parser).parse('123').isSuccess
+        ..position.equals(1)
+        ..value.deepEquals(['1']);
+      check(parser).parse('1234').isSuccess
+        ..position.equals(2)
+        ..value.deepEquals(['1', '2']);
     });
     test('How to recognize a list of items with optional delimiters?', () {
       final parser = digit().plusSeparated(char(',').optional());
-      check(parser).parseSuccess(
-        '1,2,3',
-        result: isSeparatedList<String, String?>(
-          elements: ['1', '2', '3'],
-          separators: [',', ','],
-        ),
-      );
-      check(parser).parseSuccess(
-        '12,3',
-        result: isSeparatedList<String, String?>(
-          elements: ['1', '2', '3'],
-          separators: [null, ','],
-        ),
-      );
+      check(parser).parse('1,2,3').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2', '3'])
+            ..separators.deepEquals([',', ',']),
+        );
+      check(parser).parse('12,3').isSuccess
+        ..isAtEnd
+        ..value.which(
+          .it()
+            ..elements.deepEquals(['1', '2', '3'])
+            ..separators.deepEquals([null, ',']),
+        );
     });
   });
   group('https://stackoverflow.com/questions/78701485', () {
@@ -670,9 +786,10 @@ void main() {
     final number = wholeNumber.plus() & char('.').optional() & wholeNumber;
     test('original', () {
       final parser = char('(') & number & char(')');
-      check(parser).parseSuccess('(0.53)');
-      check(parser)
-          .parseFailure('(0.53,00)', position: 5, message: '")" expected');
+      check(parser).parse('(0.53)').isSuccess.isAtEnd;
+      check(parser).parse('(0.53,00)').isFailure
+        ..position.equals(5)
+        ..message.equals('")" expected');
     });
     test('modified', () {
       final parser =
@@ -680,9 +797,10 @@ void main() {
           number &
           char(',').not(message: 'remove comma') &
           char(')');
-      check(parser).parseSuccess('(0.53)');
-      check(parser)
-          .parseFailure('(0.53,00)', position: 5, message: 'remove comma');
+      check(parser).parse('(0.53)').isSuccess.isAtEnd;
+      check(parser).parse('(0.53,00)').isFailure
+        ..position.equals(5)
+        ..message.equals('remove comma');
     });
   });
   group('github.com/petitparser/dart-petitparser/discussions/177', () {
@@ -694,11 +812,11 @@ void main() {
             .toChoiceParser()
             .parseOn(context),
       );
-      check(parser).parseSuccess('first');
-      check(parser).parseSuccess('second');
-      check(parser).parseFailure('third');
+      check(parser).parse('first').isSuccess.isAtEnd;
+      check(parser).parse('second').isSuccess.isAtEnd;
+      check(parser).parse('third').isFailure.isAtStart;
       variables.add('third');
-      check(parser).parseSuccess('third');
+      check(parser).parse('third').isSuccess.isAtEnd;
     });
   });
   group('github.com/petitparser/dart-petitparser/issues/80', () {
@@ -713,34 +831,48 @@ void main() {
           0x10000,
     );
     test('en.wikipedia.org/wiki/UTF-16#Examples', () {
-      check(decodedSurrogatePair).parseSuccess('\u{10437}', result: 0x10437);
-      check(decodedSurrogatePair).parseSuccess('\u{24B62}', result: 0x24B62);
+      check(decodedSurrogatePair).parse('\u{10437}').isSuccess
+        ..isAtEnd
+        ..value.equals(0x10437);
+      check(decodedSurrogatePair).parse('\u{24B62}').isSuccess
+        ..isAtEnd
+        ..value.equals(0x24B62);
     });
     test('#issuecomment-2510905396', () {
       final parser = decodedSurrogatePair.where(
         (value) => 0x20000 <= value && value <= 0x2FFFF,
       );
-      check(parser).parseSuccess('\u{20000}', result: 0x20000);
-      check(parser).parseSuccess('\u{2abcd}', result: 0x2abcd);
-      check(parser).parseSuccess('\u{2FFFF}', result: 0x2FFFF);
+      check(parser).parse('\u{20000}').isSuccess
+        ..isAtEnd
+        ..value.equals(0x20000);
+      check(parser).parse('\u{2abcd}').isSuccess
+        ..isAtEnd
+        ..value.equals(0x2abcd);
+      check(parser).parse('\u{2FFFF}').isSuccess
+        ..isAtEnd
+        ..value.equals(0x2FFFF);
     });
   });
   group('github.com/petitparser/dart-petitparser/issues/184', () {
     final parser = ProtobufGrammar().build();
     test('valid', () {
-      check(parser.parse(' ')).isSuccess();
-      check(parser.parse('message foo {} ')).isSuccess();
-      check(parser.parse('message foo {} message bar {} ')).isSuccess();
+      check(parser.parse(' ')).isSuccess.isAtEnd;
+      check(parser.parse('message foo {} ')).isSuccess.isAtEnd;
+      check(parser.parse('message foo {} message bar {} ')).isSuccess.isAtEnd;
     });
     test('invalid', () {
-      check(parser.parse('message '))
-          .isFailure(message: 'identifier expected', position: 8);
-      check(parser.parse('message 123'))
-          .isFailure(message: 'identifier expected', position: 8);
-      check(parser.parse('message Empty'))
-          .isFailure(message: '"{" expected', position: 13);
-      check(parser.parse('message Empty {'))
-          .isFailure(message: '"}" expected', position: 15);
+      check(parser.parse('message ')).isFailure
+        ..position.equals(8)
+        ..message.equals('identifier expected');
+      check(parser.parse('message 123')).isFailure
+        ..position.equals(8)
+        ..message.equals('identifier expected');
+      check(parser.parse('message Empty')).isFailure
+        ..position.equals(13)
+        ..message.equals('"{" expected');
+      check(parser.parse('message Empty {')).isFailure
+        ..position.equals(15)
+        ..message.equals('"}" expected');
     });
   });
   group('github.com/petitparser/dart-petitparser/issues/191', () {
@@ -748,11 +880,21 @@ void main() {
       final zero = '0'.toParser();
       final one = '1'.toParser();
       final parser = [seq2(zero, one), one].toChoiceParser().star().flatten();
-      check(parser).parseSuccess('1', result: '1');
-      check(parser).parseSuccess('01', result: '01');
-      check(parser).parseSuccess('11', result: '11');
-      check(parser).parseSuccess('011', result: '011');
-      check(parser).parseSuccess('0101', result: '0101');
+      check(parser).parse('1').isSuccess
+        ..isAtEnd
+        ..value.equals('1');
+      check(parser).parse('01').isSuccess
+        ..isAtEnd
+        ..value.equals('01');
+      check(parser).parse('11').isSuccess
+        ..isAtEnd
+        ..value.equals('11');
+      check(parser).parse('011').isSuccess
+        ..isAtEnd
+        ..value.equals('011');
+      check(parser).parse('0101').isSuccess
+        ..isAtEnd
+        ..value.equals('0101');
     });
     test('general', () {
       final zero = '0'.toParser();
@@ -772,44 +914,54 @@ void main() {
           })
           .star()
           .flatten();
-      check(parser).parseSuccess('1', result: '1');
-      check(parser).parseSuccess('01', result: '01');
-      check(parser).parseSuccess('11', result: '11');
-      check(parser).parseSuccess('011', result: '011');
-      check(parser).parseSuccess('0101', result: '0101');
+      check(parser).parse('1').isSuccess
+        ..isAtEnd
+        ..value.equals('1');
+      check(parser).parse('01').isSuccess
+        ..isAtEnd
+        ..value.equals('01');
+      check(parser).parse('11').isSuccess
+        ..isAtEnd
+        ..value.equals('11');
+      check(parser).parse('011').isSuccess
+        ..isAtEnd
+        ..value.equals('011');
+      check(parser).parse('0101').isSuccess
+        ..isAtEnd
+        ..value.equals('0101');
     });
   });
   group('github.com/petitparser/dart-petitparser/issues/193', () {
     final parser = AssignmentGrammar().build();
     test('number', () {
-      check(parser).parseSuccess('1');
+      check(parser).parse('1').isSuccess.isAtEnd;
     });
     test('variable', () {
-      check(parser).parseSuccess('a');
-      check(parser).parseSuccess('a[1]');
-      check(parser).parseSuccess('a[1+2]');
-      check(parser).parseSuccess('a[1][2]');
+      check(parser).parse('a').isSuccess.isAtEnd;
+      check(parser).parse('a[1]').isSuccess.isAtEnd;
+      check(parser).parse('a[1+2]').isSuccess.isAtEnd;
+      check(parser).parse('a[1][2]').isSuccess.isAtEnd;
     });
     test('array', () {
-      check(parser).parseSuccess('[]');
-      check(parser).parseSuccess('[1]');
-      check(parser).parseSuccess('[1,2]');
+      check(parser).parse('[]').isSuccess.isAtEnd;
+      check(parser).parse('[1]').isSuccess.isAtEnd;
+      check(parser).parse('[1,2]').isSuccess.isAtEnd;
     });
     test('addition', () {
-      check(parser).parseSuccess('1+2');
-      check(parser).parseSuccess('1+2+3');
+      check(parser).parse('1+2').isSuccess.isAtEnd;
+      check(parser).parse('1+2+3').isSuccess.isAtEnd;
     });
     test('assignment', () {
-      check(parser).parseSuccess('a=1');
-      check(parser).parseSuccess('a=2+3');
-      check(parser).parseSuccess('a[1]=2');
-      check(parser).parseSuccess('a[1][2+3]=4');
-      check(parser).parseSuccess('a[1]=[2+3][4]');
+      check(parser).parse('a=1').isSuccess.isAtEnd;
+      check(parser).parse('a=2+3').isSuccess.isAtEnd;
+      check(parser).parse('a[1]=2').isSuccess.isAtEnd;
+      check(parser).parse('a[1][2+3]=4').isSuccess.isAtEnd;
+      check(parser).parse('a[1]=[2+3][4]').isSuccess.isAtEnd;
     });
     test('examples', () {
-      check(parser).parseSuccess('a[0]');
-      check(parser).parseSuccess('a[0][0]');
-      check(parser).parseSuccess('[1,2,3][0]+[[1,2],1][0][0]');
+      check(parser).parse('a[0]').isSuccess.isAtEnd;
+      check(parser).parse('a[0][0]').isSuccess.isAtEnd;
+      check(parser).parse('[1,2,3][0]+[[1,2],1][0][0]').isSuccess.isAtEnd;
     });
   });
 }

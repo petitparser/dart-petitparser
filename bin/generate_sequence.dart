@@ -309,26 +309,31 @@ Future<void> generateTest() async {
       'const record = ('
       '${chars.map((each) => '\'$each\'').join(', ')});',
     );
-    out.writeln('expectParserInvariants(parser);');
+    out.writeln('checkParserInvariants(parser);');
     out.writeln('test(\'success\', () {');
-    out.writeln('check(parser).parseSuccess(\'$string\', result: record);');
     out.writeln(
-      'check(parser).parseSuccess(\'$string*\', result: record, position: $i);',
+      'check(parser).parse(\'$string\').isSuccess'
+      '..isAtEnd'
+      '..value.equals(record);',
+    );
+    out.writeln(
+      'check(parser).parse(\'$string*\').isSuccess'
+      '..position.equals($i)'
+      '..value.equals(record);',
     );
     out.writeln('});');
     for (var j = 0; j < i; j++) {
+      final positionCheck = j == 0 ? '..isAtStart' : '..position.equals($j)';
       out.writeln('test(\'failure at $j\', () {');
       out.writeln(
-        'check(parser).parseFailure(\''
-        '${string.substring(0, j)}\', '
-        'message: \'"${chars[j]}" expected\', '
-        'position: $j);',
+        'check(parser).parse(\'${string.substring(0, j)}\').isFailure'
+        '$positionCheck'
+        '..message.equals(\'"${chars[j]}" expected\');',
       );
       out.writeln(
-        'check(parser).parseFailure(\''
-        '${string.substring(0, j)}*\', '
-        'message: \'"${chars[j]}" expected\', '
-        'position: $j);',
+        'check(parser).parse(\'${string.substring(0, j)}*\').isFailure'
+        '$positionCheck'
+        '..message.equals(\'"${chars[j]}" expected\');',
       );
       out.writeln('});');
     }
@@ -355,28 +360,31 @@ Future<void> generateTest() async {
       '.map$i((${chars.join(', ')}) => '
       '\'${chars.map((each) => '\$$each').join()}\');',
     );
-    out.writeln('expectParserInvariants(parser);');
+    out.writeln('checkParserInvariants(parser);');
     out.writeln('test(\'success\', () {');
     out.writeln(
-      'check(parser).parseSuccess(\'$string\', result: \'$string\');',
+      'check(parser).parse(\'$string\').isSuccess'
+      '..isAtEnd'
+      '..value.equals(\'$string\');',
     );
     out.writeln(
-      'check(parser).parseSuccess(\'$string*\', result: \'$string\', position: $i);',
+      'check(parser).parse(\'$string*\').isSuccess'
+      '..position.equals($i)'
+      '..value.equals(\'$string\');',
     );
     out.writeln('});');
     for (var j = 0; j < i; j++) {
+      final positionCheck = j == 0 ? '..isAtStart' : '..position.equals($j)';
       out.writeln('test(\'failure at $j\', () {');
       out.writeln(
-        'check(parser).parseFailure(\''
-        '${string.substring(0, j)}\', '
-        'message: \'"${chars[j]}" expected\', '
-        'position: $j);',
+        'check(parser).parse(\'${string.substring(0, j)}\').isFailure'
+        '$positionCheck'
+        '..message.equals(\'"${chars[j]}" expected\');',
       );
       out.writeln(
-        'check(parser).parseFailure(\''
-        '${string.substring(0, j)}*\', '
-        'message: \'"${chars[j]}" expected\', '
-        'position: $j);',
+        'check(parser).parse(\'${string.substring(0, j)}*\').isFailure'
+        '$positionCheck'
+        '..message.equals(\'"${chars[j]}" expected\');',
       );
       out.writeln('});');
     }

@@ -7,50 +7,71 @@ import 'utils/checks.dart';
 
 void main() {
   group('cast', () {
-    expectParserInvariants(any().cast<String>());
+    checkParserInvariants(any().cast<String>());
     test('default', () {
       final parser = digit().map(int.parse).cast<num>();
-      check(parser).parseSuccess('1', result: 1);
-      check(parser).parseFailure('a', message: 'digit expected');
+      check(parser).parse('1').isSuccess
+        ..isAtEnd
+        ..value.equals(1);
+      check(parser).parse('a').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
     });
   });
   group('castList', () {
-    expectParserInvariants(any().star().castList<String>());
+    checkParserInvariants(any().star().castList<String>());
     test('default', () {
       final parser = digit().map(int.parse).repeat(3).castList<num>();
-      check(parser).parseSuccess('123', result: <num>[1, 2, 3]);
-      check(parser).parseFailure('abc', position: 0, message: 'digit expected');
+      check(parser).parse('123').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(<num>[1, 2, 3]);
+      check(parser).parse('abc').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
     });
   });
   group('constant', () {
     final parser = digit().constant(42);
-    expectParserInvariants(parser);
+    checkParserInvariants(parser);
     test('default', () {
-      check(parser).parseSuccess('1', result: 42);
-      check(parser).parseFailure('a', message: 'digit expected');
+      check(parser).parse('1').isSuccess
+        ..isAtEnd
+        ..value.equals(42);
+      check(parser).parse('a').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
       final same = digit().constant(42);
       final different = digit().constant(43);
-      check(parser.isEqualTo(same)).isTrue;
-      check(parser.isEqualTo(different)).isFalse;
+      check(parser)
+        ..isDeepEqualTo(same)
+        ..not(.it()..isDeepEqualTo(different));
     });
   });
   group('continuation', () {
-    expectParserInvariants(
+    checkParserInvariants(
       any().callCC<String>((continuation, context) => continuation(context)),
     );
     test('delegation', () {
       final parser = digit().callCC<String>(
         (continuation, context) => continuation(context),
       );
-      check(parser).parseSuccess('1', result: '1');
-      check(parser).parseFailure('a', message: 'digit expected');
+      check(parser).parse('1').isSuccess
+        ..isAtEnd
+        ..value.equals('1');
+      check(parser).parse('a').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
     });
     test('diversion', () {
       final parser = digit().callCC<String>(
         (continuation, context) => letter().parseOn(context),
       );
-      check(parser).parseSuccess('a', result: 'a');
-      check(parser).parseFailure('1', message: 'letter expected');
+      check(parser).parse('a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('1').isFailure
+        ..isAtStart
+        ..message.equals('letter expected');
     });
     test('resume', () {
       final continuations = <ContinuationFunction<Object>>[];
@@ -62,28 +83,36 @@ void main() {
         return context.failure('Abort');
       });
       // execute the parser twice to collect the continuations
-      check(parser.parse('1')).isFailure();
-      check(parser.parse('a')).isFailure();
+      check(parser.parse('1')).isFailure.isAtStart;
+      check(parser.parse('a')).isFailure.isAtStart;
       // later we can execute the captured continuations
-      check(continuations[0](contexts[0])).isSuccess();
-      check(continuations[1](contexts[1])).isFailure();
+      check(continuations[0](contexts[0])).isSuccess.isAtEnd;
+      check(continuations[1](contexts[1])).isFailure.isAtStart;
       // of course the continuations can be resumed multiple times
-      check(continuations[0](contexts[0])).isSuccess();
-      check(continuations[1](contexts[1])).isFailure();
+      check(continuations[0](contexts[0])).isSuccess.isAtEnd;
+      check(continuations[1](contexts[1])).isFailure.isAtStart;
     });
     test('success', () {
       final parser = digit().callCC<String>(
         (continuation, context) => context.success('success'),
       );
-      check(parser).parseSuccess('1', result: 'success', position: 0);
-      check(parser).parseSuccess('a', result: 'success', position: 0);
+      check(parser).parse('1').isSuccess
+        ..isAtStart
+        ..value.equals('success');
+      check(parser).parse('a').isSuccess
+        ..isAtStart
+        ..value.equals('success');
     });
     test('failure', () {
       final parser = digit().callCC<String>(
         (continuation, context) => context.failure('failure'),
       );
-      check(parser).parseFailure('1', message: 'failure');
-      check(parser).parseFailure('a', message: 'failure');
+      check(parser).parse('1').isFailure
+        ..isAtStart
+        ..message.equals('failure');
+      check(parser).parse('a').isFailure
+        ..isAtStart
+        ..message.equals('failure');
     });
     test('equality', () {
       Result<String> h1(ContinuationFunction<String> f, Context c) => f(c);
@@ -95,28 +124,56 @@ void main() {
     });
   });
   group('flatten', () {
-    expectParserInvariants(any().flatten());
+    checkParserInvariants(any().flatten());
     test('default', () {
       final parser = digit().repeat(2, unbounded).flatten();
-      check(parser).parseFailure('', message: 'digit expected');
-      check(parser).parseFailure('a', message: 'digit expected');
-      check(parser).parseFailure('1', position: 1, message: 'digit expected');
-      check(parser).parseFailure('1a', position: 1, message: 'digit expected');
-      check(parser).parseSuccess('12', result: '12');
-      check(parser).parseSuccess('123', result: '123');
-      check(parser).parseSuccess('1234', result: '1234');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
+      check(parser).parse('a').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
+      check(parser).parse('1').isFailure
+        ..position.equals(1)
+        ..message.equals('digit expected');
+      check(parser).parse('1a').isFailure
+        ..position.equals(1)
+        ..message.equals('digit expected');
+      check(parser).parse('12').isSuccess
+        ..isAtEnd
+        ..value.equals('12');
+      check(parser).parse('123').isSuccess
+        ..isAtEnd
+        ..value.equals('123');
+      check(parser).parse('1234').isSuccess
+        ..isAtEnd
+        ..value.equals('1234');
     });
     test('with message', () {
       final parser = digit()
           .repeat(2, unbounded)
           .flatten(message: 'gimme a number');
-      check(parser).parseFailure('', message: 'gimme a number');
-      check(parser).parseFailure('a', message: 'gimme a number');
-      check(parser).parseFailure('1', message: 'gimme a number');
-      check(parser).parseFailure('1a', message: 'gimme a number');
-      check(parser).parseSuccess('12', result: '12');
-      check(parser).parseSuccess('123', result: '123');
-      check(parser).parseSuccess('1234', result: '1234');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('gimme a number');
+      check(parser).parse('a').isFailure
+        ..isAtStart
+        ..message.equals('gimme a number');
+      check(parser).parse('1').isFailure
+        ..isAtStart
+        ..message.equals('gimme a number');
+      check(parser).parse('1a').isFailure
+        ..isAtStart
+        ..message.equals('gimme a number');
+      check(parser).parse('12').isSuccess
+        ..isAtEnd
+        ..value.equals('12');
+      check(parser).parse('123').isSuccess
+        ..isAtEnd
+        ..value.equals('123');
+      check(parser).parse('1234').isSuccess
+        ..isAtEnd
+        ..value.equals('1234');
     });
     test('nested', () {
       final parser = digit()
@@ -124,9 +181,15 @@ void main() {
           .flatten()
           .plusSeparated(char(','))
           .flatten();
-      check(parser).parseSuccess('1', result: '1');
-      check(parser).parseSuccess('1,12', result: '1,12');
-      check(parser).parseSuccess('1,12,123', result: '1,12,123');
+      check(parser).parse('1').isSuccess
+        ..isAtEnd
+        ..value.equals('1');
+      check(parser).parse('1,12').isSuccess
+        ..isAtEnd
+        ..value.equals('1,12');
+      check(parser).parse('1,12,123').isSuccess
+        ..isAtEnd
+        ..value.equals('1,12,123');
     });
     test('equality', () {
       check(digit().flatten().isEqualTo(digit().flatten(message: 'num')))
@@ -137,16 +200,26 @@ void main() {
     });
   });
   group('map', () {
-    expectParserInvariants(any().map((a) => a));
+    checkParserInvariants(any().map((a) => a));
     test('default', () {
       final parser = digit().map(
         (each) => each.codeUnitAt(0) - '0'.codeUnitAt(0),
       );
-      check(parser).parseSuccess('1', result: 1);
-      check(parser).parseSuccess('4', result: 4);
-      check(parser).parseSuccess('9', result: 9);
-      check(parser).parseFailure('', message: 'digit expected');
-      check(parser).parseFailure('a', message: 'digit expected');
+      check(parser).parse('1').isSuccess
+        ..isAtEnd
+        ..value.equals(1);
+      check(parser).parse('4').isSuccess
+        ..isAtEnd
+        ..value.equals(4);
+      check(parser).parse('9').isSuccess
+        ..isAtEnd
+        ..value.equals(9);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
+      check(parser).parse('a').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
     });
     test('without side-effects', () {
       final effects = <String>[];
@@ -159,83 +232,144 @@ void main() {
       final parser = digit().map(effects.add, hasSideEffects: true);
       check(parser.fastParseOn('1', 0)).equals(1);
       check(effects).deepEquals(['1']);
-      check(parser.isEqualTo(digit().map(effects.add, hasSideEffects: false)))
-          .isFalse;
+      check(parser).not(
+        .it()..isDeepEqualTo(digit().map(effects.add, hasSideEffects: false)),
+      );
     });
   });
   group('permute', () {
-    expectParserInvariants(any().star().permute([-1, 1]));
+    checkParserInvariants(any().star().permute([-1, 1]));
     test('from start', () {
       final parser = digit().seq(letter()).permute([1, 0]);
-      check(parser).parseSuccess('1a', result: ['a', '1']);
-      check(parser).parseSuccess('2b', result: ['b', '2']);
-      check(parser).parseFailure('', message: 'digit expected');
-      check(parser).parseFailure('1', position: 1, message: 'letter expected');
-      check(parser).parseFailure('12', position: 1, message: 'letter expected');
+      check(parser).parse('1a').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['a', '1']);
+      check(parser).parse('2b').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['b', '2']);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
+      check(parser).parse('1').isFailure
+        ..position.equals(1)
+        ..message.equals('letter expected');
+      check(parser).parse('12').isFailure
+        ..position.equals(1)
+        ..message.equals('letter expected');
     });
     test('from end', () {
       final parser = digit().seq(letter()).permute([-1, 0]);
-      check(parser).parseSuccess('1a', result: ['a', '1']);
-      check(parser).parseSuccess('2b', result: ['b', '2']);
-      check(parser).parseFailure('', message: 'digit expected');
-      check(parser).parseFailure('1', position: 1, message: 'letter expected');
-      check(parser).parseFailure('12', position: 1, message: 'letter expected');
+      check(parser).parse('1a').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['a', '1']);
+      check(parser).parse('2b').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['b', '2']);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
+      check(parser).parse('1').isFailure
+        ..position.equals(1)
+        ..message.equals('letter expected');
+      check(parser).parse('12').isFailure
+        ..position.equals(1)
+        ..message.equals('letter expected');
     });
     test('repeated', () {
       final parser = digit().seq(letter()).permute([1, 1]);
-      check(parser).parseSuccess('1a', result: ['a', 'a']);
-      check(parser).parseSuccess('2b', result: ['b', 'b']);
-      check(parser).parseFailure('', message: 'digit expected');
-      check(parser).parseFailure('1', position: 1, message: 'letter expected');
-      check(parser).parseFailure('12', position: 1, message: 'letter expected');
+      check(parser).parse('1a').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['a', 'a']);
+      check(parser).parse('2b').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['b', 'b']);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
+      check(parser).parse('1').isFailure
+        ..position.equals(1)
+        ..message.equals('letter expected');
+      check(parser).parse('12').isFailure
+        ..position.equals(1)
+        ..message.equals('letter expected');
     });
     test('equality and immutability', () {
       final indexes = [1, 0];
       final parser = digit().seq(letter()).permute(indexes);
       indexes[0] = 0;
-      check(parser).parseSuccess('1a', result: ['a', '1']);
-      check(parser).isDeepEqualTo(digit().seq(letter()).permute([1, 0]));
-      check(parser.isEqualTo(digit().seq(letter()).permute([0, 1]))).isFalse;
+      check(parser).parse('1a').isSuccess
+        ..isAtEnd
+        ..value.deepEquals(['a', '1']);
+      check(parser)
+        ..isDeepEqualTo(digit().seq(letter()).permute([1, 0]))
+        ..not(.it()..isDeepEqualTo(digit().seq(letter()).permute([0, 1])));
     });
   });
   group('pick', () {
-    expectParserInvariants(any().star().pick(-1));
+    checkParserInvariants(any().star().pick(-1));
     test('from start', () {
       final parser = digit().seq(letter()).pick(1);
-      check(parser).parseSuccess('1a', result: 'a');
-      check(parser).parseSuccess('2b', result: 'b');
-      check(parser).parseFailure('', message: 'digit expected');
-      check(parser).parseFailure('1', position: 1, message: 'letter expected');
-      check(parser).parseFailure('12', position: 1, message: 'letter expected');
+      check(parser).parse('1a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('2b').isSuccess
+        ..isAtEnd
+        ..value.equals('b');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
+      check(parser).parse('1').isFailure
+        ..position.equals(1)
+        ..message.equals('letter expected');
+      check(parser).parse('12').isFailure
+        ..position.equals(1)
+        ..message.equals('letter expected');
     });
     test('from end', () {
       final parser = digit().seq(letter()).pick(-1);
-      check(parser).parseSuccess('1a', result: 'a');
-      check(parser).parseSuccess('2b', result: 'b');
-      check(parser).parseFailure('', message: 'digit expected');
-      check(parser).parseFailure('1', position: 1, message: 'letter expected');
-      check(parser).parseFailure('12', position: 1, message: 'letter expected');
-      check(parser.isEqualTo(digit().seq(letter()).pick(0))).isFalse;
-      check(parser.isEqualTo(digit().seq(letter()).pick(-1))).isTrue;
+      check(parser).parse('1a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('2b').isSuccess
+        ..isAtEnd
+        ..value.equals('b');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
+      check(parser).parse('1').isFailure
+        ..position.equals(1)
+        ..message.equals('letter expected');
+      check(parser).parse('12').isFailure
+        ..position.equals(1)
+        ..message.equals('letter expected');
+      check(parser)
+        ..not(.it()..isDeepEqualTo(digit().seq(letter()).pick(0)))
+        ..isDeepEqualTo(digit().seq(letter()).pick(-1));
     });
   });
   group('token', () {
-    expectParserInvariants(any().token());
+    checkParserInvariants(any().token());
     test('default', () {
       final parser = digit().plus().token();
-      check(parser).parseFailure('', message: 'digit expected');
-      check(parser).parseFailure('a', message: 'digit expected');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
+      check(parser).parse('a').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
       final token = parser.parse('123').value;
-      check(token.value).deepEquals(['1', '2', '3']);
-      check(token.buffer).equals('123');
-      check(token.start).equals(0);
-      check(token.stop).equals(3);
+      check(token)
+        ..value.deepEquals(['1', '2', '3'])
+        ..buffer.equals('123')
+        ..start.equals(0)
+        ..stop.equals(3)
+        ..length.equals(3)
+        ..stringRepresentation.isCustomToString(
+          rest: ['Token', '[1:1]: [1, 2, 3]'],
+        );
       check(token.input).equals('123');
-      check(token.length).equals(3);
       check(token.line).equals(1);
       check(token.column).equals(1);
-      check(token.toString())
-          .isCustomToString(rest: ['Token', '[1:1]: [1, 2, 3]']);
     });
     const buffer = '1\r12\r\n123\n1234';
     final parser = any().map((value) => value.codeUnitAt(0)).token().star();
@@ -291,24 +425,48 @@ void main() {
       test('normal', () {
         final joined = Token.join(result);
         check(joined).isA<Token<List<int>>>()
-          ..has(
-            'value',
-            (token) => token.value,
-          ).deepEquals([49, 13, 49, 50, 13, 10, 49, 50, 51, 10, 49, 50, 51, 52])
-          ..has('buffer', (token) => token.buffer).equals(buffer)
-          ..has('start', (token) => token.start).equals(0)
-          ..has('stop', (token) => token.stop).equals(buffer.length);
+          ..value.deepEquals([
+            49,
+            13,
+            49,
+            50,
+            13,
+            10,
+            49,
+            50,
+            51,
+            10,
+            49,
+            50,
+            51,
+            52,
+          ])
+          ..buffer.equals(buffer)
+          ..start.equals(0)
+          ..stop.equals(buffer.length);
       });
       test('reverse order', () {
         final joined = Token.join(result.reversed);
         check(joined).isA<Token<List<int>>>()
-          ..has(
-            'value',
-            (token) => token.value,
-          ).deepEquals([52, 51, 50, 49, 10, 51, 50, 49, 10, 13, 50, 49, 13, 49])
-          ..has('buffer', (token) => token.buffer).equals(buffer)
-          ..has('start', (token) => token.start).equals(0)
-          ..has('stop', (token) => token.stop).equals(buffer.length);
+          ..value.deepEquals([
+            52,
+            51,
+            50,
+            49,
+            10,
+            51,
+            50,
+            49,
+            10,
+            13,
+            50,
+            49,
+            13,
+            49,
+          ])
+          ..buffer.equals(buffer)
+          ..start.equals(0)
+          ..stop.equals(buffer.length);
       });
       test('empty', () {
         check(() => Token.join([])).throws<ArgumentError>();
@@ -319,81 +477,168 @@ void main() {
       });
     });
     test('unique', () {
-      check({...result}.length).equals(result.length);
+      check({...result}).length.equals(result.length);
     });
     test('equals', () {
       for (var i = 0; i < result.length; i++) {
         for (var j = 0; j < result.length; j++) {
-          check(result[i] == result[j]).equals(i == j);
-          check(result[i].hashCode == result[j].hashCode).equals(i == j);
+          if (i == j) {
+            check(result[i]).equals(result[j]);
+            check(result[i].hashCode).equals(result[j].hashCode);
+          } else {
+            check(result[i]).not(.it()..equals(result[j]));
+            check(result[i].hashCode).not(.it()..equals(result[j].hashCode));
+          }
         }
       }
     });
   });
   group('trim', () {
-    expectParserInvariants(any().trim(char('a'), char('b')));
+    checkParserInvariants(any().trim(char('a'), char('b')));
     test('default', () {
       final parser = char('a').trim();
-      check(parser).parseSuccess('a', result: 'a');
-      check(parser).parseSuccess(' a', result: 'a');
-      check(parser).parseSuccess('a ', result: 'a');
-      check(parser).parseSuccess(' a ', result: 'a');
-      check(parser).parseSuccess('  a', result: 'a');
-      check(parser).parseSuccess('a  ', result: 'a');
-      check(parser).parseSuccess('  a  ', result: 'a');
-      check(parser).parseFailure('', message: '"a" expected');
-      check(parser).parseFailure('b', message: '"a" expected');
-      check(parser).parseFailure(' b', position: 1, message: '"a" expected');
-      check(parser).parseFailure('  b', position: 2, message: '"a" expected');
+      check(parser).parse('a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse(' a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('a ').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse(' a ').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('  a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('a  ').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('  a  ').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('b').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse(' b').isFailure
+        ..position.equals(1)
+        ..message.equals('"a" expected');
+      check(parser).parse('  b').isFailure
+        ..position.equals(2)
+        ..message.equals('"a" expected');
     });
     test('custom both', () {
       final parser = char('a').trim(char('*'));
-      check(parser).parseSuccess('a', result: 'a');
-      check(parser).parseSuccess('*a', result: 'a');
-      check(parser).parseSuccess('a*', result: 'a');
-      check(parser).parseSuccess('*a*', result: 'a');
-      check(parser).parseSuccess('**a', result: 'a');
-      check(parser).parseSuccess('a**', result: 'a');
-      check(parser).parseSuccess('**a**', result: 'a');
-      check(parser).parseFailure('', message: '"a" expected');
-      check(parser).parseFailure('b', message: '"a" expected');
-      check(parser).parseFailure('*b', position: 1, message: '"a" expected');
-      check(parser).parseFailure('**b', position: 2, message: '"a" expected');
+      check(parser).parse('a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('*a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('a*').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('*a*').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('**a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('a**').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('**a**').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('b').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('*b').isFailure
+        ..position.equals(1)
+        ..message.equals('"a" expected');
+      check(parser).parse('**b').isFailure
+        ..position.equals(2)
+        ..message.equals('"a" expected');
     });
     test('custom left and right', () {
       final parser = char('a').trim(char('*'), char('#'));
-      check(parser).parseSuccess('a', result: 'a');
-      check(parser).parseSuccess('*a', result: 'a');
-      check(parser).parseSuccess('a#', result: 'a');
-      check(parser).parseSuccess('*a#', result: 'a');
-      check(parser).parseSuccess('**a', result: 'a');
-      check(parser).parseSuccess('a##', result: 'a');
-      check(parser).parseSuccess('**a##', result: 'a');
-      check(parser).parseFailure('', message: '"a" expected');
-      check(parser).parseFailure('b', message: '"a" expected');
-      check(parser).parseFailure('*b', position: 1, message: '"a" expected');
-      check(parser).parseFailure('**b', position: 2, message: '"a" expected');
-      check(parser).parseFailure('#a', position: 0, message: '"a" expected');
-      check(parser).parseSuccess('a*', result: 'a', position: 1);
+      check(parser).parse('a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('*a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('a#').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('*a#').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('**a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('a##').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('**a##').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('b').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('*b').isFailure
+        ..position.equals(1)
+        ..message.equals('"a" expected');
+      check(parser).parse('**b').isFailure
+        ..position.equals(2)
+        ..message.equals('"a" expected');
+      check(parser).parse('#a').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('a*').isSuccess
+        ..position.equals(1)
+        ..value.equals('a');
     });
   });
   group('where', () {
-    expectParserInvariants(any().where((value) => true));
-    expectParserInvariants(any().where((value) => true, message: 'unexpected'));
+    checkParserInvariants(any().where((value) => true));
+    checkParserInvariants(any().where((value) => true, message: 'unexpected'));
     test('default', () {
       final parser = any().where((value) => value == '*');
-      check(parser).parseSuccess('*', result: '*');
-      check(parser).parseFailure('', message: 'input expected');
-      check(parser).parseFailure('!', message: 'unexpected "!"');
+      check(parser).parse('*').isSuccess
+        ..isAtEnd
+        ..value.equals('*');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('input expected');
+      check(parser).parse('!').isFailure
+        ..isAtStart
+        ..message.equals('unexpected "!"');
     });
     test('with message', () {
       final parser = any().where(
         (value) => value == '*',
         message: 'star expected',
       );
-      check(parser).parseSuccess('*', result: '*');
-      check(parser).parseFailure('', message: 'input expected');
-      check(parser).parseFailure('!', message: 'star expected');
+      check(parser).parse('*').isSuccess
+        ..isAtEnd
+        ..value.equals('*');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('input expected');
+      check(parser).parse('!').isFailure
+        ..isAtStart
+        ..message.equals('star expected');
     });
     test('with factory', () {
       final parser = digit()
@@ -405,11 +650,21 @@ void main() {
             factory: (context, success) =>
                 context.failure('${success.value} is not divisible by 7'),
           );
-      check(parser).parseSuccess('7', result: 7);
-      check(parser).parseSuccess('14', result: 14);
-      check(parser).parseSuccess('861', result: 861);
-      check(parser).parseFailure('', message: 'digit expected');
-      check(parser).parseFailure('865', message: '865 is not divisible by 7');
+      check(parser).parse('7').isSuccess
+        ..isAtEnd
+        ..value.equals(7);
+      check(parser).parse('14').isSuccess
+        ..isAtEnd
+        ..value.equals(14);
+      check(parser).parse('861').isSuccess
+        ..isAtEnd
+        ..value.equals(861);
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('digit expected');
+      check(parser).parse('865').isFailure
+        ..isAtStart
+        ..message.equals('865 is not divisible by 7');
     });
     test('copy preserves concrete type', () {
       final parser = WhereParser<String>(
@@ -419,7 +674,9 @@ void main() {
       );
       final copy = parser.copy();
       check(copy).isA<WhereParser<String>>();
-      check(copy).parseSuccess('x', result: 'x');
+      check(copy).parse('x').isSuccess
+        ..isAtEnd
+        ..value.equals('x');
     });
     test('structural equality', () {
       bool isEvenDigit(String s) => int.parse(s).isEven;
@@ -435,12 +692,14 @@ void main() {
       final p6 = digit().where(isEvenDigit, factory: customFactory);
       final p7 = digit().where(isOddDigit);
 
-      check(p1.isEqualTo(p2)).isTrue;
-      check(p3.isEqualTo(p4)).isTrue;
-      check(p3.isEqualTo(p5)).isFalse;
-      check(p1.isEqualTo(p3)).isFalse;
-      check(p3.isEqualTo(p6)).isFalse;
-      check(p1.isEqualTo(p7)).isFalse;
+      check(p1)
+        ..isDeepEqualTo(p2)
+        ..not(.it()..isDeepEqualTo(p3))
+        ..not(.it()..isDeepEqualTo(p7));
+      check(p3)
+        ..isDeepEqualTo(p4)
+        ..not(.it()..isDeepEqualTo(p5))
+        ..not(.it()..isDeepEqualTo(p6));
     });
   });
 }

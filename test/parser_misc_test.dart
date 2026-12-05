@@ -7,55 +7,82 @@ import 'utils/checks.dart';
 
 void main() {
   group('end', () {
-    expectParserInvariants(endOfInput());
+    checkParserInvariants(endOfInput());
     test('default', () {
       final parser = char('a').end();
-      check(parser).parseFailure('', message: '"a" expected');
-      check(parser).parseSuccess('a', result: 'a');
-      check(parser)
-          .parseFailure('aa', position: 1, message: 'end of input expected');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('"a" expected');
+      check(parser).parse('a').isSuccess
+        ..isAtEnd
+        ..value.equals('a');
+      check(parser).parse('aa').isFailure
+        ..position.equals(1)
+        ..message.equals('end of input expected');
       check(endOfInput(message: 'a').isEqualTo(endOfInput(message: 'b')))
           .isFalse;
     });
   });
   group('epsilon', () {
-    expectParserInvariants(epsilon());
+    checkParserInvariants(epsilon());
     test('default', () {
       final parser = epsilon();
-      check(parser).parseSuccess('', result: null);
-      check(parser).parseSuccess('a', result: null, position: 0);
+      check(parser).parse('').isSuccess
+        ..isAtEnd
+        ..value.isNull;
+      check(parser).parse('a').isSuccess
+        ..isAtStart
+        ..value.isNull;
     });
   });
   group('failure', () {
-    expectParserInvariants(failure<String>());
+    checkParserInvariants(failure<String>());
     test('default', () {
       final parser = failure<String>(message: 'failure');
-      check(parser).parseFailure('', message: 'failure');
-      check(parser).parseFailure('a', message: 'failure');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('failure');
+      check(parser).parse('a').isFailure
+        ..isAtStart
+        ..message.equals('failure');
       check(
         failure<String>(message: 'a').isEqualTo(failure<String>(message: 'b')),
       ).isFalse;
     });
   });
   group('label', () {
-    expectParserInvariants(any().labeled('anything'));
+    checkParserInvariants(any().labeled('anything'));
     test('default', () {
       final parser = char('*').labeled('asterisk');
       check(parser.label).equals('asterisk');
-      check(parser).parseSuccess('*', result: '*');
-      check(parser).parseFailure('a', message: '"*" expected');
+      check(parser).parse('*').isSuccess
+        ..isAtEnd
+        ..value.equals('*');
+      check(parser).parse('a').isFailure
+        ..isAtStart
+        ..message.equals('"*" expected');
       check(char('*').labeled('a').isEqualTo(char('*').labeled('b'))).isFalse;
     });
   });
   group('newline', () {
-    expectParserInvariants(newline());
+    checkParserInvariants(newline());
     test('default', () {
       final parser = newline();
-      check(parser).parseSuccess('\n', result: '\n');
-      check(parser).parseSuccess('\r\n', result: '\r\n');
-      check(parser).parseSuccess('\r', result: '\r');
-      check(parser).parseFailure('', message: 'newline expected');
-      check(parser).parseFailure('\f', message: 'newline expected');
+      check(parser).parse('\n').isSuccess
+        ..isAtEnd
+        ..value.equals('\n');
+      check(parser).parse('\r\n').isSuccess
+        ..isAtEnd
+        ..value.equals('\r\n');
+      check(parser).parse('\r').isSuccess
+        ..isAtEnd
+        ..value.equals('\r');
+      check(parser).parse('').isFailure
+        ..isAtStart
+        ..message.equals('newline expected');
+      check(parser).parse('\f').isFailure
+        ..isAtStart
+        ..message.equals('newline expected');
     });
     test('isEqualTo checks message', () {
       check(newline(message: 'a')).isDeepEqualTo(newline(message: 'a'));
@@ -63,15 +90,23 @@ void main() {
     });
   });
   group('position', () {
-    expectParserInvariants(position());
+    checkParserInvariants(position());
     test('default', () {
       final pos = position();
       check(pos).isA<Parser<int>>();
       final parser = (any().star() & pos).pick(-1);
-      check(parser).parseSuccess('', result: 0);
-      check(parser).parseSuccess('a', result: 1);
-      check(parser).parseSuccess('aa', result: 2);
-      check(parser).parseSuccess('aaa', result: 3);
+      check(parser).parse('').isSuccess
+        ..isAtEnd
+        ..value.equals(0);
+      check(parser).parse('a').isSuccess
+        ..isAtEnd
+        ..value.equals(1);
+      check(parser).parse('aa').isSuccess
+        ..isAtEnd
+        ..value.equals(2);
+      check(parser).parse('aaa').isSuccess
+        ..isAtEnd
+        ..value.equals(3);
     });
   });
 }
