@@ -1152,6 +1152,108 @@ void main() {
           check(results).isEmpty;
         });
       });
+      group('shadowed choice', () {
+        const rules = [linter_rules.ShadowedChoice()];
+        test('string prefix', () {
+          final parser = [char('<'), string('<=')].toChoiceParser();
+          check(linter(parser, rules: rules)).matchesInOrder([
+            .it()
+              ..parser.isDeepEqualTo(parser)
+              ..type.equals(LinterType.warning)
+              ..title.equals('Shadowed choice'),
+          ]);
+          final multi = [string('if'), string('ifdef')].toChoiceParser();
+          check(linter(multi, rules: rules)).length.equals(1);
+        });
+        test('case-insensitive string prefix', () {
+          final parser = [
+            string('if', ignoreCase: true),
+            string('IFDEF'),
+          ].toChoiceParser();
+          check(linter(parser, rules: rules)).length.equals(1);
+          final mixed = [
+            string('a1', ignoreCase: true),
+            string('A12'),
+          ].toChoiceParser();
+          check(linter(mixed, rules: rules)).length.equals(1);
+          final charToIgnoreCase = [
+            letter(),
+            string('if', ignoreCase: true),
+          ].toChoiceParser();
+          check(linter(charToIgnoreCase, rules: rules)).length.equals(1);
+          final charNonAlphaToIgnoreCase = [
+            digit(),
+            string('1a', ignoreCase: true),
+          ].toChoiceParser();
+          check(linter(charNonAlphaToIgnoreCase, rules: rules)).length
+              .equals(1);
+        });
+        test('character subsumption', () {
+          final parser = [any(), digit()].toChoiceParser();
+          check(linter(parser, rules: rules)).length.equals(1);
+          final wordDigit = [word(), digit()].toChoiceParser();
+          check(linter(wordDigit, rules: rules)).length.equals(1);
+        });
+        test('sequence prefix', () {
+          final parser = [
+            char('a'),
+            seq2(char('a'), char('b')),
+          ].toChoiceParser();
+          check(linter(parser, rules: rules)).length.equals(1);
+        });
+        test('without issue', () {
+          check(
+            linter([string('<='), char('<')].toChoiceParser(), rules: rules),
+          ).isEmpty;
+          check(
+            linter(
+              [string('ifdef'), string('if')].toChoiceParser(),
+              rules: rules,
+            ),
+          ).isEmpty;
+          check(
+            linter(
+              [
+                string('if'),
+                string('ifdef', ignoreCase: true),
+              ].toChoiceParser(),
+              rules: rules,
+            ),
+          ).isEmpty;
+          check(
+            linter(
+              [string('if', ignoreCase: true), string('a')].toChoiceParser(),
+              rules: rules,
+            ),
+          ).isEmpty;
+          check(
+            linter(
+              [
+                string('ifdef', ignoreCase: true),
+                string('if'),
+              ].toChoiceParser(),
+              rules: rules,
+            ),
+          ).isEmpty;
+          check(
+            linter(
+              [string('if', ignoreCase: true), string('ix')].toChoiceParser(),
+              rules: rules,
+            ),
+          ).isEmpty;
+          check(
+            linter(
+              [predicate(1, (_) => true, 'custom'), char('a')].toChoiceParser(),
+              rules: rules,
+            ),
+          ).isEmpty;
+          // Nullable and identical choices are reported by dedicated rules.
+          check(linter([epsilon(), char('a')].toChoiceParser(), rules: rules))
+              .isEmpty;
+          check(linter([char('a'), char('a')].toChoiceParser(), rules: rules))
+              .isEmpty;
+        });
+      });
       group('unnecessary flatten', () {
         const rules = [linter_rules.UnnecessaryFlatten()];
         test('with issue', () {
@@ -1186,6 +1288,22 @@ void main() {
           final parser = char('a');
           final results = linter(parser, rules: rules);
           check(results).isEmpty;
+        });
+      });
+      group('unmerged character choice', () {
+        const rules = [linter_rules.UnmergedCharacterChoice()];
+        test('with issue', () {
+          final parser = [letter(), char('_')].toChoiceParser();
+          check(linter(parser, rules: rules)).matchesInOrder([
+            .it()
+              ..parser.isDeepEqualTo(parser)
+              ..type.equals(LinterType.info)
+              ..title.equals('Unmerged character choice'),
+          ]);
+        });
+        test('without issue', () {
+          final separated = [letter(), string('__'), digit()].toChoiceParser();
+          check(linter(separated, rules: rules)).isEmpty;
         });
       });
       group('unoptimized flatten', () {

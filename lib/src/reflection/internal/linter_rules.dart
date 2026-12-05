@@ -22,8 +22,10 @@ import '../../parser/repeater/possessive.dart';
 import '../../parser/repeater/repeating.dart';
 import '../../parser/repeater/separated.dart';
 import '../../parser/utils/resolvable.dart';
+import '../../parser/utils/sequential.dart';
 import '../analyzer.dart';
 import '../linter.dart';
+import 'character_predicate.dart';
 import 'formatting.dart';
 import 'path.dart';
 import 'utilities.dart';
@@ -213,6 +215,78 @@ class RepeatedChoice extends LinterRule {
   }
 }
 
+class ShadowedChoice extends LinterRule {
+  const new() : super(LinterType.warning, 'Shadowed choice');
+
+  @override
+  void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
+    if (parser case ChoiceParser(children: final children)) {
+      for (var i = 0; i < children.length; i++) {
+        final first = children[i];
+        if (analyzer.isNullable(first)) continue;
+        for (var j = i + 1; j < children.length; j++) {
+          final second = children[j];
+          if (first.isEqualTo(second)) continue;
+          if (_isShadowed(first, second)) {
+            callback(
+              LinterIssue(
+                this,
+                parser,
+                'The choice at index $i ($first) shadows index $j ($second), '
+                'so the later choice can never match. Reorder the more '
+                'specific choice first.',
+              ),
+            );
+          }
+        }
+      }
+    }
+  }
+
+  static bool _isShadowed(Parser first, Parser second) {
+    if (first is StringIgnoreCaseParser && second is StringParser) {
+      return _startsWithIgnoreCase(second.literal, first.literal);
+    }
+    if (first is StringParser && second is StringParser) {
+      return second is! StringIgnoreCaseParser &&
+          second.literal.startsWith(first.literal);
+    }
+    if (first is SingleCharacterParser &&
+        second is StringParser &&
+        second.literal.isNotEmpty) {
+      final code = second.literal.codeUnitAt(0);
+      if (second is StringIgnoreCaseParser) {
+        final lower = code | 0x20;
+        if (0x61 <= lower && lower <= 0x7a) {
+          return first.predicate.test(lower) &&
+              first.predicate.test(lower & ~0x20);
+        }
+      }
+      return first.predicate.test(code);
+    }
+    if (first is SingleCharacterParser && second is SingleCharacterParser) {
+      return characterPredicateSubsumes(first.predicate, second.predicate);
+    }
+    if (second is SequentialParser && second.children.isNotEmpty) {
+      return first.isEqualTo(second.children.first);
+    }
+    return false;
+  }
+
+  static bool _startsWithIgnoreCase(String value, String prefix) {
+    if (prefix.length > value.length) return false;
+    for (var i = 0; i < prefix.length; i++) {
+      final a = prefix.codeUnitAt(i);
+      final b = value.codeUnitAt(i);
+      if (a == b) continue;
+      final lower = a | 0x20;
+      if (0x61 <= lower && lower <= 0x7a && lower == (b | 0x20)) continue;
+      return false;
+    }
+    return true;
+  }
+}
+
 class UnnecessaryFlatten extends LinterRule {
   const new() : super(LinterType.warning, 'Unnecessary flatten');
 
@@ -255,6 +329,42 @@ class UnnecessaryResolvable extends LinterRule {
           'them before parsing using `resolve(parser)`.',
         ),
       );
+    }
+  }
+}
+
+class UnmergedCharacterChoice extends LinterRule {
+  const new() : super(LinterType.info, 'Unmerged character choice');
+
+  @override
+  void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
+    if (parser case ChoiceParser(children: final children)) {
+      var start = -1;
+      for (var i = 0; i <= children.length; i++) {
+        final isMergeable =
+            i < children.length &&
+            children[i] is SingleCharacterParser &&
+            characterPredicateRanges(
+                  (children[i] as SingleCharacterParser).predicate,
+                ) !=
+                null;
+        if (isMergeable) {
+          if (start < 0) start = i;
+        } else if (start >= 0) {
+          if (i - start >= 2) {
+            callback(
+              LinterIssue(
+                this,
+                parser,
+                'The adjacent character choices from index $start to ${i - 1} '
+                'can be combined into a single character predicate or merged '
+                'with `optimize()`.',
+              ),
+            );
+          }
+          start = -1;
+        }
+      }
     }
   }
 }

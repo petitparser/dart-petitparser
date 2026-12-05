@@ -68,6 +68,8 @@ const allLinterRules = [
   NullableRepeater(),
   OverlappingChoice(),
   RepeatedChoice(),
+  ShadowedChoice(),
+  UnmergedCharacterChoice(),
   UnnecessaryFlatten(),
   UnnecessaryResolvable(),
   UnoptimizedFlatten(),
