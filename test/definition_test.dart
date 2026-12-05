@@ -439,6 +439,53 @@ void main() {
       check(resolved.children[0]).isA<EpsilonParser<void>>();
       check(resolved.children[1]).identicalTo(resolved.children[0]);
     });
+    test('reference equality, hashCode, and toString', () {
+      final grammar = TokenizedListGrammarDefinition();
+      final noArgA = ref0(number);
+      final noArgB = ref0(number);
+      check(noArgA == noArgA).isTrue;
+      check<Object>(noArgA).not(.it()..equals(char('1')));
+      check(noArgA.hashCode).equals(noArgB.hashCode);
+      check(noArgA.toString()).contains('Closure');
+
+      final numRef = ref0<num>(number);
+      final objRef = ref0<Object>(number);
+      check(numRef == objRef).isFalse;
+      check(numRef.hashCode).not(.it()..equals(objRef.hashCode));
+
+      final strArgA = ref1(numberList, ',');
+      final strArgB = ref1(numberList, ',');
+      final strArgC = ref1(numberList, ';');
+      check(strArgA.hashCode).equals(strArgB.hashCode);
+      check(strArgA.hashCode).not(.it()..equals(strArgC.hashCode));
+      check(strArgA.toString()).contains('[,]');
+
+      final parserArgA = ref1(grammar.token, digit().plus());
+      final parserArgB = ref1(grammar.token, digit().plus());
+      check(parserArgA).equals(parserArgB);
+      check(parserArgA.hashCode).equals(parserArgB.hashCode);
+
+      final refArgA = ref1(grammar.token, ref0(grammar.element));
+      final refArgB = ref1(grammar.token, ref0(grammar.element));
+      check(refArgA).equals(refArgB);
+      check(refArgA.hashCode).equals(refArgB.hashCode);
+
+      Parser<String> nullable([String? value]) =>
+          value?.toParser() ?? epsilonWith('none');
+      check(resolve(ref1(nullable, null))).parse('').isSuccess
+        ..isAtEnd
+        ..value.equals('none');
+      check(resolve(ref<String>(nullable, null))).parse('').isSuccess
+        ..isAtEnd
+        ..value.equals('none');
+    });
+    test('cycle error includes function information', () {
+      Parser<String> loop() => ref0(loop);
+      check(() => resolve(loop()))
+          .throws<StateError>()
+          .has('message', (e) => e.message.toString())
+          .contains('Closure');
+    });
   });
   group('definition', () {
     final grammarDefinition = ListGrammarDefinition();

@@ -6,15 +6,20 @@ import '../../core/result.dart';
 import '../../parser/utils/resolvable.dart';
 
 // Internal implementation of a reference parser.
+@internal
 @immutable
-class ReferenceParser<R> extends Parser<R> implements ResolvableParser<R> {
-  new(this.function, this.arguments);
+final class ReferenceParser<R> extends Parser<R>
+    implements ResolvableParser<R> {
+  new(this.function, this.arguments, [this._resolver]);
 
   final Function function;
-  final List<dynamic> arguments;
+  final List<Object?> arguments;
+  final Parser<R> Function()? _resolver;
 
   @override
-  Parser<R> resolve() => Function.apply(function, arguments) as Parser<R>;
+  Parser<R> resolve() => _resolver != null
+      ? _resolver()
+      : Function.apply(function, arguments) as Parser<R>;
 
   @override
   Result<R> parseOn(Context context) => _throwUnsupported();
@@ -24,31 +29,32 @@ class ReferenceParser<R> extends Parser<R> implements ResolvableParser<R> {
 
   @override
   bool operator ==(Object other) {
-    if (other is ReferenceParser) {
-      if (function != other.function ||
-          arguments.length != other.arguments.length) {
-        return false;
-      }
-      for (var i = 0; i < arguments.length; i++) {
-        final a = arguments[i], b = other.arguments[i];
-        if (a is Parser &&
-            a is! ReferenceParser &&
-            b is Parser &&
-            b is! ReferenceParser) {
-          // for parsers do a deep equality check
-          if (!a.isEqualTo(b)) {
-            return false;
-          }
-        } else {
-          // for everything else just do standard equality
-          if (a != b) {
-            return false;
-          }
+    if (identical(this, other)) return true;
+    if (other is! ReferenceParser || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (function != other.function ||
+        arguments.length != other.arguments.length) {
+      return false;
+    }
+    for (var i = 0; i < arguments.length; i++) {
+      final a = arguments[i], b = other.arguments[i];
+      if (a is Parser &&
+          a is! ReferenceParser &&
+          b is Parser &&
+          b is! ReferenceParser) {
+        // For parsers do a deep equality check.
+        if (!a.isEqualTo(b)) {
+          return false;
+        }
+      } else {
+        // For everything else just do standard equality.
+        if (a != b) {
+          return false;
         }
       }
-      return true;
     }
-    return false;
+    return true;
   }
 
   @override
@@ -56,7 +62,23 @@ class ReferenceParser<R> extends Parser<R> implements ResolvableParser<R> {
       super.hasEqualProperties(other) && this == other;
 
   @override
-  int get hashCode => function.hashCode;
+  int get hashCode {
+    var result = Object.hash(runtimeType, function);
+    for (final argument in arguments) {
+      result = Object.hash(
+        result,
+        argument is Parser && argument is! ReferenceParser
+            ? argument.runtimeType
+            : argument,
+      );
+    }
+    return result;
+  }
+
+  @override
+  String toString() => arguments.isEmpty
+      ? '$runtimeType($function)'
+      : '$runtimeType($function, $arguments)';
 }
 
 Never _throwUnsupported() =>
