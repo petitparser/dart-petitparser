@@ -9,8 +9,13 @@ import '../../parser/action/pick.dart';
 import '../../parser/action/token.dart';
 import '../../parser/action/trim.dart';
 import '../../parser/action/where.dart';
+import '../../parser/combinator/and.dart';
 import '../../parser/combinator/choice.dart';
+import '../../parser/combinator/not.dart';
+import '../../parser/combinator/optional.dart';
 import '../../parser/combinator/settable.dart';
+import '../../parser/combinator/skip.dart';
+import '../../parser/misc/end.dart';
 import '../../parser/misc/failure.dart';
 import '../../parser/misc/newline.dart';
 import '../../parser/predicate/character.dart';
@@ -18,16 +23,19 @@ import '../../parser/predicate/predicate.dart';
 import '../../parser/predicate/single_character.dart';
 import '../../parser/predicate/string.dart';
 import '../../parser/repeater/character.dart';
+import '../../parser/repeater/limited.dart';
 import '../../parser/repeater/possessive.dart';
 import '../../parser/repeater/repeating.dart';
 import '../../parser/repeater/separated.dart';
 import '../../parser/utils/resolvable.dart';
 import '../../parser/utils/sequential.dart';
 import '../analyzer.dart';
+import '../iterable.dart';
 import '../linter.dart';
+import '../path.dart';
 import 'character_predicate.dart';
 import 'formatting.dart';
-import 'path.dart';
+import 'path.dart' show breadthFirstSearchTarget;
 import 'utilities.dart';
 
 class CharacterRepeater extends LinterRule {
@@ -50,6 +58,35 @@ class CharacterRepeater extends LinterRule {
             ),
           );
         }
+      }
+    }
+  }
+}
+
+class ConsumingAfterEndOfInput extends LinterRule {
+  const new() : super(LinterType.warning, 'Consuming after end of input');
+
+  @override
+  void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
+    if (parser case EndOfInputParser()) {
+      final followers = analyzer
+          .followSet(parser)
+          .where(
+            (each) =>
+                each != Analyzer.sentinel &&
+                !analyzer.isNullable(each) &&
+                each is! EndOfInputParser,
+          );
+      if (followers.isNotEmpty) {
+        callback(
+          LinterIssue(
+            this,
+            parser,
+            'An end-of-input parser is followed by consuming parsers:\n'
+            '${formatIterable(followers, offset: 1)}\n'
+            'Those parsers can never match because input is already exhausted.',
+          ),
+        );
       }
     }
   }
@@ -122,6 +159,54 @@ class NestedChoice extends LinterRule {
           );
         }
       }
+    }
+  }
+}
+
+class NullableLimit extends LinterRule {
+  const new() : super(LinterType.warning, 'Nullable limit');
+
+  @override
+  void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
+    if (parser case LimitedRepeatingParser(:final limit)
+        when analyzer.isNullable(limit)) {
+      callback(
+        LinterIssue(
+          this,
+          parser,
+          'A limited repeating parser with a nullable limit ($limit) matches '
+          'the limit immediately without consuming elements.',
+        ),
+      );
+    }
+  }
+}
+
+class NullableLookahead extends LinterRule {
+  const new() : super(LinterType.warning, 'Nullable lookahead');
+
+  @override
+  void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
+    if (parser case AndParser(:final delegate)
+        when analyzer.isNullable(delegate)) {
+      callback(
+        LinterIssue(
+          this,
+          parser,
+          'A positive lookahead delegating to a nullable parser ($delegate) '
+          'always succeeds.',
+        ),
+      );
+    } else if (parser case NotParser(:final delegate)
+        when analyzer.isNullable(delegate)) {
+      callback(
+        LinterIssue(
+          this,
+          parser,
+          'A negative lookahead delegating to a nullable parser ($delegate) '
+          'always fails.',
+        ),
+      );
     }
   }
 }
@@ -414,6 +499,25 @@ class UnreachableChoice extends LinterRule {
   }
 }
 
+class UnreachableOptional extends LinterRule {
+  const new() : super(LinterType.warning, 'Unreachable optional');
+
+  @override
+  void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
+    if (parser case OptionalParser(:final delegate)
+        when analyzer.isNullable(delegate)) {
+      callback(
+        LinterIssue(
+          this,
+          parser,
+          'An optional parser delegating to a nullable parser ($delegate) '
+          'never fails, so the optional wrapper is redundant.',
+        ),
+      );
+    }
+  }
+}
+
 class UnresolvedSettable extends LinterRule {
   const new() : super(LinterType.error, 'Unresolved settable');
 
@@ -438,23 +542,33 @@ class UnusedResult extends LinterRule {
 
   @override
   void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
-    if (parser is FlattenParser) {
-      final deepChildren = analyzer.allChildren(parser);
-      final ignoredResults = deepChildren
-          .where((each) => each != parser && isResultProducing(each))
-          .toSet();
+    final roots = switch (parser) {
+      FlattenParser(:final delegate) => [delegate],
+      TrimmingParser(:final left, :final right) => [left, right],
+      SkipParser(:final before, :final after) => [before, after],
+      NotParser(:final delegate) => [delegate],
+      ConstantParser(:final delegate) => [delegate],
+      _ => null,
+    };
+    if (roots != null) {
+      final ignoredResults = <Parser>{
+        for (final root in roots)
+          ...allParser(root)
+              .where((each) => each != parser && isResultProducing(each)),
+      };
       if (ignoredResults.isNotEmpty) {
-        final path = breadthFirstSearchTarget(parser, ignoredResults.contains)!;
+        ParserPath? path;
+        for (final root in roots) {
+          path ??= breadthFirstSearchTarget(root, ignoredResults.contains);
+        }
         callback(
           LinterIssue(
             this,
             parser,
-            'The flatten parser discards the result of its children and '
-            'instead returns the consumed input. Yet this flatten parser '
-            '(indirectly) refers to one or more other parsers that explicitly '
-            'produce a result which is then ignored when called from this '
-            'context:\n'
-            '${formatIterable(path.parsers, offset: 1)}\n'
+            'This parser discards the result of its discarded sub-parsers, yet '
+            'indirectly refers to one or more parsers that explicitly produce '
+            'a result which is then ignored:\n'
+            '${formatIterable([parser, ...path!.parsers], offset: 1)}\n'
             'This might point to an inefficient grammar or a possible bug.',
           ),
         );

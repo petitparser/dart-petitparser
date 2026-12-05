@@ -62,9 +62,12 @@ typedef LinterCallback = void Function(LinterIssue issue);
 /// All default linter rules to be run.
 const allLinterRules = [
   CharacterRepeater(),
+  ConsumingAfterEndOfInput(),
   DuplicateParser(),
   LeftRecursion(),
   NestedChoice(),
+  NullableLimit(),
+  NullableLookahead(),
   NullableRepeater(),
   OverlappingChoice(),
   RepeatedChoice(),
@@ -74,6 +77,7 @@ const allLinterRules = [
   UnnecessaryResolvable(),
   UnoptimizedFlatten(),
   UnreachableChoice(),
+  UnreachableOptional(),
   UnresolvedSettable(),
   UnusedResult(),
 ];

@@ -980,6 +980,24 @@ void main() {
           check(results).isEmpty;
         });
       });
+      group('consuming after end of input', () {
+        const rules = [linter_rules.ConsumingAfterEndOfInput()];
+        test('with issue', () {
+          final end = endOfInput();
+          final parser = seq2(end, char('a'));
+          check(linter(parser, rules: rules)).matchesInOrder([
+            .it()
+              ..parser.isDeepEqualTo(end)
+              ..type.equals(LinterType.warning)
+              ..title.equals('Consuming after end of input'),
+          ]);
+        });
+        test('without issue', () {
+          check(linter(char('a').end(), rules: rules)).isEmpty;
+          check(linter(seq2(endOfInput(), epsilon()), rules: rules)).isEmpty;
+          check(linter(seq2(endOfInput(), endOfInput()), rules: rules)).isEmpty;
+        });
+      });
       group('duplicate parser', () {
         const rules = [linter_rules.DuplicateParser()];
         test('with issue', () {
@@ -1056,6 +1074,47 @@ void main() {
           ].toChoiceParser();
           final results = linter(parser, rules: rules);
           check(results).isEmpty;
+        });
+      });
+      group('nullable limit', () {
+        const rules = [linter_rules.NullableLimit()];
+        test('with issue', () {
+          final parser = any().starLazy(char('a').optional());
+          check(linter(parser, rules: rules)).matchesInOrder([
+            .it()
+              ..parser.isDeepEqualTo(parser)
+              ..type.equals(LinterType.warning)
+              ..title.equals('Nullable limit'),
+          ]);
+        });
+        test('without issue', () {
+          final parser = any().starLazy(char('a'));
+          check(linter(parser, rules: rules)).isEmpty;
+        });
+      });
+      group('nullable lookahead', () {
+        const rules = [linter_rules.NullableLookahead()];
+        test('with issue (and)', () {
+          final parser = char('a').optional().and();
+          check(linter(parser, rules: rules)).matchesInOrder([
+            .it()
+              ..parser.isDeepEqualTo(parser)
+              ..type.equals(LinterType.warning)
+              ..title.equals('Nullable lookahead'),
+          ]);
+        });
+        test('with issue (not)', () {
+          final parser = epsilon().not();
+          check(linter(parser, rules: rules)).matchesInOrder([
+            .it()
+              ..parser.isDeepEqualTo(parser)
+              ..type.equals(LinterType.warning)
+              ..title.equals('Nullable lookahead'),
+          ]);
+        });
+        test('without issue', () {
+          check(linter(char('a').and(), rules: rules)).isEmpty;
+          check(linter(char('a').not(), rules: rules)).isEmpty;
         });
       });
       group('nullable repeater', () {
@@ -1347,6 +1406,21 @@ void main() {
           check(results).isEmpty;
         });
       });
+      group('unreachable optional', () {
+        const rules = [linter_rules.UnreachableOptional()];
+        test('with issue', () {
+          final parser = char('a').star().optional();
+          check(linter(parser, rules: rules)).matchesInOrder([
+            .it()
+              ..parser.isDeepEqualTo(parser)
+              ..type.equals(LinterType.warning)
+              ..title.equals('Unreachable optional'),
+          ]);
+        });
+        test('without issue', () {
+          check(linter(char('a').optional(), rules: rules)).isEmpty;
+        });
+      });
       group('unresolved settable', () {
         const rules = [linter_rules.UnresolvedSettable()];
         test('with issue', () {
@@ -1395,6 +1469,22 @@ void main() {
           final plain = seq2(char('a'), plainInner.optional()).flatten();
           plainInner.set(plain);
           check(linter(plain, rules: rules)).isEmpty;
+        });
+        test('trim, skip, not, and constant discarded subtrees', () {
+          final trimmed = char('a').trim(char(' ').map((_) => 1));
+          check(linter(trimmed, rules: rules)).length.equals(1);
+
+          final trimmedDelegateMapped = char('a').map((v) => v).trim();
+          check(linter(trimmedDelegateMapped, rules: rules)).isEmpty;
+
+          final skipped = char('a').skip(before: char('[').token());
+          check(linter(skipped, rules: rules)).length.equals(1);
+
+          final negated = digit().map(int.parse).not();
+          check(linter(negated, rules: rules)).length.equals(1);
+
+          final constant = digit().map(int.parse).constant(42);
+          check(linter(constant, rules: rules)).length.equals(1);
         });
       });
     });
