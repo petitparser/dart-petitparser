@@ -5,6 +5,7 @@ import 'internal/first_set.dart';
 import 'internal/follow_set.dart';
 import 'internal/path.dart';
 import 'iterable.dart';
+import 'path.dart';
 
 /// Helper to reflect on properties of a grammar.
 final class Analyzer {
