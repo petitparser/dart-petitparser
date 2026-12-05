@@ -15,7 +15,6 @@ import '../../parser/combinator/not.dart';
 import '../../parser/combinator/optional.dart';
 import '../../parser/combinator/settable.dart';
 import '../../parser/combinator/skip.dart';
-import '../../parser/misc/end.dart';
 import '../../parser/misc/failure.dart';
 import '../../parser/misc/newline.dart';
 import '../../parser/predicate/character.dart';
@@ -58,35 +57,6 @@ class CharacterRepeater extends LinterRule {
             ),
           );
         }
-      }
-    }
-  }
-}
-
-class ConsumingAfterEndOfInput extends LinterRule {
-  const new() : super(LinterType.warning, 'Consuming after end of input');
-
-  @override
-  void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
-    if (parser case EndOfInputParser()) {
-      final followers = analyzer
-          .followSet(parser)
-          .where(
-            (each) =>
-                each != Analyzer.sentinel &&
-                !analyzer.isNullable(each) &&
-                each is! EndOfInputParser,
-          );
-      if (followers.isNotEmpty) {
-        callback(
-          LinterIssue(
-            this,
-            parser,
-            'An end-of-input parser is followed by consuming parsers:\n'
-            '${formatIterable(followers, offset: 1)}\n'
-            'Those parsers can never match because input is already exhausted.',
-          ),
-        );
       }
     }
   }

@@ -101,24 +101,6 @@ void main() {
         check(results).isEmpty;
       });
     });
-    group('consuming after end of input', () {
-      const rules = [linter_rules.ConsumingAfterEndOfInput()];
-      test('with issue', () {
-        final end = endOfInput();
-        final parser = seq2(end, char('a'));
-        check(linter(parser, rules: rules)).matchesInOrder([
-          .it()
-            ..parser.isDeepEqualTo(end)
-            ..type.equals(LinterType.warning)
-            ..title.equals('Consuming after end of input'),
-        ]);
-      });
-      test('without issue', () {
-        check(linter(char('a').end(), rules: rules)).isEmpty;
-        check(linter(seq2(endOfInput(), epsilon()), rules: rules)).isEmpty;
-        check(linter(seq2(endOfInput(), endOfInput()), rules: rules)).isEmpty;
-      });
-    });
     group('duplicate parser', () {
       const rules = [linter_rules.DuplicateParser()];
       test('with issue', () {

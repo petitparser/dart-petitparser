@@ -111,7 +111,7 @@ test('grammar linter passes without issues', () {
 By default, `linter()` runs error and warning rules (`LinterType.error` and `LinterType.warning`) and excludes `LinterType.info` rules:
 
 - Error rules: unresolved settables, left-recursive cycles, and repetition or trimming over nullable / zero-width parsers.
-- Warning rules: unreachable or shadowed choices, unreachable optional branches, repeated choices, nullable limits and lookaheads, rules after end-of-input, unoptimized character repeaters, and unnecessary flatten or resolvable wrappers.
+- Warning rules: unreachable or shadowed choices, unreachable optional branches, repeated choices, nullable limits and lookaheads, unoptimized character repeaters, and unnecessary flatten or resolvable wrappers.
 - Info rules (enabled with `excludedTypes: const {}`): duplicate parsers, overlapping choices, nested choices, unmerged character choices, unoptimized flatten, and unused results.
 
 #### Pragmatic Linter Exclusions
