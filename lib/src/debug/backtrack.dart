@@ -15,6 +15,17 @@ import '../reflection/transform.dart';
 ///
 /// If [predicate] is provided, only parsers matching the predicate are
 /// instrumented and reported.
+///
+/// For example, calling:
+///
+/// ```dart
+/// final atom = word().plus();
+/// final parser = (char('a') & atom & char('!')) | (char('a') & atom & char('?'));
+/// backtrack(parser).parse('a12?');
+/// ```
+///
+/// outputs duplicate activations at position `1` so shared or un-factored
+/// prefixes can be eliminated.
 @useResult
 Parser<R> backtrack<R>(
   Parser<R> root, {

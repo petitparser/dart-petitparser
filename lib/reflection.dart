@@ -11,13 +11,16 @@
 ///   FIRST/FOLLOW sets, left-recursion cycle sets, reachable children, and
 ///   paths between productions.
 /// - **Linting** ([linter]): checks for structural defects such as left
-///   recursion, unresolved placeholders, nullable repeaters, unreachable or
-///   overlapping choices, and unoptimized patterns.
+///   recursion, unresolved placeholders, nullable repeaters, nullable limits
+///   and lookahead predicates, unreachable or shadowed choices, dead rules
+///   after end-of-input, and unoptimized patterns.
 /// - **Transformation** ([transformParser]): clones and rewrites cyclic parser
 ///   graphs while preserving node sharing and cycles.
-/// - **Optimization** ([optimize]): applies semantics-preserving graph
-///   rewrites such as flattening choices, eliminating redundant delegates,
-///   deduplicating identical parsers, and specializing character repeaters.
+/// - **Optimization** ([optimize]): iteratively applies semantics-preserving
+///   graph rewrites to a fixpoint, such as flattening and pruning choices,
+///   merging character choices and string sequences, eliminating redundant
+///   delegates and flatten wrappers, simplifying combinators, deduplicating
+///   identical parsers, and specializing character repeaters.
 ///
 /// @docImport 'src/core/parser.dart';
 /// @docImport 'src/reflection/analyzer.dart';

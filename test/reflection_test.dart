@@ -798,6 +798,11 @@ void main() {
           .equals(1);
       check(
         characterPredicateRanges(
+          RangesCharPredicate.fromRanges(const [RangeCharPredicate(65, 90)]),
+        )!,
+      ).length.equals(1);
+      check(
+        characterPredicateRanges(
           RangesCharPredicate.fromRanges(const [
             RangeCharPredicate(65, 67),
             RangeCharPredicate(66, 68),
@@ -875,6 +880,12 @@ void main() {
         characterPredicateSubsumes(
           const LowercaseCharPredicate(),
           const DigitCharPredicate(),
+        ),
+      ).isFalse;
+      check(
+        characterPredicateSubsumes(
+          const RangeCharPredicate(65, 90),
+          const SingleCharPredicate(97),
         ),
       ).isFalse;
       check(

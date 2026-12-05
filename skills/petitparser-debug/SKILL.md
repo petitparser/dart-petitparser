@@ -39,17 +39,28 @@ Success<(String, String)>[1:3]: (f, 1)
 - Dedentation indicates exiting with `Success` or `Failure`.
 - Use the `predicate` parameter to filter low-level parsers: `trace(parser, predicate: (p) => p is! CharacterParser).parse(input)`.
 
-### Profiling and Progress Tracking
+### Profiling, Backtracking, and Progress Tracking
 
 - **`profile(parser)`**:
-  - Counts activations (`count`) and elapsed execution time (`elapsed`) for every parser in the graph.
-  - Pinpoints catastrophic backtracking hotspots.
+  - Records total activations (`count`), `successCount`, `failureCount`, and elapsed execution time (`elapsed`) for every parser in the graph.
+  - Spotlights unreached branches (`count == 0`), high-failure rules, and slow subparsers.
 
   ```dart
   import 'package:petitparser/debug.dart';
 
   final profiled = profile(rootParser);
   profiled.parse(largeSource);
+  ```
+
+- **`backtrack(parser)`**:
+  - Detects redundant re-parsing by counting per-position hits and emitting only parsers with `duplicateCount > 0`, ordered by descending `duplicateCount` and `maxHits` (`worstPosition`).
+  - Use `predicate` (for example `(p) => p is LabeledParser`) to focus on named productions.
+
+  ```dart
+  import 'package:petitparser/debug.dart';
+
+  final checked = backtrack(rootParser, predicate: (p) => p is LabeledParser);
+  checked.parse(largeSource);
   ```
 
 - **`progress(parser)`**:
@@ -68,7 +79,7 @@ When a parse returns `Failure`:
   print('Failed at $line:$column: ${failure.message}');
   ```
 
-- **Furthest Position Analysis**: In alternatives (`[a, b, c].toChoiceParser()`), the parser that progressed furthest into the input often pinpoints the real syntax mistake.
+- **Farthest Failure Diagnostics (`diagnose(parser)`)**: In ordered choices (`[a, b, c].toChoiceParser()`), a failing outer choice typically reports a shallow failure at position 0. Wrap the parser with `diagnose(parser)` to emit each `DiagnosticFrame` at the furthest reached offset (`position`, `location`, `failure`, and active rule `stack`), or filter with `predicate` to inspect labeled productions.
 
 ### Zero-Width Repetition Loops (Nullable Repeaters)
 
