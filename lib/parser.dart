@@ -1,4 +1,27 @@
-/// Standard parser implementations and combinators.
+/// Standard parser primitives, combinators, actions, and repeaters.
+///
+/// This library supplies the composable building blocks for authoring
+/// scannerless parsing expression grammars (PEGs) in plain Dart:
+///
+/// - **Character and string predicates**: match individual UTF-16 code units,
+///   Unicode code points, character ranges and classes, literal strings, and
+///   Dart [Pattern]s, with optional case-insensitive matching.
+/// - **Combinators**: compose parsers via ordered choice, strongly typed
+///   record sequences, optionality, positive and negative lookahead, delimiter
+///   skipping, and mutable placeholders for localized recursion.
+/// - **Repeaters**: match possessive, greedy, lazy, separated, and
+///   allocation-free string-collecting repetitions.
+/// - **Actions**: transform, flatten, tokenize, trim, filter, and map matched
+///   values inline during parsing while keeping pure callbacks eligible for
+///   fast-path execution.
+/// - **Boundary and control parsers**: anchor end-of-input, match newlines
+///   across platforms, capture offsets, attach debug labels, or explicitly
+///   succeed or fail.
+///
+/// Because PetitParser follows PEG semantics, ordered choices commit to the
+/// first matching branch (declare longer or more specific prefixes before
+/// shorter ones), parsers match prefixes unless anchored with `.end()`, and
+/// repeated delegates must consume input on success to guarantee termination.
 library;
 
 export 'src/core/parser.dart';
