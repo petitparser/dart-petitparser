@@ -14,8 +14,8 @@ extension TokenParserExtension<R> on Parser<R> {
   /// the consumed input [Token.input] from [Token.start] to [Token.stop] of the
   /// input being parsed.
   ///
-  /// For example, the parser `letter().plus().token()` returns the token
-  /// `Token[start: 0, stop: 3, value: abc]` for the input `'abc'`.
+  /// For example, the parser `letter().plusString().token()` returns the token
+  /// `Token[1:1]: abc` for the input `'abc'`.
   @useResult
   Parser<Token<R>> token() => TokenParser<R>(this);
 }

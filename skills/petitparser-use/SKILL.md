@@ -21,8 +21,8 @@ final result = parser.parse(input);
 switch (result) {
   case Success(:final value, :final position):
     print('Parsed value: $value up to offset $position');
-  case Failure(:final message, :final position):
-    final [line, column] = Token.lineAndColumnOf(input, position);
+  case Failure(:final message, :final location):
+    final (:line, :column) = location;
     print('Syntax error at $line:$column: $message');
 }
 ```
@@ -43,7 +43,7 @@ switch (result) {
 
 3. **User-Facing Error Formatting (Avoiding Minified Strings)**:
    - Avoid printing `result.toString()` or exception `toString()` in web or client-facing UIs: compiled JavaScript or Wasm minifies class names (e.g. `minified:dH[6:1]: message expected`).
-   - Format user messages explicitly using `result.message` and `Token.lineAndColumnOf(input, result.position)`.
+   - Format user messages explicitly using `result.message` and `result.location` (or `input.locationAt(offset)`).
 
 ### Zero-Copy Slicing
 

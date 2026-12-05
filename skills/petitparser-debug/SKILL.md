@@ -64,7 +64,7 @@ When a parse returns `Failure`:
 - Convert character offset to 1-based line and column:
 
   ```dart
-  final [line, column] = Token.lineAndColumnOf(input, failure.position);
+  final (:line, :column) = failure.location;
   print('Failed at $line:$column: ${failure.message}');
   ```
 

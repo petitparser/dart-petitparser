@@ -15,7 +15,10 @@ import 'parser.dart';
 class Token<R> {
   /// Constructs a token from the parsed value, the input buffer, and the
   /// start and stop position in the input buffer.
-  const new(this.value, this.buffer, this.start, this.stop);
+  const new(this.value, this.buffer, this.start, this.stop)
+    : assert(0 <= start, 'start must be non-negative'),
+      assert(start <= stop, 'start must not exceed stop'),
+      assert(stop <= buffer.length, 'stop must not exceed buffer length');
 
   /// The parsed value of the token.
   final R value;
@@ -41,6 +44,12 @@ class Token<R> {
   /// The 1-based `(line, column)` location of [stop] in [buffer].
   ({int line, int column}) get stopLocation => buffer.locationAt(stop);
 
+  /// Returns a new token with its [value] transformed by [callback], preserving
+  /// [buffer], [start], and [stop].
+  @useResult
+  Token<S> map<S>(S Function(R value) callback) =>
+      Token<S>(callback(value), buffer, start, stop);
+
   /// The line number of the token.
   @Deprecated('Use `startLocation.line` instead')
   int get line => startLocation.line;
@@ -63,7 +72,7 @@ class Token<R> {
       stop == other.stop;
 
   @override
-  int get hashCode => value.hashCode + start.hashCode + stop.hashCode;
+  int get hashCode => Object.hash(value, start, stop);
 
   /// Combines multiple tokens into a single token with the list of its values.
   ///
@@ -76,10 +85,10 @@ class Token<R> {
   /// print(t3.start);  // 0
   /// print(t3.stop);   // 2
   /// ```
-  static Token<List<T>> join<T>(Iterable<Token<T>> token) {
-    final iterator = token.iterator;
+  static Token<List<T>> join<T>(Iterable<Token<T>> tokens) {
+    final iterator = tokens.iterator;
     if (!iterator.moveNext()) {
-      throw ArgumentError.value(token, 'token', 'Require at least one token');
+      throw ArgumentError.value(tokens, 'tokens', 'Require at least one token');
     }
     final value = <T>[iterator.current.value];
     final buffer = iterator.current.buffer;
@@ -88,8 +97,8 @@ class Token<R> {
     while (iterator.moveNext()) {
       if (buffer != iterator.current.buffer) {
         throw ArgumentError.value(
-          token,
-          'token',
+          tokens,
+          'tokens',
           'Tokens do not use the same buffer',
         );
       }

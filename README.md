@@ -410,11 +410,11 @@ If you are writing a compiler, linter, or syntax highlighter, you often need to 
 final id = letter().plus().flatten().token();
 final token = id.parse('hello').value;
 
-print(token.value);  // 'hello'
-print(token.start);  // 0
-print(token.stop);   // 5
-print(token.line);   // 1
-print(token.column); // 1
+print(token.value);         // 'hello'
+print(token.start);         // 0
+print(token.stop);          // 5
+print(token.startLocation); // (line: 1, column: 1)
+print(token.stopLocation);  // (line: 1, column: 6)
 ```
 
 ### 🔭 Lookaheads and Semantic Guards

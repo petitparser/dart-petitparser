@@ -520,6 +520,20 @@ void main() {
         check(() => Token.join(token)).throws<ArgumentError>();
       });
     });
+    test('map', () {
+      const token = Token('42', ' 42 ', 1, 3);
+      final mapped = token.map(int.parse);
+      check(mapped)
+        ..value.equals(42)
+        ..buffer.equals(' 42 ')
+        ..start.equals(1)
+        ..stop.equals(3);
+    });
+    test('assertions', () {
+      check(() => Token('a', 'abc', -1, 1)).throws<AssertionError>();
+      check(() => Token('a', 'abc', 2, 1)).throws<AssertionError>();
+      check(() => Token('a', 'abc', 0, 4)).throws<AssertionError>();
+    }, skip: !hasAssertionsEnabled());
     test('unique', () {
       check({...result}).length.equals(result.length);
     });

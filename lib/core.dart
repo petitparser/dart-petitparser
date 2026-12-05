@@ -15,14 +15,16 @@
 ///
 /// Parsers and callbacks are expected to report syntax errors through
 /// [Failure] rather than throwing exceptions. Beyond execution, this library
-/// provides source-span tracking with line and column mapping ([Token]) and
-/// the structural graph protocol (`children`, `copy`, `replace`, `isEqualTo`)
-/// used by reflection and optimization tools.
+/// provides source-span tracking with line and column mapping ([Token],
+/// [Context.location], and [LocationStringExtension.locationAt]) and the
+/// structural graph protocol (`children`, `copy`, `replace`, `isEqualTo`) used
+/// by reflection and optimization tools.
 ///
 /// {@canonicalFor parser.Parser}
 ///
 /// @docImport 'src/core/context.dart';
 /// @docImport 'src/core/exception.dart';
+/// @docImport 'src/core/location.dart';
 /// @docImport 'src/core/parser.dart';
 /// @docImport 'src/core/result.dart';
 /// @docImport 'src/core/token.dart';

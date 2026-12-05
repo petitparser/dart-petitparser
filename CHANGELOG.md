@@ -1,10 +1,10 @@
 # Changelog
 
-## 7.2.1
+## 7.3.0
 
 - Support lower-precedence prefix operators on the right-hand side of infix operators in `ExpressionBuilder` (e.g. `2 ^ -3`), and move `wrapper` to `ExpressionBuilder` (deprecating `ExpressionGroup.wrapper`).
 - Avoid unnecessary list allocations on failing repeating parsers when `min > 0`.
-- Optimize `Token.lineAndColumnOf` with direct newline scanning.
+- Modernize `Token` and source locations: add `String.locationAt`, `Context.location`, `Token.startLocation`, `Token.stopLocation`, and `Token.map`; optimize line/column scanning; improve `Token.hashCode`; deprecate `Token.line`, `Token.column`, `Token.lineAndColumnOf`, `Token.positionString`, and `Token.newlineParser`.
 - Deprecate the `seen` parameter of `Parser.isEqualTo` and `Parser.hasEqualChildren`, and optimize structural parser equality.
 - Overall grammar performance remains on par with 7.2.0.
 
