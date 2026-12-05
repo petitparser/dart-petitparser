@@ -21,8 +21,13 @@ abstract class OptimizeRule {
 const allOptimizerRules = [
   CharacterRepeater(),
   FlattenChoice(),
+  MergeCharacterChoice(),
+  MergeStringSequence(),
+  PruneChoice(),
   RemoveDelegate(),
   RemoveDuplicate(),
+  RemoveUnnecessaryFlatten(),
+  SimplifyCombinators(),
 ];
 
 /// Returns an in-place optimized version of the parser.
@@ -32,20 +37,28 @@ Parser<R> optimize<R>(
   ReplaceParser<dynamic>? callback,
   List<OptimizeRule>? rules,
 }) {
-  final analyzer = Analyzer(parser);
+  const maxIterations = 100;
   final selectedRules = rules ?? allOptimizerRules;
-  final replacements = <Parser, Parser>{};
-  for (final parser in analyzer.parsers) {
-    parser.captureResultGeneric(<P>(parser) {
-      for (final rule in selectedRules) {
-        rule.run<P>(analyzer, parser, (a, b) {
-          if (callback != null) callback(a, b);
-          replacements[a] = b;
-        });
-      }
-    });
-  }
-  if (replacements.isNotEmpty) {
+  var current = parser;
+  for (var iteration = 0; iteration < maxIterations; iteration++) {
+    final analyzer = Analyzer(current);
+    final replacements = <Parser, Parser>{};
+    for (final node in analyzer.parsers) {
+      node.captureResultGeneric(<P>(node) {
+        for (final rule in selectedRules) {
+          var replaced = false;
+          rule.run<P>(analyzer, node, (a, b) {
+            if (a != b) {
+              if (callback != null) callback(a, b);
+              replacements[a] = b;
+              if (a == node) replaced = true;
+            }
+          });
+          if (replaced) break;
+        }
+      });
+    }
+    if (replacements.isEmpty) break;
     final resolvedReplacements = <Parser, Parser>{};
     for (final key in replacements.keys) {
       var target = replacements[key]!;
@@ -57,15 +70,14 @@ Parser<R> optimize<R>(
         resolvedReplacements[key] = target;
       }
     }
-    if (resolvedReplacements.isNotEmpty) {
-      final targets = {...analyzer.parsers, ...resolvedReplacements.values};
-      for (final target in targets) {
-        for (final replacement in resolvedReplacements.entries) {
-          target.replace(replacement.key, replacement.value);
-        }
+    if (resolvedReplacements.isEmpty) break;
+    final targets = {...analyzer.parsers, ...resolvedReplacements.values};
+    for (final target in targets) {
+      for (final replacement in resolvedReplacements.entries) {
+        target.replace(replacement.key, replacement.value);
       }
-      return resolvedReplacements[parser] as Parser<R>? ?? parser;
     }
+    current = resolvedReplacements[current] as Parser<R>? ?? current;
   }
-  return parser;
+  return current;
 }
