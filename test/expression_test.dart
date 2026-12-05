@@ -1750,6 +1750,246 @@ void main() {
         ..isAtEnd
         ..value.equals('([[ab]c])');
     });
+    test('indexing', () {
+      final builder = ExpressionBuilder<String>();
+      builder
+        ..primitive(word().plusString().trim())
+        ..primitive(
+          builder.loopback
+              .starSeparated(char(',').trim())
+              .skip(before: char('[').trim(), after: char(']').trim())
+              .map((list) => '[${list.elements.join(', ')}]'),
+        )
+        ..wrapper(
+          char('(').trim(),
+          char(')').trim(),
+          (_, value, _) => '($value)',
+        );
+      builder.group()
+        ..postfix(
+          builder.loopback.skip(
+            before: char('[').trim(),
+            after: char(']').trim(),
+          ),
+          (target, index) => 'index($target, $index)',
+        )
+        ..postfix(
+          builder.loopback
+              .starSeparated(char(',').trim())
+              .skip(before: char('(').trim(), after: char(')').trim()),
+          (target, args) => 'call($target, [${args.elements.join(', ')}])',
+        );
+      builder.group().prefix(char('-').trim(), (_, value) => '(-$value)');
+      builder.group().left(
+        char('+').trim(),
+        (left, _, right) => '($left + $right)',
+      );
+      final parser = builder.build().end();
+
+      check(linter(parser)).isEmpty;
+      check(Analyzer(parser).parsers.whereType<SettableParser<Object?>>())
+          .isEmpty;
+      check(parser).parse('a[0]').isSuccess
+        ..isAtEnd
+        ..value.equals('index(a, 0)');
+      check(parser).parse('a[0][1]').isSuccess
+        ..isAtEnd
+        ..value.equals('index(index(a, 0), 1)');
+      check(parser).parse('[1, 2, 3][0]').isSuccess
+        ..isAtEnd
+        ..value.equals('index([1, 2, 3], 0)');
+      check(parser).parse('[[1, 2], 1][0][0]').isSuccess
+        ..isAtEnd
+        ..value.equals('index(index([[1, 2], 1], 0), 0)');
+      check(parser).parse('f()[3]').isSuccess
+        ..isAtEnd
+        ..value.equals('index(call(f, []), 3)');
+      check(parser).parse('f(1, 2)[0](3)').isSuccess
+        ..isAtEnd
+        ..value.equals('call(index(call(f, [1, 2]), 0), [3])');
+      check(parser).parse('a[1 + 2]').isSuccess
+        ..isAtEnd
+        ..value.equals('index(a, (1 + 2))');
+      check(parser).parse('-a[0]').isSuccess
+        ..isAtEnd
+        ..value.equals('(-index(a, 0))');
+      check(parser).parse('[]').isSuccess
+        ..isAtEnd
+        ..value.equals('[]');
+      check(parser).parse('a[').isFailure.position.equals(1);
+      check(parser).parse('a[]').isFailure.position.equals(1);
+    });
+    test('indexing assignment', () {
+      final builder = ExpressionBuilder<String>();
+      builder
+        ..primitive(word().plusString().trim())
+        ..primitive(
+          builder.loopback
+              .starSeparated(char(',').trim())
+              .skip(before: char('[').trim(), after: char(']').trim())
+              .map((list) => '[${list.elements.join(', ')}]'),
+        )
+        ..wrapper(
+          char('(').trim(),
+          char(')').trim(),
+          (_, value, _) => '($value)',
+        );
+      builder.group()
+        ..postfix(
+          builder.loopback.skip(
+            before: char('[').trim(),
+            after: char(']').trim(),
+          ),
+          (target, index) => 'index($target, $index)',
+        )
+        ..postfix(
+          builder.loopback
+              .starSeparated(char(',').trim())
+              .skip(before: char('(').trim(), after: char(')').trim()),
+          (target, args) => 'call($target, [${args.elements.join(', ')}])',
+        );
+      builder.group().left(
+        char('+').trim(),
+        (left, _, right) => '($left + $right)',
+      );
+      final expression = builder.build();
+      bool isAssignable(String expr) =>
+          !expr.startsWith('(') &&
+          !expr.startsWith('call(') &&
+          !expr.startsWith('[');
+      final assignment = seq2(
+        expression.where(isAssignable, message: 'assignable target expected'),
+        expression.skip(before: char('=').trim()),
+      ).map2((target, value) => 'assign($target, $value)');
+      final statement = [assignment, expression].toChoiceParser().end();
+
+      check(statement).parse('a = 1').isSuccess
+        ..isAtEnd
+        ..value.equals('assign(a, 1)');
+      check(statement).parse('a[0] = 1').isSuccess
+        ..isAtEnd
+        ..value.equals('assign(index(a, 0), 1)');
+      check(statement).parse('f()[3] = 1').isSuccess
+        ..isAtEnd
+        ..value.equals('assign(index(call(f, []), 3), 1)');
+      check(statement).parse('[a, b, c][1][0] = 3').isSuccess
+        ..isAtEnd
+        ..value.equals('assign(index(index([a, b, c], 1), 0), 3)');
+      check(statement).parse('a + 2 = 1').isFailure
+        ..position.equals(6)
+        ..message.equals('end of input expected');
+      check(statement).parse('f() = 1').isFailure
+        ..position.equals(4)
+        ..message.equals('end of input expected');
+      check(statement).parse('[1, 2] = 1').isFailure
+        ..position.equals(7)
+        ..message.equals('end of input expected');
+    });
+    test('ternary', () {
+      final builder = ExpressionBuilder<String>();
+      builder
+        ..primitive(word().plusString().trim())
+        ..wrapper(
+          char('(').trim(),
+          char(')').trim(),
+          (_, value, _) => '($value)',
+        );
+      builder.group().left(
+        char('+').trim(),
+        (left, _, right) => '($left + $right)',
+      );
+      builder.group().right(
+        builder.loopback.skip(
+          before: char('?').trim(),
+          after: char(':').trim(),
+        ),
+        (condition, thenExpr, elseExpr) =>
+            '($condition ? $thenExpr : $elseExpr)',
+      );
+      builder.group().left(
+        char(',').trim(),
+        (left, _, right) => '($left, $right)',
+      );
+      final parser = builder.build().end();
+
+      check(linter(parser)).isEmpty;
+      check(Analyzer(parser).parsers.whereType<SettableParser<Object?>>())
+          .isEmpty;
+      check(parser).parse('a ? b : c').isSuccess
+        ..isAtEnd
+        ..value.equals('(a ? b : c)');
+      check(parser).parse('a ? b : c ? d : e').isSuccess
+        ..isAtEnd
+        ..value.equals('(a ? b : (c ? d : e))');
+      check(parser).parse('a ? b ? c : d : e').isSuccess
+        ..isAtEnd
+        ..value.equals('(a ? (b ? c : d) : e)');
+      check(parser).parse('a + b ? c + d : e + f').isSuccess
+        ..isAtEnd
+        ..value.equals('((a + b) ? (c + d) : (e + f))');
+      check(parser).parse('a ? b : c, d').isSuccess
+        ..isAtEnd
+        ..value.equals('((a ? b : c), d)');
+      check(parser).parse('a ? b, c : d').isSuccess
+        ..isAtEnd
+        ..value.equals('(a ? (b, c) : d)');
+      check(parser).parse('a ? b').isFailure
+        ..position.equals(2)
+        ..message.equals('end of input expected');
+      check(parser).parse('a ? b :').isFailure
+        ..position.equals(2)
+        ..message.equals('end of input expected');
+    });
+    test('ternary with assignment and left-associative', () {
+      final rightBuilder = ExpressionBuilder<String>();
+      rightBuilder.primitive(word().plusString().trim());
+      rightBuilder.group()
+        ..right(
+          rightBuilder.loopback.skip(
+            before: char('?').trim(),
+            after: char(':').trim(),
+          ),
+          (condition, thenExpr, elseExpr) =>
+              '($condition ? $thenExpr : $elseExpr)',
+        )
+        ..right(char('=').trim(), (left, _, right) => '($left = $right)');
+      final rightParser = rightBuilder.build().end();
+
+      check(linter(rightParser)).isEmpty;
+      check(Analyzer(rightParser).parsers.whereType<SettableParser<Object?>>())
+          .isEmpty;
+      check(rightParser).parse('x = a ? b : c').isSuccess
+        ..isAtEnd
+        ..value.equals('(x = (a ? b : c))');
+      check(rightParser).parse('a ? b : x = c').isSuccess
+        ..isAtEnd
+        ..value.equals('(a ? b : (x = c))');
+      check(rightParser).parse('x = a ? b : y = c').isSuccess
+        ..isAtEnd
+        ..value.equals('(x = (a ? b : (y = c)))');
+
+      final leftBuilder = ExpressionBuilder<String>();
+      leftBuilder.primitive(word().plusString().trim());
+      leftBuilder.group().left(
+        leftBuilder.loopback.skip(
+          before: char('?').trim(),
+          after: char(':').trim(),
+        ),
+        (condition, thenExpr, elseExpr) =>
+            '($condition ? $thenExpr : $elseExpr)',
+      );
+      final leftParser = leftBuilder.build().end();
+
+      check(linter(leftParser)).isEmpty;
+      check(Analyzer(leftParser).parsers.whereType<SettableParser<Object?>>())
+          .isEmpty;
+      check(leftParser).parse('a ? b : c ? d : e').isSuccess
+        ..isAtEnd
+        ..value.equals('((a ? b : c) ? d : e)');
+      check(leftParser).parse('a ? b ? c : d : e').isSuccess
+        ..isAtEnd
+        ..value.equals('(a ? (b ? c : d) : e)');
+    });
   });
   test('linter', () {
     check(linter(parser)).isEmpty;

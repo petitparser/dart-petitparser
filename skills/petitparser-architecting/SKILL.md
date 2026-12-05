@@ -196,10 +196,53 @@ Parser<ExpressionNode> expression() {
 **Expression Builder Rules**:
 
 - Operator wrappers (parentheses) are declared directly on the builder: `builder.wrapper(open, close, callback)`.
-- Always `.trim()` operators inside `builder.group()`.
+- In whitespace-insensitive grammars, apply `.trim()` (or a custom trivia helper) consistently to primitives, wrappers, and operators; omit trimming when whitespace is syntactically significant (e.g. regexes).
 - Group from highest precedence to lowest precedence.
 - Disambiguate overlapping symbols (e.g. prefix `-` vs binary `-`) by placing them in distinct method calls (`prefix` vs `left`).
 - To model implicit concatenation/juxtaposition (e.g. in regex or command expressions), use `epsilon()` as an infix operator in a group: `builder.group().left(epsilon(), (left, _, right) => ConcatNode(left, right));`.
+
+#### Recursive Operator Recipes (`builder.loopback`)
+
+Embed `builder.loopback` inside delimiters using `.skip(before: ..., after: ...)` whenever an operator or literal contains nested expressions (always consume a leading delimiter before `builder.loopback` to avoid left-recursion):
+
+- **Array Indexing, Calls, and Array Literals**: Place array literals in `primitive`, and put indexing alongside function calls and member access in the highest-precedence `postfix` group so chained expressions (`f()[3]`, `[1, 2, 3][0]`, `-a[0]`) associate left-to-right:
+
+  ```dart
+  builder.primitive(
+    builder.loopback
+        .starSeparated(char(',').trim())
+        .skip(before: char('[').trim(), after: char(']').trim())
+        .map((list) => ArrayLiteralNode(list.elements)),
+  );
+
+  builder.group()
+    ..postfix(
+      builder.loopback.skip(before: char('[').trim(), after: char(']').trim()),
+      (target, index) => IndexNode(target, index),
+    )
+    ..postfix(
+      builder.loopback
+          .starSeparated(char(',').trim())
+          .skip(before: char('(').trim(), after: char(')').trim()),
+      (target, args) => CallNode(target, args.elements),
+    );
+  ```
+
+  - **Assignment targets (lvalues)**: Keep `ExpressionBuilder` single-sorted. Parse `=` either as the lowest `right` group (for assignment expressions) or as a statement rule outside `ExpressionBuilder`, then validate that the LHS AST node is assignable (`Variable`, `Index`, `Member` — allowing `a[0] = 1`, `f()[3] = 1`, `[a, b, c][1][0] = 3` while rejecting `a + 2 = 1`) in a post-parse semantic check, or guard a statement-level assignment rule with `.where(isAssignable)` so the primary/postfix grammar does not have to be duplicated.
+
+- **Ternary Conditional Operators (`cond ? then : else`)**: Model the middle `? then :` segment as the operator of a `right` group using `builder.loopback`:
+
+  ```dart
+  builder.group().right(
+    builder.loopback.skip(before: char('?').trim(), after: char(':').trim()),
+    (condition, thenExpr, elseExpr) =>
+        ConditionalNode(condition, thenExpr, elseExpr),
+  );
+  ```
+
+  - Prefer `right(...)` over `postfix(seq4(char('?'), builder.loopback, char(':'), builder.loopback))`: `right` gives right-associativity (`a ? b : c ? d : e` -> `a ? b : (c ? d : e)`), full `loopback` nesting in the middle (`a ? b ? c : d : e`), and preserves stratification against lower-precedence operators (so a lower `,` group does not leak into the `else` branch).
+  - Use `left(...)` instead of `right(...)` for left-associative ternary operators.
+  - Place `=` and `?:` in the same `right` group to model C/JS/Dart-style chaining (`x = a ? b : c` and `a ? b : x = c`).
 
 ### Avoid Stateful Parsing
 
