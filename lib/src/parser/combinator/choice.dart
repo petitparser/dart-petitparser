@@ -24,7 +24,7 @@ extension ChoiceParserExtension on Parser {
   /// branches take precedence over later, overlapping ones:
   ///
   /// ```dart
-  /// // Evaluates to Object (String or int):
+  /// // Matches a String or an int (typed as dynamic):
   /// final parser = letter() | digit().map(int.parse);
   ///
   /// // In this example, char('a') is unreachable because letter() matches first:

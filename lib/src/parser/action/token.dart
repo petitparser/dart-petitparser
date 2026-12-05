@@ -15,7 +15,7 @@ extension TokenParserExtension<R> on Parser<R> {
   /// input being parsed.
   ///
   /// For example, the parser `letter().plusString().token()` returns the token
-  /// `Token[1:1]: abc` for the input `'abc'`.
+  /// `Token<String>[1:1]: abc` for the input `'abc'`.
   @useResult
   Parser<Token<R>> token() => TokenParser<R>(this);
 }

@@ -12,8 +12,8 @@
 ///   paths between productions.
 /// - **Linting** ([linter]): checks for structural defects such as left
 ///   recursion, unresolved placeholders, nullable repeaters, nullable limits
-///   and lookahead predicates, unreachable or shadowed choices, dead rules
-///   after end-of-input, and unoptimized patterns.
+///   and lookahead predicates, unreachable or shadowed choices, and unoptimized
+///   patterns.
 /// - **Transformation** ([transformParser]): clones and rewrites cyclic parser
 ///   graphs while preserving node sharing and cycles.
 /// - **Optimization** ([optimize]): iteratively applies semantics-preserving

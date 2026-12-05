@@ -4,6 +4,7 @@ import 'package:checks/checks.dart';
 import 'package:petitparser/debug.dart';
 import 'package:petitparser/petitparser.dart';
 import 'package:petitparser/reflection.dart';
+import 'package:petitparser/stream.dart';
 import 'package:test/scaffolding.dart';
 
 import 'utils/checks.dart';
@@ -262,8 +263,15 @@ void main() {
     check(comment.parse('/* note */').value).equals(' note ');
   });
 
+  test('streaming', () async {
+    final tag = seq3(char('<'), word().plus(), char('>')).flatten();
+    final chunks = Stream.fromIterable(['<al', 'pha><be', 'ta>']);
+    final results = await chunks.parseWith(tag).toList();
+    check(results).deepEquals(['<alpha>', '<beta>']);
+  });
+
   test('linter', () {
-    final parser = letter().plus();
+    final parser = optimize(letter().plus());
     check(linter(parser)).isEmpty;
   });
 }

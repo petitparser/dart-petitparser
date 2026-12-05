@@ -66,7 +66,7 @@ Use `ref1` and `ref2` to create reusable parameterized grammar templates:
 ```dart
 class TemplatedGrammarDefinition extends GrammarDefinition<List<String>> {
   @override
-  Parser<List<String>> start() => ref1(commaList, ref0(identifier)).end();
+  Parser<List<String>> start() => ref1(commaList<String>, ref0(identifier)).end();
 
   Parser<String> identifier() => letter().plusString();
 

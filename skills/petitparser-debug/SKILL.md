@@ -133,7 +133,7 @@ for (final sample in corpus) {
 Default TSV output (`$count\t$successCount\t$failureCount\t${elapsed.inMicroseconds}\t$parser`):
 
 ```text
-1	1	0	42	SequenceParser2<String, String>
+1	1	0	42	SequenceParser2<String, List<String>>
 1	1	0	12	SingleCharacterParser[letter expected]
 1	1	0	18	PossessiveRepeatingParser<String>[0..*]
 5	4	1	10	SingleCharacterParser[letter or digit expected]
@@ -245,7 +245,7 @@ final badNested = char('a').star().plus();
 final badLookahead = char('a').and().star();
 ```
 
-**Resolution**: Ensure that the repeated matcher strictly guarantees positive character consumption ($\ge 1$ character):
+**Resolution**: Ensure that the repeated matcher strictly guarantees positive character consumption (>= 1 character):
 
 ```dart
 // FIXED:
@@ -299,5 +299,5 @@ Run `linter(parser)` from `package:petitparser/reflection.dart` (`ShadowedChoice
 
 - **Inspect Before Refactoring**: Never speculate on why a rule failed or slowed down; use `diagnose()`, `trace()`, `backtrack()`, or `profile()` on minimal input to observe actual behavior.
 - **Filter Large Grammars**: Pass `predicate: (p) => p is LabeledParser` (or `p is! CharacterParser`) so debug output highlights rule boundaries rather than character primitives.
-- **Guarantee Loop Consumption**: Always verify that every rule passed to `star()` or `plus()` strictly consumes $\ge 1$ character on success.
+- **Guarantee Loop Consumption**: Always verify that every rule passed to `star()` or `plus()` strictly consumes >= 1 character on success.
 - **Separate Structural & Runtime Checks**: Catch static bugs (left recursion, nullable repeaters/limits/lookaheads, shadowed choices) with `linter(parser)` first, then debug input-dependent issues at runtime.

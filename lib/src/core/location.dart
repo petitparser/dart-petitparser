@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:meta/meta.dart';
+
 /// Extension on [String] to compute 1-based line and column locations.
 extension LocationStringExtension on String {
   /// Computes the 1-based `(line, column)` location of [position] in this
@@ -10,6 +12,7 @@ extension LocationStringExtension on String {
   /// incremental lookups across tokens without rescanning from the beginning.
   ///
   /// Recognizes `\n`, `\r\n`, and `\r` line endings.
+  @useResult
   ({int line, int column}) locationAt(
     int position, {
     int start = 0,
