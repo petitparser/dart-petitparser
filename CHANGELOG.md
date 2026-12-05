@@ -3,12 +3,12 @@
 ## 7.3.0
 
 - Support lower-precedence prefix operators on the right-hand side of infix operators in `ExpressionBuilder` (e.g. `2 ^ -3`), and move `wrapper` to `ExpressionBuilder` (deprecating `ExpressionGroup.wrapper`).
-- Avoid unnecessary list allocations on failing repeating parsers when `min > 0`.
-- Modernize `Token` and source locations: add `String.locationAt`, `Context.location`, `Token.startLocation`, `Token.stopLocation`, and `Token.map`; optimize line/column scanning; improve `Token.hashCode`; deprecate `Token.line`, `Token.column`, `Token.lineAndColumnOf`, `Token.positionString`, and `Token.newlineParser`.
-- Deprecate the `seen` parameter of `Parser.isEqualTo` and `Parser.hasEqualChildren`, and optimize structural parser equality.
-- Enhance debugging in `debug.dart`: track `successCount` and `failureCount` on `ProfileFrame`, add `diagnose()` (`DiagnosticFrame`) for farthest-failure call-stack diagnostics, and add `backtrack()` (`BacktrackFrame`) to pinpoint redundant per-position re-parsing.
-- Expand grammar analysis and optimization in `reflection.dart`: add linter rules (`ShadowedChoice`, `NullableLimit`, `NullableLookahead`, `UnreachableOptional`, `UnmergedCharacterChoice`, and broadened `UnusedResult`), iterate `optimize()` to a fixpoint, and add optimizer rules (`MergeCharacterChoice`, `MergeStringSequence`, `PruneChoice`, `RemoveUnnecessaryFlatten`, `SimplifyCombinators`).
-- Fix two-phase reference deduplication in `resolve()`, optimize `ref0`–`ref9` dispatch and `ReferenceParser` hashing/diagnostics, and deprecate untyped `ref()`.
+- Modernize `Token` and source locations: add `String.locationAt`, `Context.location`, `Token.startLocation`, `Token.stopLocation`, and `Token.map`; optimize line/column scanning and `Token.hashCode`; deprecate `Token.line`, `Token.column`, `Token.lineAndColumnOf`, `Token.positionString`, and `Token.newlineParser`.
+- Enhance `package:petitparser/debug.dart`: track `successCount` and `failureCount` on `ProfileFrame`, add `diagnose()` (`DiagnosticFrame`) for farthest-failure call-stack diagnostics, and add `backtrack()` (`BacktrackFrame`) to detect redundant per-position re-parsing.
+- Expand `package:petitparser/reflection.dart`: add linter rules for shadowed choices, nullable limits/lookaheads, unreachable optionals, unmerged character choices, and discarded results; iterate `optimize()` to a fixpoint with new choice, string, flatten, and combinator optimization rules.
+- Fix reference deduplication in `resolve()`, optimize `ref0`–`ref9` dispatch, and deprecate untyped `ref()`.
+- Optimize structural parser equality (deprecating `Parser.hasEqualChildren` and the `seen` parameter of `Parser.isEqualTo`) and avoid list allocations on failing repeating parsers when `min > 0`.
+- Improve public API documentation, examples, test coverage (100%), and agent skills.
 - Overall grammar performance remains on par with 7.2.0.
 
 ## 7.2.0

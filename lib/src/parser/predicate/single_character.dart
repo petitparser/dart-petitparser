@@ -44,7 +44,7 @@ class SingleCharacterParser extends CharacterParser {
 }
 
 /// Optimized version of [SingleCharacterParser] that parses any 16-bit UTF-16
-/// character (including possible surrogate pairs).
+/// code unit.
 class AnySingleCharacterParser extends SingleCharacterParser {
   // Constructs a parser matching any UTF-16 code unit.
   @internal

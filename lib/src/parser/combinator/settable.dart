@@ -33,7 +33,7 @@ extension SettableParserExtension<R> on Parser<R> {
 SettableParser<R> undefined<R>({String message = 'undefined parser'}) =>
     failure<R>(message: message).settable();
 
-/// A parser that is not defined, but that can be set at a later
+/// A parser that delegates to another parser which can be changed at a later
 /// point in time.
 class SettableParser<R> extends DelegateParser<R, R>
     implements ResolvableParser<R> {

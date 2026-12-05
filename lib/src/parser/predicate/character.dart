@@ -14,7 +14,7 @@ abstract class CharacterParser extends Parser<String> {
   /// The [message] is the error text generated in case the predicate does not
   /// satisfy the input.
   ///
-  /// By default, the parsers works on UTF-16 code units. If [unicode] is set
+  /// By default, the parser works on UTF-16 code units. If [unicode] is set
   /// to `true` unicode surrogate pairs are extracted from the input and matched
   /// against the predicate.
   factory(

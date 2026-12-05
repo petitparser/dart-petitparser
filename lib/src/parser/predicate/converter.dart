@@ -16,7 +16,7 @@ extension ToParserStringExtension on String {
   /// - If [ignoreCase] is `true`, the string is matched in a case-insensitive
   ///   manner.
   /// - If [unicode] is `true`, the string is matched using full unicode
-  ///   character decoding (as opposed to match UTF-16 code units).
+  ///   character decoding (as opposed to matching UTF-16 code units).
   @useResult
   Parser<String> toParser({
     String? message,

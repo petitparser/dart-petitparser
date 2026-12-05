@@ -19,8 +19,7 @@ extension PickParserExtension<R> on Parser<List<R>> {
   Parser<R> pick(int index) => PickParser<R>(this, index);
 }
 
-/// A parser that performs a transformation with a given function on the
-/// successful parse result of the delegate.
+/// A parser that picks the element at [index] from a parsed list.
 class PickParser<R> extends DelegateParser<List<R>, R> {
   /// Constructs a [PickParser] selecting element [index] from `delegate` results.
   new(super.delegate, this.index);

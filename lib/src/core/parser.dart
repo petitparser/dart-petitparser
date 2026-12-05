@@ -27,7 +27,7 @@ abstract class Parser<R> {
   ///
   /// Overridden in most concrete subclasses to implement the optimized logic.
   /// Takes a [buffer] and the current [position] in that buffer. Returns a new
-  /// (positive) position in case of a successful parse, or `-1` in case of a
+  /// (non-negative) position in case of a successful parse, or `-1` in case of a
   /// failure.
   ///
   /// Subclasses do not necessarily have to override this method, since it is
@@ -106,7 +106,7 @@ abstract class Parser<R> {
   ///
   /// For example, `letter().children` returns the empty collection `[]`,
   /// because the letter parser is a primitive or leaf parser that does not
-  /// depend or call any other parser.
+  /// depend on or call any other parser.
   ///
   /// In contrast, `[letter(), digit()].toChoiceParser().children` returns a
   /// collection containing both the `letter()` and `digit()` parser.

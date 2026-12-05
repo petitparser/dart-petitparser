@@ -90,7 +90,7 @@ extension SequenceIterableExtension<R> on Iterable<Parser<R>> {
   /// ```
   ///
   /// Heterogeneous sequences require casting or using a common base type. For
-  /// compile-time typed safety, prefer [SequenceParserExtension.then], [seq2],
+  /// compile-time type safety, prefer [SequenceParserExtension.then], [seq2],
   /// or [seq3].
   @useResult
   Parser<List<R>> toSequenceParser() => SequenceParser<R>(this);

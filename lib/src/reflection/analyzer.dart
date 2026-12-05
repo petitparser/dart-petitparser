@@ -87,7 +87,7 @@ final class Analyzer {
 
   /// Returns the follow-set of a [parser].
   ///
-  /// The follow-set of a parser is the list of terminal parsers that can
+  /// The follow-set of a parser is the set of terminal parsers that can
   /// appear immediately after [parser]. Includes [sentinel], if the parse can
   /// complete when starting at [root].
   Iterable<Parser> followSet(Parser parser) => _followSet[parser]!;

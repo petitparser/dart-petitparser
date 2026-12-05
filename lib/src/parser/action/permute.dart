@@ -21,8 +21,7 @@ extension PermuteParserExtension<R> on Parser<List<R>> {
   Parser<List<R>> permute(List<int> indexes) => PermuteParser<R>(this, indexes);
 }
 
-/// A parser that performs a transformation with a given function on the
-/// successful parse result of the delegate.
+/// A parser that permutes the elements of a parsed list at [indexes].
 class PermuteParser<R> extends DelegateParser<List<R>, List<R>> {
   /// Constructs a [PermuteParser] selecting [indexes] from `delegate` results.
   new(super.delegate, List<int> indexes)

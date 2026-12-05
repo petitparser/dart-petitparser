@@ -8,7 +8,7 @@ import '../combinator/skip.dart';
 /// Extension on [Parser] to match the end of input.
 extension EndOfInputParserExtension<R> on Parser<R> {
   /// Returns a parser that succeeds only if the receiver consumes the complete
-  /// input, otherwise return a failure with the optional [message].
+  /// input, otherwise returns a failure with the optional [message].
   ///
   /// For example, the parser `letter().end()` succeeds on the input `'a'`
   /// and fails on `'ab'`. In contrast the parser `letter()` alone would

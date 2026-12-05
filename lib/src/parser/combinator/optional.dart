@@ -30,7 +30,7 @@ extension OptionalParserExtension<R> on Parser<R> {
   Parser<R> optionalWith(R value) => OptionalParser<R>(this, value);
 }
 
-/// A parser that optionally parses its delegate, or answers `null`.
+/// A parser that optionally parses its delegate, or answers [otherwise].
 class OptionalParser<R> extends DelegateParser<R, R> {
   /// Constructs an [OptionalParser] returning [otherwise] when `delegate` fails.
   new(super.delegate, this.otherwise);

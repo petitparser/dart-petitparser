@@ -7,7 +7,7 @@ import '../predicate/lookup.dart';
 import '../predicate/range.dart';
 import '../predicate/ranges.dart';
 
-// Creates an optimized character from a string.
+// Creates an optimized character predicate from a string.
 CharacterPredicate optimizedString(
   String string, {
   required bool unicode,
