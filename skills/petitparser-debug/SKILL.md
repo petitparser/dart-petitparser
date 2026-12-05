@@ -1,6 +1,6 @@
 ---
 name: petitparser-debug
-description: Identifies, diagnoses, and remediates parser failures, infinite execution loops, stack overflows, and subtle PEG grammar design flaws using tracing, profiling, and minimal reproduction workflows.
+description: Identifies, diagnoses, and remediates parser failures, infinite execution loops, stack overflows, and subtle PEG grammar design flaws using tracing, profiling, backtracking detection, farthest-failure diagnostics, and minimal reproduction workflows.
 ---
 
 # Diagnostics & Debugging
@@ -143,11 +143,11 @@ When unexpected parse failures occur immediately following a single-character op
 1. **Extract to Unit Test**: When a full file fails to parse, copy the failing snippet into a test case.
 2. **Binary Reduction**: Delete lines iteratively until the failure isolates to 1-2 lines.
 3. **Dual Pair**: Create a passing example and failing example differing by a single token.
-4. **Trace Execution**: Apply `trace(production)` to observe the exact combinator branch where parsing diverged.
+4. **Diagnose & Trace Execution**: Apply `diagnose(production)` to capture farthest-failure positions and call stacks, `backtrack(production)` to spot redundant re-parsing, or `trace(production)` to inspect exact combinator steps.
 5. **Fix & Verify**: Fix the rule, re-run the minimal pair test, and only then evaluate against the full codebase.
 
 ## Critical Heuristics & Anti-Patterns
 
-- **Trace Before Refactoring**: Never speculate on why a rule failed; run `trace()` on minimal input to inspect actual parser decisions.
+- **Inspect Before Refactoring**: Never speculate on why a rule failed or slowed down; run `diagnose()`, `trace()`, or `backtrack()` on minimal input to observe actual parser decisions.
 - **Guarantee Loop Consumption**: Always verify that every rule passed to `star()` or `plus()` strictly consumes $\ge 1$ character on success.
-- **Check Furthest Offset**: When a choice fails, inspect the alternative that achieved the greatest parse position offset to find the real syntax error.
+- **Check Furthest Offset**: When an outer choice fails with a shallow message, run `diagnose()` to inspect failures at the furthest reached input offset along with their rule stacks.

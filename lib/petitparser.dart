@@ -14,8 +14,8 @@
 /// Specialized capabilities live in separate libraries that can be imported
 /// alongside this one when needed:
 ///
-/// - `package:petitparser/debug.dart` for tracing, profiling, and progress
-///   visualization.
+/// - `package:petitparser/debug.dart` for tracing, profiling, backtracking
+///   detection, progress visualization, and farthest-failure diagnostics.
 /// - `package:petitparser/indent.dart` for indentation-sensitive languages.
 /// - `package:petitparser/reflection.dart` for static analysis, linting,
 ///   graph transformation, and optimization.

@@ -118,7 +118,7 @@ final negativeNumber = number.skip(before: char('-'));
 
 - `parser.trim()`: Strips leading and trailing default whitespace. Pass custom parser to trim specific trivia (e.g. `parser.trim(ref0(hiddenWhitespace))`).
 - `parser.flatten({String? message})`: Extracts consumed substring. Providing `message` enables fast parse mode.
-- `parser.token()`: Wraps result in `Token<T>` containing `value`, `start`, `stop`, and `length`.
+- `parser.token()`: Wraps result in `Token<T>` exposing `value`, `start`, `stop`, `length`, 1-based `startLocation`/`stopLocation`, and `map(...)` for typed value transformation.
 
 ```dart
 final integer = digit().plusString().map(int.parse);
@@ -228,4 +228,5 @@ Parser<T> parenthesized<T>(Parser open, Parser<T> body, Parser close) =>
 - **Fast-Path Flattening**: Provide `message:` to `flatten(message: '...')` to activate fast parse mode.
 - **Anchoring with `.end()`**: Append `.end()` when validating complete inputs; omit intentionally for prefix scanning or token streaming.
 - **No Nullable Repeaters**: Never wrap zero-width matchers (`optional()`, `star()`, `epsilon()`, lookaheads) inside `star()`, `plus()`, or `repeat()`.
+- **Graph Optimization**: Run `optimize(parser)` from `package:petitparser/reflection.dart` on built parsers to apply semantics-preserving graph simplifications to a fixpoint.
 - **Avoid Runtime Type Casts**: Avoid `cast<T>()` and `castList<T>()`; construct typed combinators directly.

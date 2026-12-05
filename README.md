@@ -476,9 +476,9 @@ final results = await chunks.parseWith(tag).toList();
 print(results); // ['<alpha>', '<beta>']
 ```
 
-### 🩺 Grammar Linter
+### 🩺 Grammar Linting and Optimization
 
-Grammars can contain subtle issues such as unreachable branches, infinite loops, or accidental left-recursions. PetitParser provides a built-in linter in `package:petitparser/reflection.dart` that you can run in your tests:
+Grammars can contain subtle issues such as unreachable branches, infinite loops, or accidental left-recursions. PetitParser provides a built-in linter and optimizer in `package:petitparser/reflection.dart`:
 
 ```dart
 import 'package:checks/checks.dart';
@@ -487,10 +487,12 @@ import 'package:petitparser/reflection.dart';
 import 'package:test/scaffolding.dart';
 
 test('grammar verification', () {
-  final parser = letter().plus();
+  final parser = optimize(letter().plus());
   check(linter(parser)).isEmpty;
 });
 ```
+
+Use `optimize(parser)` to iteratively rewrite parser graphs to a fixpoint (merging character choices and string sequences, flattening and pruning choices, removing redundant delegates and duplicates, and specializing repeaters).
 
 ### ⏱️ Debugging, Tracing, and Profiling
 
@@ -515,7 +517,7 @@ SequenceParser2<String, String>
 Success<(String, String)>[1:3]: (a, 1)
 ```
 
-For performance tuning, import `package:petitparser/debug.dart` and use `profile(parser)` to measure invocation counts and execution time per parser, or `progress(parser)` to inspect backtracking behavior.
+For deeper inspection, `package:petitparser/debug.dart` also provides `profile(parser)` (invocation, success, and failure counts plus elapsed time per parser), `backtrack(parser)` (per-position duplicate re-parsing hotspots), `progress(parser)` (cursor movement), and `diagnose(parser)` (farthest-failure diagnostics with active rule stacks).
 
 ## 📚 Resources
 

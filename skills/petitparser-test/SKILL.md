@@ -142,7 +142,7 @@ Always include tests covering:
 - **Unicode characters**: Multi-byte code points, emojis, non-ASCII identifier characters.
 - **Input boundary**: Ensure input following a valid token is either parsed or rejected (verifying `.end()`).
 
-When debugging complex test failures, isolate the failure into a minimal test pair and use `trace()` as described in `petitparser-debug`.
+When debugging complex test failures, isolate the failure into a minimal test pair and use `diagnose()` or `trace()` as described in `petitparser-debug`.
 
 ## Critical Heuristics & Anti-Patterns
 
