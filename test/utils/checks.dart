@@ -64,8 +64,11 @@ extension ParserChecks<P extends Parser> on Subject<P> {
   /// Asserts that two parsers are equivalent ignoring children.
   void isShallowEqualTo(Parser expected) {
     context.expect(() => ['is shallow equal to $expected'], (actual) {
-      if (actual.isEqualTo(expected, {actual}) &&
-          expected.isEqualTo(actual, {expected})) {
+      if (actual.runtimeType == expected.runtimeType &&
+          // ignore: invalid_use_of_protected_member
+          actual.hasEqualProperties(expected) &&
+          // ignore: invalid_use_of_protected_member
+          expected.hasEqualProperties(actual)) {
         return null;
       }
       return Rejection(which: ['is not shallow equal to $expected']);

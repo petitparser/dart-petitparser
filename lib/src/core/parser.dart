@@ -66,40 +66,11 @@ abstract class Parser<R> {
   /// parsers. Do not override this method; instead customize
   /// [hasEqualProperties] and [children].
   @nonVirtual
-  bool isEqualTo(Parser other, [Set<Parser>? seen]) {
-    if (seen == null) {
-      return _isEqualTo(other, <({Parser first, Parser second})>{});
-    }
-    if (this == other) {
-      return true;
-    }
-    if (runtimeType != other.runtimeType || !hasEqualProperties(other)) {
-      return false;
-    }
-    return !seen.add(this) || hasEqualChildren(other, seen);
-  }
-
-  bool _isEqualTo(Parser other, Set<({Parser first, Parser second})> seen) {
-    if (this == other) {
-      return true;
-    }
-    if (runtimeType != other.runtimeType || !hasEqualProperties(other)) {
-      return false;
-    }
-    if (!seen.add((first: this, second: other))) {
-      return true;
-    }
-    final thisChildren = children, otherChildren = other.children;
-    if (thisChildren.length != otherChildren.length) {
-      return false;
-    }
-    for (var i = 0; i < thisChildren.length; i++) {
-      if (!thisChildren[i]._isEqualTo(otherChildren[i], seen)) {
-        return false;
-      }
-    }
-    return true;
-  }
+  bool isEqualTo(
+    Parser other, [
+    @Deprecated('Do not pass `seen`; cycle detection is handled automatically')
+    Set<Parser>? seen,
+  ]) => _isEqualTo(this, other);
 
   /// Compares the properties of this parser with [other].
   ///
@@ -107,25 +78,6 @@ abstract class Parser<R> {
   @protected
   @mustCallSuper
   bool hasEqualProperties(covariant Parser other) => true;
-
-  /// Compares the children of this parser with [other].
-  ///
-  /// Normally does not need to be overridden, as it works generically on
-  /// [children].
-  @protected
-  @nonVirtual
-  bool hasEqualChildren(covariant Parser other, Set<Parser> seen) {
-    final thisChildren = children, otherChildren = other.children;
-    if (thisChildren.length != otherChildren.length) {
-      return false;
-    }
-    for (var i = 0; i < thisChildren.length; i++) {
-      if (!thisChildren[i].isEqualTo(otherChildren[i], seen)) {
-        return false;
-      }
-    }
-    return true;
-  }
 
   /// The list of directly referenced parsers.
   ///
@@ -174,4 +126,39 @@ abstract class Parser<R> {
 
   @override
   String toString() => '$runtimeType';
+}
+
+// Structurally compares `first` and `second` using pair-based cycle detection.
+bool _isEqualTo(
+  Parser first,
+  Parser second, [
+  Set<({Parser first, Parser second})>? seen,
+]) {
+  while (true) {
+    if (first == second) {
+      return true;
+    }
+    if (first.runtimeType != second.runtimeType ||
+        !first.hasEqualProperties(second)) {
+      return false;
+    }
+    final firstChildren = first.children, secondChildren = second.children;
+    final length = firstChildren.length;
+    if (length != secondChildren.length) {
+      return false;
+    }
+    if (length == 0) {
+      return true;
+    }
+    if (!(seen ??= {}).add((first: first, second: second))) {
+      return true;
+    }
+    for (var i = 0; i < length - 1; i++) {
+      if (!_isEqualTo(firstChildren[i], secondChildren[i], seen)) {
+        return false;
+      }
+    }
+    first = firstChildren[length - 1];
+    second = secondChildren[length - 1];
+  }
 }

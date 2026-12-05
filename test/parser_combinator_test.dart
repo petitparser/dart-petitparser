@@ -334,9 +334,20 @@ void main() {
       final p2 = char('a') & char('b');
       final p3 = char('a') & char('c');
       final p4 = char('a') & char('b') & char('c');
+      // ignore: deprecated_member_use_from_same_package
       check(p1.isEqualTo(p2, <Parser>{})).isTrue;
+      // ignore: deprecated_member_use_from_same_package
       check(p1.isEqualTo(p3, <Parser>{})).isFalse;
+      // ignore: deprecated_member_use_from_same_package
       check(p1.isEqualTo(p4, <Parser>{})).isFalse;
+    });
+    test('shared subparser DAG isEqualTo accuracy', () {
+      final x = char('a').star();
+      final y = char('a').star();
+      final z = char('b').star();
+      check(seq2(x, x)).isDeepEqualTo(seq2(y, y));
+      check(seq2(x, x).isEqualTo(seq2(y, z))).isFalse;
+      check(seq2(y, z).isEqualTo(seq2(x, x))).isFalse;
     });
   });
   group('skip', () {
