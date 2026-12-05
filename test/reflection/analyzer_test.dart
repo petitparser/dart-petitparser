@@ -1,0 +1,616 @@
+import 'package:checks/checks.dart';
+import 'package:petitparser/petitparser.dart';
+import 'package:petitparser/reflection.dart';
+import 'package:test/scaffolding.dart';
+
+import '../utils/checks.dart';
+import 'fixtures.dart';
+
+void main() {
+  test('root', () {
+    final parser = char('a').plus();
+    final analyzer = Analyzer(parser);
+    check(analyzer.root).equals(parser);
+  });
+  test('parsers', () {
+    final parser = char('a').plus();
+    final analyzer = Analyzer(parser);
+    check(analyzer.parsers).deepEquals({parser, parser.children.first});
+  });
+  group('allChildren', () {
+    test('single', () {
+      final inner = char('a');
+      final parser = inner.plus();
+      final analyzer = Analyzer(parser);
+      check(analyzer.allChildren(parser)).deepEquals({inner});
+      check(analyzer.allChildren(inner)).isEmpty;
+    });
+    test('multiple', () {
+      final inner1 = char('a');
+      final inner2 = char('b');
+      final parser = inner1 & inner2;
+      final analyzer = Analyzer(parser);
+      check(analyzer.allChildren(parser)).deepEquals({inner1, inner2});
+      check(analyzer.allChildren(inner1)).isEmpty;
+      check(analyzer.allChildren(inner2)).isEmpty;
+    });
+    test('repeated', () {
+      final inner1 = char('a');
+      final inner2 = char('b');
+      final parser = inner1 | inner2 | inner2;
+      final analyzer = Analyzer(parser);
+      check(analyzer.allChildren(parser)).deepEquals({inner1, inner2});
+      check(analyzer.allChildren(inner1)).isEmpty;
+      check(analyzer.allChildren(inner2)).isEmpty;
+    });
+    test('recursive', () {
+      final inner1 = char('a');
+      final inner2 = undefined<String>();
+      final parser = [inner1, inner2].toChoiceParser();
+      inner2.set(parser);
+      final analyzer = Analyzer(parser);
+      check(analyzer.allChildren(parser)).deepEquals({inner1, inner2, parser});
+      check(analyzer.allChildren(inner1)).isEmpty;
+      check(analyzer.allChildren(inner2)).deepEquals({inner1, inner2, parser});
+    });
+    test('übersetzerbau grammar', () {
+      final parsers = createUebersetzerbau();
+      final analyzer = Analyzer(parsers[#S]!);
+      check(analyzer.allChildren(parsers[#S]!)).deepEquals({
+        parsers[#A],
+        parsers[#B],
+        parsers[#a],
+        parsers[#b],
+        parsers[#c],
+        parsers[#d],
+        parsers[#e],
+      });
+      check(analyzer.allChildren(parsers[#A]!))
+          .deepEquals({parsers[#B], parsers[#a], parsers[#b], parsers[#e]});
+      check(analyzer.allChildren(parsers[#B]!))
+          .deepEquals({parsers[#b], parsers[#e]});
+      check(analyzer.allChildren(parsers[#a]!)).isEmpty;
+      check(analyzer.allChildren(parsers[#b]!)).isEmpty;
+      check(analyzer.allChildren(parsers[#c]!)).isEmpty;
+      check(analyzer.allChildren(parsers[#d]!)).isEmpty;
+      check(analyzer.allChildren(parsers[#e]!)).isEmpty;
+    });
+    test('recursive grammar', () {
+      final parsers = createRecursive();
+      final analyzer = Analyzer(parsers[#S]!);
+      check(analyzer.allChildren(parsers[#S]!)).deepEquals(analyzer.parsers);
+      check(analyzer.allChildren(parsers[#P]!)).deepEquals(analyzer.parsers);
+      check(analyzer.allChildren(parsers[#p]!))
+          .deepEquals({parsers[#p]!.children.first});
+      check(analyzer.allChildren(parsers[#+]!))
+          .deepEquals({parsers[#+]!.children.first});
+    });
+    test('self reference', () {
+      final parser = createSelfReference();
+      final analyzer = Analyzer(parser);
+      check(analyzer.allChildren(parser)).deepEquals({parser});
+    });
+  });
+  group('findPath', () {
+    test('simple', () {
+      final parser = char('a');
+      final analyzer = Analyzer(parser);
+      final path = analyzer.findPathTo(parser, parser)!;
+      check(path.source).equals(parser);
+      check(path.target).equals(parser);
+      check(path.parsers).deepEquals([parser]);
+      check(path.indexes).isEmpty;
+      final paths = analyzer.findAllPathsTo(parser, parser).toList();
+      check(paths).length.equals(1);
+      check(paths[0].parsers).deepEquals([parser]);
+      check(paths[0].indexes).isEmpty;
+    });
+    test('choice', () {
+      final terminal = char('a');
+      final parser = terminal | terminal;
+      final analyzer = Analyzer(parser);
+      final path = analyzer.findPathTo(parser, terminal)!;
+      check(path.source).equals(parser);
+      check(path.target).equals(terminal);
+      check(path.parsers).deepEquals([parser, terminal]);
+      check(path.indexes).deepEquals([0]);
+      final paths = analyzer.findAllPathsTo(parser, terminal).toList();
+      check(paths).length.equals(2);
+      check(paths[0].parsers).deepEquals([parser, terminal]);
+      check(paths[0].indexes).deepEquals([0]);
+      check(paths[1].parsers).deepEquals([parser, terminal]);
+      check(paths[1].indexes).deepEquals([1]);
+    });
+    test('length', () {
+      final terminal = char('a');
+      final repeated = terminal.star();
+      final parser = repeated | terminal;
+      final analyzer = Analyzer(parser);
+      final path = analyzer.findPathTo(parser, terminal)!;
+      check(path.source).equals(parser);
+      check(path.target).equals(terminal);
+      check(path.parsers).deepEquals([parser, terminal]);
+      check(path.indexes).deepEquals([1]);
+      final paths = analyzer.findAllPathsTo(parser, terminal).toList();
+      check(paths).length.equals(2);
+      check(paths[0].parsers).deepEquals([parser, repeated, terminal]);
+      check(paths[0].indexes).deepEquals([0, 0]);
+      check(paths[1].parsers).deepEquals([parser, terminal]);
+      check(paths[1].indexes).deepEquals([1]);
+    });
+    test('recursive grammar', () {
+      final parsers = createRecursive();
+      final analyzer = Analyzer(parsers[#S]!);
+      check(analyzer.findAllPaths(analyzer.root, (target) => false)).isEmpty;
+    });
+    test('findAllPaths supports partial and repeated iteration', () {
+      final terminal = char('a');
+      final parser = terminal.star() | terminal;
+      final analyzer = Analyzer(parser);
+      final paths = analyzer.findAllPathsTo(parser, terminal);
+      check(paths.first.indexes).deepEquals([0, 0]);
+      check(paths).length.equals(2);
+      check(paths.map((p) => p.indexes)).deepEquals([
+        [0, 0],
+        [1],
+      ]);
+    });
+    test('self reference', () {
+      final parser = createSelfReference();
+      final analyzer = Analyzer(parser);
+      check(analyzer.findAllPaths(analyzer.root, (target) => false)).isEmpty;
+    });
+    test('deep diamond DAG', () {
+      var node = char('x');
+      for (var i = 0; i < 25; i++) {
+        node = [node, node].toChoiceParser();
+      }
+      final target = node.children.first;
+      var leaf = node as Parser<dynamic>;
+      while (leaf.children.isNotEmpty) {
+        leaf = leaf.children.first;
+      }
+      final analyzer = Analyzer(node);
+      final path = analyzer.findPathTo(node, leaf)!;
+      check(path.length).equals(26);
+      check(path.target).equals(leaf);
+      check(analyzer.findPath(node, (p) => p.target == target)!.target)
+          .equals(target);
+    });
+    test('ParserPath validates indexes assertion', () {
+      final a = char('a');
+      final b = char('b');
+      final parent = [a, b].toChoiceParser();
+      check(() => ParserPath([parent, a], [1])).throws<AssertionError>();
+    }, skip: !hasAssertionsEnabled());
+  });
+  group('isNullable', () {
+    test('plus', () {
+      final parser = char('a').plus();
+      final analyzer = Analyzer(parser);
+      check(analyzer.isNullable(parser)).isFalse;
+    });
+    test('star', () {
+      final parser = char('a').star();
+      final analyzer = Analyzer(parser);
+      check(analyzer.isNullable(parser)).isTrue;
+    });
+    test('optional', () {
+      final parser = char('a').optional();
+      final analyzer = Analyzer(parser);
+      check(analyzer.isNullable(parser)).isTrue;
+    });
+    test('choice', () {
+      final parser = char('a').or(char('b'));
+      final analyzer = Analyzer(parser);
+      check(analyzer.isNullable(parser)).isFalse;
+    });
+    test('epsilon choice', () {
+      final parser = char('a').or(epsilon());
+      final analyzer = Analyzer(parser);
+      check(analyzer.isNullable(parser)).isTrue;
+    });
+    test('sequence', () {
+      final parser = char('a').seq(char('b'));
+      final analyzer = Analyzer(parser);
+      check(analyzer.isNullable(parser)).isFalse;
+    });
+    test('epsilon sequence', () {
+      final parser = epsilon().seq(char('a'));
+      final analyzer = Analyzer(parser);
+      check(analyzer.isNullable(parser)).isFalse;
+    });
+    test('optional sequence', () {
+      final parser = char('a').optional().seq(char('b'));
+      final analyzer = Analyzer(parser);
+      check(analyzer.isNullable(parser)).isFalse;
+    });
+    test('übersetzerbau grammar', () {
+      final parsers = createUebersetzerbau();
+      final analyzer = Analyzer(parsers[#S]!);
+      check(analyzer.isNullable(parsers[#S]!)).isFalse;
+      check(analyzer.isNullable(parsers[#A]!)).isTrue;
+      check(analyzer.isNullable(parsers[#B]!)).isTrue;
+      check(analyzer.isNullable(parsers[#a]!)).isFalse;
+      check(analyzer.isNullable(parsers[#b]!)).isFalse;
+      check(analyzer.isNullable(parsers[#c]!)).isFalse;
+      check(analyzer.isNullable(parsers[#d]!)).isFalse;
+      check(analyzer.isNullable(parsers[#e]!)).isTrue;
+    });
+    test('dragon grammar', () {
+      final parsers = createDragon();
+      final analyzer = Analyzer(parsers[#E]!);
+      check(analyzer.isNullable(parsers[#E]!)).isFalse;
+      check(analyzer.isNullable(parsers[#Ep]!)).isTrue;
+      check(analyzer.isNullable(parsers[#T]!)).isFalse;
+      check(analyzer.isNullable(parsers[#Tp]!)).isTrue;
+      check(analyzer.isNullable(parsers[#F]!)).isFalse;
+    });
+    test('ambiguous grammar', () {
+      final parsers = createAmbiguous();
+      final analyzer = Analyzer(parsers[#S]!);
+      check(analyzer.isNullable(parsers[#S]!)).isFalse;
+      check(analyzer.isNullable(parsers[#A]!)).isFalse;
+      check(analyzer.isNullable(parsers[#B]!)).isFalse;
+      check(analyzer.isNullable(parsers[#a]!)).isFalse;
+      check(analyzer.isNullable(parsers[#b]!)).isFalse;
+    });
+    test('recursive grammar', () {
+      final parsers = createRecursive();
+      final analyzer = Analyzer(parsers[#S]!);
+      check(analyzer.isNullable(parsers[#S]!)).isFalse;
+      check(analyzer.isNullable(parsers[#P]!)).isFalse;
+      check(analyzer.isNullable(parsers[#p]!)).isFalse;
+    });
+    test('self reference', () {
+      final parser = createSelfReference();
+      final analyzer = Analyzer(parser);
+      check(analyzer.isNullable(parser)).isFalse;
+    });
+    test('empty string', () {
+      final parser = string('');
+      final analyzer = Analyzer(parser);
+      check(analyzer.isNullable(parser)).isTrue;
+    });
+    test('trimming', () {
+      final nonNullable = char('a').trim(char(' '), char('!'));
+      final nullable = char('a').optional().trim(char(' '), char('!'));
+      check(Analyzer(nonNullable).isNullable(nonNullable)).isFalse;
+      check(Analyzer(nullable).isNullable(nullable)).isTrue;
+    });
+    test('limited repeating', () {
+      final plusNullableLimit = char('a').plusLazy(epsilon());
+      final plusNullableDelegate = char('a').optional().plusLazy(char('b'));
+      final starLimited = char('a').starLazy(char('b'));
+      check(Analyzer(plusNullableLimit).isNullable(plusNullableLimit)).isFalse;
+      check(Analyzer(plusNullableDelegate).isNullable(plusNullableDelegate))
+          .isTrue;
+      check(Analyzer(starLimited).isNullable(starLimited)).isTrue;
+    });
+  });
+  group('first-set', () {
+    test('plus', () {
+      final parser = char('a').plus();
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.firstSet(parser), ['a']);
+    });
+    test('star', () {
+      final parser = char('a').star();
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.firstSet(parser), ['a', '']);
+    });
+    test('optional', () {
+      final parser = char('a').optional();
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.firstSet(parser), ['a', '']);
+    });
+    test('choice', () {
+      final parser = char('a').or(char('b'));
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.firstSet(parser), ['a', 'b']);
+    });
+    test('epsilon choice', () {
+      final parser = char('a').or(epsilon());
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.firstSet(parser), ['a', '']);
+    });
+    test('sequence', () {
+      final parser = char('a').seq(char('b'));
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.firstSet(parser), ['a']);
+    });
+    test('epsilon sequence', () {
+      final parser = epsilon().seq(char('a'));
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.firstSet(parser), ['a']);
+    });
+    test('optional sequence', () {
+      final parser = char('a').optional().seq(char('b'));
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.firstSet(parser), ['a', 'b']);
+    });
+    test('übersetzerbau grammar', () {
+      final parsers = createUebersetzerbau();
+      final analyzer = Analyzer(parsers[#S]!);
+      expectTerminals(analyzer.firstSet(parsers[#S]!), ['a', 'b', 'c']);
+      expectTerminals(analyzer.firstSet(parsers[#A]!), ['a', 'b', '']);
+      expectTerminals(analyzer.firstSet(parsers[#B]!), ['b', '']);
+      expectTerminals(analyzer.firstSet(parsers[#a]!), ['a']);
+      expectTerminals(analyzer.firstSet(parsers[#b]!), ['b']);
+      expectTerminals(analyzer.firstSet(parsers[#c]!), ['c']);
+      expectTerminals(analyzer.firstSet(parsers[#d]!), ['d']);
+      expectTerminals(analyzer.firstSet(parsers[#e]!), ['']);
+    });
+    test('dragon grammar', () {
+      final parsers = createDragon();
+      final analyzer = Analyzer(parsers[#E]!);
+      expectTerminals(analyzer.firstSet(parsers[#E]!), ['(', 'i']);
+      expectTerminals(analyzer.firstSet(parsers[#Ep]!), ['+', '']);
+      expectTerminals(analyzer.firstSet(parsers[#T]!), ['(', 'i']);
+      expectTerminals(analyzer.firstSet(parsers[#Tp]!), ['*', '']);
+      expectTerminals(analyzer.firstSet(parsers[#F]!), ['(', 'i']);
+    });
+    test('ambiguous grammar', () {
+      final parsers = createAmbiguous();
+      final analyzer = Analyzer(parsers[#S]!);
+      expectTerminals(analyzer.firstSet(parsers[#S]!), ['a', 'b']);
+      expectTerminals(analyzer.firstSet(parsers[#A]!), ['a', 'b']);
+      expectTerminals(analyzer.firstSet(parsers[#B]!), ['a']);
+      expectTerminals(analyzer.firstSet(parsers[#a]!), ['a']);
+      expectTerminals(analyzer.firstSet(parsers[#b]!), ['b']);
+    });
+    test('recursive grammar', () {
+      final parsers = createRecursive();
+      final analyzer = Analyzer(parsers[#S]!);
+      expectTerminals(analyzer.firstSet(parsers[#S]!), ['p']);
+      expectTerminals(analyzer.firstSet(parsers[#P]!), ['p']);
+      expectTerminals(analyzer.firstSet(parsers[#p]!), ['p']);
+    });
+    test('self reference', () {
+      final parser = createSelfReference();
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.firstSet(parser), []);
+    });
+    test('empty string', () {
+      final parser = string('');
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.firstSet(parser), ['']);
+    });
+    test('trimming (non-nullable delegate)', () {
+      final parser = char('a').trim(char(' '), char('!'));
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.firstSet(parser), [' ', 'a']);
+    });
+    test('trimming (nullable delegate)', () {
+      final parser = char('a').optional().trim(char(' '), char('!'));
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.firstSet(parser), [' ', 'a', '!', '']);
+    });
+    test('limited repeating', () {
+      final plus = char('a').plusLazy(epsilon());
+      expectTerminals(Analyzer(plus).firstSet(plus), ['a']);
+      final star = char('a').starLazy(char('b'));
+      expectTerminals(Analyzer(star).firstSet(star), ['a', 'b', '']);
+    });
+  });
+  group('follow-set', () {
+    test('plus', () {
+      final parser = char('a').plus();
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.followSet(parser), ['']);
+      expectTerminals(analyzer.followSet(parser.children[0]), ['a', '']);
+    });
+    test('star', () {
+      final parser = char('a').star();
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.followSet(parser), ['']);
+      expectTerminals(analyzer.followSet(parser.children[0]), ['a', '']);
+    });
+    test('optional', () {
+      final parser = char('a').optional();
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.followSet(parser), ['']);
+      expectTerminals(analyzer.followSet(parser.children[0]), ['']);
+    });
+    test('choice', () {
+      final parser = char('a').or(char('b'));
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.followSet(parser), ['']);
+      expectTerminals(analyzer.followSet(parser.children[0]), ['']);
+      expectTerminals(analyzer.followSet(parser.children[1]), ['']);
+    });
+    test('epsilon choice', () {
+      final parser = char('a').or(epsilon());
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.followSet(parser), ['']);
+      expectTerminals(analyzer.followSet(parser.children[0]), ['']);
+      expectTerminals(analyzer.followSet(parser.children[1]), ['']);
+    });
+    test('sequence', () {
+      final parser = char('a').seq(char('b'));
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.followSet(parser), ['']);
+      expectTerminals(analyzer.followSet(parser.children[0]), ['b']);
+      expectTerminals(analyzer.followSet(parser.children[1]), ['']);
+    });
+    test('epsilon sequence', () {
+      final parser = epsilon().seq(char('a'));
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.followSet(parser), ['']);
+      expectTerminals(analyzer.followSet(parser.children[0]), ['a']);
+      expectTerminals(analyzer.followSet(parser.children[1]), ['']);
+    });
+    test('optional sequence', () {
+      final parser = char('a').seq(char('b').optional());
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.followSet(parser), ['']);
+      expectTerminals(analyzer.followSet(parser.children[0]), ['b', '']);
+      expectTerminals(analyzer.followSet(parser.children[1]), ['']);
+    });
+    test('übersetzerbau grammar', () {
+      final parsers = createUebersetzerbau();
+      final analyzer = Analyzer(parsers[#S]!);
+      expectTerminals(analyzer.followSet(parsers[#S]!), ['']);
+      expectTerminals(analyzer.followSet(parsers[#A]!), ['b', 'c']);
+      expectTerminals(analyzer.followSet(parsers[#B]!), ['b', 'c']);
+      expectTerminals(analyzer.followSet(parsers[#a]!), ['b', 'c']);
+      expectTerminals(analyzer.followSet(parsers[#b]!), ['b', 'c']);
+      expectTerminals(analyzer.followSet(parsers[#c]!), ['d']);
+      expectTerminals(analyzer.followSet(parsers[#d]!), ['']);
+      expectTerminals(analyzer.followSet(parsers[#e]!), ['b', 'c']);
+    });
+    test('dragon grammar', () {
+      final parsers = createDragon();
+      final analyzer = Analyzer(parsers[#E]!);
+      expectTerminals(analyzer.followSet(parsers[#E]!), [')', '']);
+      expectTerminals(analyzer.followSet(parsers[#Ep]!), [')', '']);
+      expectTerminals(analyzer.followSet(parsers[#T]!), [')', '+', '']);
+      expectTerminals(analyzer.followSet(parsers[#Tp]!), [')', '+', '']);
+      expectTerminals(analyzer.followSet(parsers[#F]!), [')', '+', '*', '']);
+    });
+    test('ambiguous grammar', () {
+      final parsers = createAmbiguous();
+      final analyzer = Analyzer(parsers[#S]!);
+      expectTerminals(analyzer.followSet(parsers[#S]!), ['a', '']);
+      expectTerminals(analyzer.followSet(parsers[#A]!), ['a', 'b', '']);
+      expectTerminals(analyzer.followSet(parsers[#B]!), ['a', 'b', '']);
+      expectTerminals(analyzer.followSet(parsers[#a]!), ['a', 'b', '']);
+      expectTerminals(analyzer.followSet(parsers[#b]!), ['a', 'b', '']);
+    });
+    test('recursive grammar', () {
+      final parsers = createRecursive();
+      final analyzer = Analyzer(parsers[#S]!);
+      expectTerminals(analyzer.followSet(parsers[#S]!), ['+', '']);
+      expectTerminals(analyzer.followSet(parsers[#P]!), ['+', '']);
+      expectTerminals(analyzer.followSet(parsers[#p]!), ['+', '']);
+    });
+    test('self reference', () {
+      final parser = createSelfReference();
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.followSet(parser), ['']);
+    });
+    test('trimming (non-nullable delegate)', () {
+      final left = char(' ');
+      final delegate = char('a');
+      final right = char('!');
+      final parser = delegate.trim(left, right) & char('z');
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.followSet(left), [' ', 'a']);
+      expectTerminals(analyzer.followSet(delegate), ['!', 'z']);
+      expectTerminals(analyzer.followSet(right), ['!', 'z']);
+    });
+    test('trimming (nullable delegate)', () {
+      final left = char(' ');
+      final delegate = char('a').optional();
+      final right = char('!');
+      final parser = delegate.trim(left, right) & char('z');
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.followSet(left), [' ', 'a', '!', 'z']);
+      expectTerminals(analyzer.followSet(delegate), ['!', 'z']);
+      expectTerminals(analyzer.followSet(right), ['!', 'z']);
+    });
+    test('separated repeating', () {
+      final element = char('a');
+      final separator = char(',');
+      final parser = element.plusSeparated(separator) & char('z');
+      final analyzer = Analyzer(parser);
+      expectTerminals(analyzer.followSet(element), [',', 'z']);
+      expectTerminals(analyzer.followSet(separator), ['a']);
+    });
+    test('separated repeating (nullable element)', () {
+      final element = epsilon();
+      final separator = char(',');
+      final parser = element.plusSeparated(separator);
+      final analyzer = Analyzer(parser);
+      check(analyzer.isNullable(parser)).isTrue;
+      expectTerminals(analyzer.firstSet(parser), [',', '']);
+      expectTerminals(analyzer.followSet(separator), [',', '']);
+    });
+  });
+  group('cycle-set', () {
+    test('übersetzerbau grammar', () {
+      final parsers = createUebersetzerbau();
+      final analyzer = Analyzer(parsers[#S]!);
+      for (final parser in parsers.values) {
+        check(analyzer.cycleSet(parser)).isEmpty;
+      }
+    });
+    test('dragon grammar', () {
+      final parsers = createDragon();
+      final analyzer = Analyzer(parsers[#E]!);
+      for (final parser in parsers.values) {
+        check(analyzer.cycleSet(parser)).isEmpty;
+      }
+    });
+    test('ambiguous grammar', () {
+      final parsers = createAmbiguous();
+      final analyzer = Analyzer(parsers[#S]!);
+      check(analyzer.cycleSet(parsers[#S]!))
+        ..length.equals(6)
+        ..contains(parsers[#S]!)
+        ..contains(parsers[#A]!);
+      check(analyzer.cycleSet(parsers[#A]!))
+        ..length.equals(6)
+        ..contains(parsers[#S]!)
+        ..contains(parsers[#A]!);
+      check(analyzer.cycleSet(parsers[#B]!))
+        ..length.equals(3)
+        ..contains(parsers[#B]!);
+      check(analyzer.cycleSet(parsers[#a]!)).isEmpty;
+      check(analyzer.cycleSet(parsers[#b]!)).isEmpty;
+    });
+    test('recursive grammar', () {
+      final parsers = createRecursive();
+      final analyzer = Analyzer(parsers[#S]!);
+      check(analyzer.cycleSet(parsers[#S]!))
+        ..length.equals(4)
+        ..contains(parsers[#S]!)
+        ..contains(parsers[#P]!);
+      check(analyzer.cycleSet(parsers[#P]!))
+        ..length.equals(4)
+        ..contains(parsers[#S]!)
+        ..contains(parsers[#P]!);
+      check(analyzer.cycleSet(parsers[#p]!)).isEmpty;
+    });
+    test('self reference', () {
+      final parser = createSelfReference();
+      final analyzer = Analyzer(parser);
+      check(analyzer.cycleSet(parser))
+        ..length.equals(1)
+        ..contains(parser);
+    });
+    test('trimming left recursion', () {
+      final rec = undefined<void>();
+      final trimmed = char('a').trim(rec, char('b'));
+      rec.set(trimmed);
+      final analyzer = Analyzer(trimmed);
+      check(analyzer.cycleSet(trimmed)).contains(trimmed);
+    });
+    test('overlapping strongly connected components', () {
+      final a = undefined<dynamic>();
+      final b = undefined<dynamic>();
+      final c = undefined<dynamic>();
+      c.set(b | char('c'));
+      b.set(c | a);
+      a.set(b | char('a'));
+      final root = seq2(c, a);
+      final analyzer = Analyzer(root);
+      check(analyzer.cycleSet(a))
+        ..isNotEmpty
+        ..contains(a)
+        ..contains(b)
+        ..contains(c);
+    });
+    test('limited repeating left recursion', () {
+      final recPlus = undefined<dynamic>();
+      final plus = char('a').plusLazy(recPlus);
+      recPlus.set(plus);
+      check(Analyzer(plus).cycleSet(plus)).isEmpty;
+
+      final recStar = undefined<dynamic>();
+      final star = char('a').starLazy(recStar);
+      recStar.set(star);
+      check(Analyzer(star).cycleSet(star)).contains(star);
+    });
+  });
+}
