@@ -3,8 +3,8 @@ import 'package:meta/meta.dart';
 import '../core/parser.dart';
 import '../parser/combinator/sequence.dart';
 import '../parser/combinator/settable.dart';
-import 'build.dart';
 import 'group.dart';
+import 'internal/build.dart';
 
 /// A builder that allows the simple definition of expression grammars with
 /// prefix, postfix, and left- and right-associative infix operators.
@@ -39,7 +39,7 @@ import 'group.dart';
 /// ```
 ///
 /// Then we define the operator-groups in descending precedence. We are using
-/// [cascade notation](https://dart.dev/guides/language/language-tour#cascade-notation)
+/// [cascade notation](https://dart.dev/language/operators#cascade-notation)
 /// to define multiple operators on the same precedence-group. The mapping
 /// functions receive the terms and the parsed operator in the order they
 /// appear in the parsed input:

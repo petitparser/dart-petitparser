@@ -3,7 +3,7 @@ import 'package:meta/meta.dart';
 import '../core/parser.dart';
 import '../parser/action/map.dart';
 import 'builder.dart';
-import 'result.dart';
+import 'internal/result.dart';
 
 /// Models a group of operators of the same precedence.
 class ExpressionGroup<T> {
