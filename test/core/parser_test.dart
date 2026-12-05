@@ -47,4 +47,59 @@ void main() {
     verifyOffset(letter().plus().flatten(), '12abc34', 2, 5);
     verifyOffset(position(), 'abcd', 2, 2);
   });
+  test('isEqualTo with explicit seen set', () {
+    final p1 = char('a') & char('b');
+    final p2 = char('a') & char('b');
+    final p3 = char('a') & char('c');
+    final p4 = char('a') & char('b') & char('c');
+    // ignore: deprecated_member_use_from_same_package
+    check(p1.isEqualTo(p2, <Parser>{})).isTrue;
+    // ignore: deprecated_member_use_from_same_package
+    check(p1.isEqualTo(p3, <Parser>{})).isFalse;
+    // ignore: deprecated_member_use_from_same_package
+    check(p1.isEqualTo(p4, <Parser>{})).isFalse;
+  });
+  test('hasEqualChildren deprecated fallback', () {
+    // ignore: deprecated_member_use_from_same_package, invalid_use_of_protected_member
+    check(char('a').hasEqualChildren(char('a'), <Parser>{})).isTrue;
+    check(
+      // ignore: deprecated_member_use_from_same_package, invalid_use_of_protected_member
+      (char('a') & char('b')).hasEqualChildren(
+        char('a') & char('b'),
+        <Parser>{},
+      ),
+    ).isTrue;
+    check(
+      // ignore: deprecated_member_use_from_same_package, invalid_use_of_protected_member
+      (char('a') & char('b')).hasEqualChildren(
+        char('a') & char('c'),
+        <Parser>{},
+      ),
+    ).isFalse;
+    check(
+      // ignore: deprecated_member_use_from_same_package, invalid_use_of_protected_member
+      (char('a') & char('b')).hasEqualChildren(
+        char('a') & char('b') & char('c'),
+        <Parser>{},
+      ),
+    ).isFalse;
+    final rec1 = undefined<Object>();
+    rec1.set(char('a') & rec1);
+    final rec2 = undefined<Object>();
+    rec2.set(char('a') & rec2);
+    final rec3 = undefined<Object>();
+    rec3.set(char('b') & rec3);
+    // ignore: deprecated_member_use_from_same_package, invalid_use_of_protected_member
+    check(rec1.hasEqualChildren(rec2, <Parser>{})).isTrue;
+    // ignore: deprecated_member_use_from_same_package, invalid_use_of_protected_member
+    check(rec1.hasEqualChildren(rec3, <Parser>{})).isFalse;
+  });
+  test('shared subparser DAG isEqualTo accuracy', () {
+    final x = char('a').star();
+    final y = char('a').star();
+    final z = char('b').star();
+    check(seq2(x, x)).isDeepEqualTo(seq2(y, y));
+    check(seq2(x, x).isEqualTo(seq2(y, z))).isFalse;
+    check(seq2(y, z).isEqualTo(seq2(x, x))).isFalse;
+  });
 }

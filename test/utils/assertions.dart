@@ -1,4 +1,5 @@
 import 'package:checks/checks.dart';
+import 'package:meta/meta.dart';
 import 'package:petitparser/petitparser.dart';
 import 'package:petitparser/reflection.dart';
 import 'package:test/scaffolding.dart';
@@ -66,5 +67,64 @@ void checkParserInvariants<T>(Parser<T> parser) {
       check(predicate.toString())
           .isCustomToString(name: predicate.runtimeType.toString());
     }
+  });
+}
+
+/// Shared invariants for character parser variations.
+@isTestGroup
+void variation<P extends CharacterParser>(
+  String label,
+  Parser<String> parser, {
+  Iterable<String> accept = const [],
+  Iterable<String> reject = const [],
+  String? message,
+  CharacterPredicate? predicate,
+  Condition<CharacterPredicate>? whichPredicate,
+}) {
+  group(label, () {
+    checkParserInvariants(parser);
+    if (accept.isNotEmpty) {
+      test('accept', () {
+        for (final char in accept) {
+          check(parser).parse(char).isSuccess
+            ..isAtEnd
+            ..value.equals(char);
+        }
+      });
+    }
+    if (reject.isNotEmpty) {
+      test('reject', () {
+        for (final char in reject) {
+          if (message != null) {
+            check(parser).parse(char).isFailure
+              ..isAtStart
+              ..message.equals(message);
+          } else {
+            check(parser).parse(char).isFailure.isAtStart;
+          }
+        }
+      });
+    }
+    test('empty', () {
+      if (message != null) {
+        check(parser).parse('').isFailure
+          ..isAtStart
+          ..message.equals(message);
+      } else {
+        check(parser).parse('').isFailure.isAtStart;
+      }
+    });
+    test('state', () {
+      final parserSubject = check(parser).isA<P>();
+      if (message != null) {
+        parserSubject.message.equals(message);
+      }
+      if (predicate != null) {
+        parserSubject.predicate.isEqualToPredicate(predicate);
+      }
+      if (whichPredicate != null) {
+        parserSubject.predicate.which(whichPredicate);
+      }
+    });
   });
 }

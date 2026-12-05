@@ -8,8 +8,9 @@ const max = 9;
 File implementationFile(int index) =>
     File('lib/src/parser/combinator/generated/sequence_$index.dart');
 
-/// Test file.
-final testFile = File('test/generated/sequence_test.dart');
+/// Returns the test file for the given sequence [index].
+File testFile(int index) =>
+    File('test/parser/combinator/generated/sequence_${index}_test.dart');
 
 /// Formats and cleans up a Dart file.
 Future<void> format(File file) async =>
@@ -293,159 +294,156 @@ Future<void> generateImplementation(int index) async {
   await format(file);
 }
 
-Future<void> generateTest() async {
-  final file = testFile;
+Future<void> generateTest(int index) async {
+  final file = testFile(index);
+  await file.parent.create(recursive: true);
   final out = file.openWrite();
   generateWarning(out);
   out.writeln('import \'package:checks/checks.dart\';');
   out.writeln('import \'package:petitparser/petitparser.dart\';');
   out.writeln('import \'package:test/scaffolding.dart\';');
   out.writeln();
-  out.writeln('import \'../utils/assertions.dart\';');
-  out.writeln('import \'../utils/checks.dart\';');
+  out.writeln('import \'../../../utils/assertions.dart\';');
+  out.writeln('import \'../../../utils/checks.dart\';');
   out.writeln();
   out.writeln('void main() {');
-  for (var i = min; i <= max; i++) {
-    final chars = List.generate(
-      i,
-      (i) => String.fromCharCode('a'.codeUnitAt(0) + i),
-    );
-    final string = chars.join();
+  final chars = List.generate(
+    index,
+    (i) => String.fromCharCode('a'.codeUnitAt(0) + i),
+  );
+  final string = chars.join();
 
-    out.writeln('group(\'seq$i\', () {');
+  out.writeln('group(\'seq$index\', () {');
+  out.writeln(
+    'final parser = seq$index('
+    '${chars.map((each) => 'char(\'$each\')').join(', ')});',
+  );
+  out.writeln(
+    'const record = ('
+    '${chars.map((each) => '\'$each\'').join(', ')});',
+  );
+  out.writeln('checkParserInvariants(parser);');
+  out.writeln('test(\'success\', () {');
+  out.writeln(
+    'check(parser).parse(\'$string\').isSuccess'
+    '..isAtEnd'
+    '..value.equals(record);',
+  );
+  out.writeln(
+    'check(parser).parse(\'$string*\').isSuccess'
+    '..position.equals($index)'
+    '..value.equals(record);',
+  );
+  out.writeln('});');
+  for (var j = 0; j < index; j++) {
+    final positionCheck = j == 0 ? '..isAtStart' : '..position.equals($j)';
+    out.writeln('test(\'failure at $j\', () {');
     out.writeln(
-      'final parser = seq$i('
-      '${chars.map((each) => 'char(\'$each\')').join(', ')});',
+      'check(parser).parse(\'${string.substring(0, j)}\').isFailure'
+      '$positionCheck'
+      '..message.equals(\'"${chars[j]}" expected\');',
     );
     out.writeln(
-      'const record = ('
-      '${chars.map((each) => '\'$each\'').join(', ')});',
+      'check(parser).parse(\'${string.substring(0, j)}*\').isFailure'
+      '$positionCheck'
+      '..message.equals(\'"${chars[j]}" expected\');',
     );
-    out.writeln('checkParserInvariants(parser);');
-    out.writeln('test(\'success\', () {');
-    out.writeln(
-      'check(parser).parse(\'$string\').isSuccess'
-      '..isAtEnd'
-      '..value.equals(record);',
-    );
-    out.writeln(
-      'check(parser).parse(\'$string*\').isSuccess'
-      '..position.equals($i)'
-      '..value.equals(record);',
-    );
-    out.writeln('});');
-    for (var j = 0; j < i; j++) {
-      final positionCheck = j == 0 ? '..isAtStart' : '..position.equals($j)';
-      out.writeln('test(\'failure at $j\', () {');
-      out.writeln(
-        'check(parser).parse(\'${string.substring(0, j)}\').isFailure'
-        '$positionCheck'
-        '..message.equals(\'"${chars[j]}" expected\');',
-      );
-      out.writeln(
-        'check(parser).parse(\'${string.substring(0, j)}*\').isFailure'
-        '$positionCheck'
-        '..message.equals(\'"${chars[j]}" expected\');',
-      );
-      out.writeln('});');
-    }
-    out.writeln('test(\'toSequenceParser()\', () {');
-    out.writeln(
-      'final alternate = ('
-      '${chars.map((each) => 'char(\'$each\')').join(', ')}).toSequenceParser();',
-    );
-    out.writeln('check(alternate).isDeepEqualTo(parser);');
-    out.writeln('});');
-    out.writeln('test(\'then()\', () {');
-    out.writeln(
-      'final alternate = '
-      '${chars.map((each) => 'char(\'$each\')').reduce((a, b) => '$a.then($b)')};',
-    );
-    out.writeln('check(alternate).isDeepEqualTo(parser);');
-    out.writeln('});');
-    out.writeln('});');
-
-    out.writeln('group(\'map$i\', () {');
-    out.writeln(
-      'final parser = seq$i('
-      '${chars.map((each) => 'char(\'$each\')').join(', ')})'
-      '.map$i((${chars.join(', ')}) => '
-      '\'${chars.map((each) => '\$$each').join()}\');',
-    );
-    out.writeln('checkParserInvariants(parser);');
-    out.writeln('test(\'success\', () {');
-    out.writeln(
-      'check(parser).parse(\'$string\').isSuccess'
-      '..isAtEnd'
-      '..value.equals(\'$string\');',
-    );
-    out.writeln(
-      'check(parser).parse(\'$string*\').isSuccess'
-      '..position.equals($i)'
-      '..value.equals(\'$string\');',
-    );
-    out.writeln('});');
-    for (var j = 0; j < i; j++) {
-      final positionCheck = j == 0 ? '..isAtStart' : '..position.equals($j)';
-      out.writeln('test(\'failure at $j\', () {');
-      out.writeln(
-        'check(parser).parse(\'${string.substring(0, j)}\').isFailure'
-        '$positionCheck'
-        '..message.equals(\'"${chars[j]}" expected\');',
-      );
-      out.writeln(
-        'check(parser).parse(\'${string.substring(0, j)}*\').isFailure'
-        '$positionCheck'
-        '..message.equals(\'"${chars[j]}" expected\');',
-      );
-      out.writeln('});');
-    }
-    out.writeln('});');
-
-    out.writeln('group(\'record\', () {');
-    out.writeln(
-      'const record = ('
-      '${chars.map((each) => '\'$each\'').join(', ')});',
-    );
-    out.writeln(
-      'const other = ('
-      '${chars.reversed.map((each) => '\'$each\'').join(', ')});',
-    );
-    out.writeln('test(\'accessors\', () {');
-    for (var j = 0; j < i; j++) {
-      out.writeln('check(record.\$${j + 1}).equals(\'${chars[j]}\');');
-    }
-    out.writeln('});');
-    out.writeln('test(\'map\', () {');
-    out.writeln('check(record.map((${chars.join(', ')}) {');
-    for (var j = 0; j < i; j++) {
-      out.writeln('check(${chars[j]}).equals(\'${chars[j]}\');');
-    }
-    out.writeln('return 42;');
-    out.writeln('})).equals(42);');
-    out.writeln('});');
-    out.writeln('test(\'equals\', () {');
-    out.writeln('check(record).equals(record);');
-    out.writeln('check(record).not(.it()..equals(other));');
-    out.writeln('check(other).not(.it()..equals(record));');
-    out.writeln('check(other).equals(other);');
-    out.writeln('});');
-    out.writeln('test(\'hashCode\', () {');
-    out.writeln('check(record.hashCode).equals(record.hashCode);');
-    out.writeln('check(record.hashCode).not(.it()..equals(other.hashCode));');
-    out.writeln('check(other.hashCode).not(.it()..equals(record.hashCode));');
-    out.writeln('check(other.hashCode).equals(other.hashCode);');
-    out.writeln('});');
-    out.writeln('test(\'toString\', () {');
-    out.writeln(
-      'check(record.toString()).endsWith(\'(${chars.join(', ')})\');',
-    );
-    out.writeln(
-      'check(other.toString()).endsWith(\'(${chars.reversed.join(', ')})\');',
-    );
-    out.writeln('});');
     out.writeln('});');
   }
+  out.writeln('test(\'toSequenceParser()\', () {');
+  out.writeln(
+    'final alternate = ('
+    '${chars.map((each) => 'char(\'$each\')').join(', ')}).toSequenceParser();',
+  );
+  out.writeln('check(alternate).isDeepEqualTo(parser);');
+  out.writeln('});');
+  out.writeln('test(\'then()\', () {');
+  out.writeln(
+    'final alternate = '
+    '${chars.map((each) => 'char(\'$each\')').reduce((a, b) => '$a.then($b)')};',
+  );
+  out.writeln('check(alternate).isDeepEqualTo(parser);');
+  out.writeln('});');
+  out.writeln('});');
+
+  out.writeln('group(\'map$index\', () {');
+  out.writeln(
+    'final parser = seq$index('
+    '${chars.map((each) => 'char(\'$each\')').join(', ')})'
+    '.map$index((${chars.join(', ')}) => '
+    '\'${chars.map((each) => '\$$each').join()}\');',
+  );
+  out.writeln('checkParserInvariants(parser);');
+  out.writeln('test(\'success\', () {');
+  out.writeln(
+    'check(parser).parse(\'$string\').isSuccess'
+    '..isAtEnd'
+    '..value.equals(\'$string\');',
+  );
+  out.writeln(
+    'check(parser).parse(\'$string*\').isSuccess'
+    '..position.equals($index)'
+    '..value.equals(\'$string\');',
+  );
+  out.writeln('});');
+  for (var j = 0; j < index; j++) {
+    final positionCheck = j == 0 ? '..isAtStart' : '..position.equals($j)';
+    out.writeln('test(\'failure at $j\', () {');
+    out.writeln(
+      'check(parser).parse(\'${string.substring(0, j)}\').isFailure'
+      '$positionCheck'
+      '..message.equals(\'"${chars[j]}" expected\');',
+    );
+    out.writeln(
+      'check(parser).parse(\'${string.substring(0, j)}*\').isFailure'
+      '$positionCheck'
+      '..message.equals(\'"${chars[j]}" expected\');',
+    );
+    out.writeln('});');
+  }
+  out.writeln('});');
+
+  out.writeln('group(\'record\', () {');
+  out.writeln(
+    'const record = ('
+    '${chars.map((each) => '\'$each\'').join(', ')});',
+  );
+  out.writeln(
+    'const other = ('
+    '${chars.reversed.map((each) => '\'$each\'').join(', ')});',
+  );
+  out.writeln('test(\'accessors\', () {');
+  for (var j = 0; j < index; j++) {
+    out.writeln('check(record.\$${j + 1}).equals(\'${chars[j]}\');');
+  }
+  out.writeln('});');
+  out.writeln('test(\'map\', () {');
+  out.writeln('check(record.map((${chars.join(', ')}) {');
+  for (var j = 0; j < index; j++) {
+    out.writeln('check(${chars[j]}).equals(\'${chars[j]}\');');
+  }
+  out.writeln('return 42;');
+  out.writeln('})).equals(42);');
+  out.writeln('});');
+  out.writeln('test(\'equals\', () {');
+  out.writeln('check(record).equals(record);');
+  out.writeln('check(record).not(.it()..equals(other));');
+  out.writeln('check(other).not(.it()..equals(record));');
+  out.writeln('check(other).equals(other);');
+  out.writeln('});');
+  out.writeln('test(\'hashCode\', () {');
+  out.writeln('check(record.hashCode).equals(record.hashCode);');
+  out.writeln('check(record.hashCode).not(.it()..equals(other.hashCode));');
+  out.writeln('check(other.hashCode).not(.it()..equals(record.hashCode));');
+  out.writeln('check(other.hashCode).equals(other.hashCode);');
+  out.writeln('});');
+  out.writeln('test(\'toString\', () {');
+  out.writeln('check(record.toString()).endsWith(\'(${chars.join(', ')})\');');
+  out.writeln(
+    'check(other.toString()).endsWith(\'(${chars.reversed.join(', ')})\');',
+  );
+  out.writeln('});');
+  out.writeln('});');
   out.writeln('}');
   await out.close();
   await format(file);
@@ -453,5 +451,5 @@ Future<void> generateTest() async {
 
 Future<void> main() => Future.wait([
   for (var i = min; i <= max; i++) generateImplementation(i),
-  generateTest(),
+  for (var i = min; i <= max; i++) generateTest(i),
 ]);
