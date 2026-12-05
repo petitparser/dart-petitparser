@@ -5,7 +5,7 @@ import 'package:petitparser/petitparser.dart';
 import 'package:petitparser/reflection.dart';
 import 'package:test/scaffolding.dart';
 
-import 'utils/checks.dart';
+import '../utils/checks.dart';
 
 Parser buildParser() {
   final builder = ExpressionBuilder<Object>();

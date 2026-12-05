@@ -6,7 +6,7 @@ import 'package:petitparser/parser.dart';
 import 'package:petitparser/reflection.dart';
 import 'package:test/scaffolding.dart';
 
-import 'utils/checks.dart';
+import '../utils/checks.dart';
 
 class IndentList extends GrammarDefinition {
   final indent = Indent();
