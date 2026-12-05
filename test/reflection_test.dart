@@ -283,6 +283,12 @@ void main() {
         check(analyzer.findPath(node, (p) => p.target == target)!.target)
             .equals(target);
       });
+      test('ParserPath validates indexes assertion', () {
+        final a = char('a');
+        final b = char('b');
+        final parent = [a, b].toChoiceParser();
+        check(() => ParserPath([parent, a], [1])).throws<AssertionError>();
+      }, skip: !hasAssertionsEnabled());
     });
     group('isNullable', () {
       test('plus', () {
@@ -972,6 +978,14 @@ void main() {
         });
         test('without issue', () {
           final parser = [char('1'), char('2'), char('3')].toChoiceParser();
+          final results = linter(parser, rules: rules);
+          check(results).isEmpty;
+        });
+        test('without issue (subset first-set)', () {
+          final parser = [
+            char('1'),
+            [char('1'), char('2')].toChoiceParser(),
+          ].toChoiceParser();
           final results = linter(parser, rules: rules);
           check(results).isEmpty;
         });

@@ -371,5 +371,21 @@ void main() {
       check(indent.stack).isEmpty;
       check(dec).parse('').isFailure.isAtStart;
     });
+    test('increase fails when indentation does not increase', () {
+      final indent = Indent();
+      // ignore: deprecated_member_use_from_same_package
+      final inc = indent.increase;
+      check(inc.parse('  ')).isSuccess
+        ..isAtStart
+        ..value.equals('  ');
+      check(indent.current).equals('  ');
+      check(indent.stack).deepEquals(['']);
+
+      check(inc).parse('  ').isFailure.isAtStart;
+      check(inc).parse(' ').isFailure.isAtStart;
+      check(inc).parse('\t\t\t').isFailure.isAtStart;
+      check(indent.current).equals('  ');
+      check(indent.stack).deepEquals(['']);
+    });
   });
 }
