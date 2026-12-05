@@ -224,10 +224,24 @@ extension SeparatedListChecks<R, S> on Subject<SeparatedList<R, S>> {
       has('separators', (list) => list.separators);
 }
 
+/// Extensions on [DiagnosticFrame].
+extension DiagnosticFrameChecks on Subject<DiagnosticFrame> {
+  Subject<Parser> get parser => has('parser', (frame) => frame.parser);
+  Subject<Failure> get failure => has('failure', (frame) => frame.failure);
+  Subject<List<Parser>> get stack => has('stack', (frame) => frame.stack);
+  Subject<int> get position => has('position', (frame) => frame.position);
+  Subject<({int line, int column})> get location =>
+      has('location', (frame) => frame.location);
+}
+
 /// Extensions on [ProfileFrame].
 extension ProfileFrameChecks on Subject<ProfileFrame> {
   Subject<Parser> get parser => has('parser', (frame) => frame.parser);
   Subject<int> get count => has('count', (frame) => frame.count);
+  Subject<int> get successCount =>
+      has('successCount', (frame) => frame.successCount);
+  Subject<int> get failureCount =>
+      has('failureCount', (frame) => frame.failureCount);
   Subject<Duration> get elapsed => has('elapsed', (frame) => frame.elapsed);
 }
 

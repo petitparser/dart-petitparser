@@ -20,6 +20,7 @@
 /// @docImport 'src/debug/trace.dart';
 library;
 
+export 'src/debug/diagnose.dart';
 export 'src/debug/profile.dart';
 export 'src/debug/progress.dart';
 export 'src/debug/trace.dart';
