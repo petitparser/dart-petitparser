@@ -18,16 +18,24 @@ void main() {
       check(frames).matchesInOrder([
         .it()
           ..parser.isShallowEqualTo(identifier)
-          ..count.equals(1),
+          ..count.equals(1)
+          ..successCount.equals(1)
+          ..failureCount.equals(0),
         .it()
           ..parser.isShallowEqualTo(identifier.children[0])
-          ..count.equals(1),
+          ..count.equals(1)
+          ..successCount.equals(1)
+          ..failureCount.equals(0),
         .it()
           ..parser.isShallowEqualTo(identifier.children[1])
-          ..count.equals(1),
+          ..count.equals(1)
+          ..successCount.equals(1)
+          ..failureCount.equals(0),
         .it()
           ..parser.isShallowEqualTo(identifier.children[1].children[0])
-          ..count.equals(5),
+          ..count.equals(5)
+          ..successCount.equals(4)
+          ..failureCount.equals(1),
       ]);
     });
     test('labeled', () {
@@ -42,11 +50,15 @@ void main() {
         .it()
           ..parser.isShallowEqualTo(labeledIdentifier.children[0])
           ..stringRepresentation.contains('first')
-          ..count.equals(1),
+          ..count.equals(1)
+          ..successCount.equals(1)
+          ..failureCount.equals(0),
         .it()
           ..parser.isShallowEqualTo(labeledIdentifier.children[1])
           ..stringRepresentation.contains('remaining')
-          ..count.equals(1),
+          ..count.equals(1)
+          ..successCount.equals(1)
+          ..failureCount.equals(0),
       ]);
     });
     test('failure', () {
@@ -56,12 +68,24 @@ void main() {
       check(frames).matchesInOrder([
         .it()
           ..parser.isShallowEqualTo(identifier)
-          ..count.equals(1),
+          ..count.equals(1)
+          ..successCount.equals(0)
+          ..failureCount.equals(1),
         .it()
           ..parser.isShallowEqualTo(identifier.children[0])
-          ..count.equals(1),
-        .it()..parser.isShallowEqualTo(identifier.children[1]),
-        .it()..parser.isShallowEqualTo(identifier.children[1].children[0]),
+          ..count.equals(1)
+          ..successCount.equals(0)
+          ..failureCount.equals(1),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[1])
+          ..count.equals(0)
+          ..successCount.equals(0)
+          ..failureCount.equals(0),
+        .it()
+          ..parser.isShallowEqualTo(identifier.children[1].children[0])
+          ..count.equals(0)
+          ..successCount.equals(0)
+          ..failureCount.equals(0),
       ]);
     });
     test('recursive', () {
@@ -74,7 +98,10 @@ void main() {
       check(profiled.parse('((a))')).isSuccess
         ..isAtEnd
         ..value.equals('((a))');
-      check(frames.first.count).equals(3);
+      check(frames.first)
+        ..count.equals(3)
+        ..successCount.equals(3)
+        ..failureCount.equals(0);
       final before = frames.first.elapsed;
       // Elapsed must be stopped when parse completes.
       check(frames.first.elapsed).equals(before);

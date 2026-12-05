@@ -1,6 +1,7 @@
 import 'package:meta/meta.dart';
 
 import '../core/parser.dart';
+import '../core/result.dart';
 import '../parser/action/continuation.dart';
 import '../reflection/transform.dart';
 
@@ -47,6 +48,9 @@ Parser<R> profile<R>(
         }
         // Parsers and user callbacks are assumed not to throw during parsing.
         final result = continuation(context);
+        if (result is Success) {
+          frame.successCount++;
+        }
         if (--frame.nesting == 0) {
           frame.stopwatch.stop();
         }
@@ -72,6 +76,12 @@ abstract final class ProfileFrame {
   /// The number of times this parser was activated.
   int get count;
 
+  /// The number of times this parser succeeded.
+  int get successCount;
+
+  /// The number of times this parser failed.
+  int get failureCount => count - successCount;
+
   /// The total elapsed time in this parser and its children.
   Duration get elapsed;
 }
@@ -89,8 +99,12 @@ final class _ProfileFrame extends ProfileFrame {
   int count = 0;
 
   @override
+  int successCount = 0;
+
+  @override
   Duration get elapsed => stopwatch.elapsed;
 
   @override
-  String toString() => '$count\t${elapsed.inMicroseconds}\t$parser';
+  String toString() =>
+      '$count\t$successCount\t$failureCount\t${elapsed.inMicroseconds}\t$parser';
 }
