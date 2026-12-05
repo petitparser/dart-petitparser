@@ -41,7 +41,10 @@ class SequenceParser2<R1, R2> extends Parser<(R1, R2)>
   /// Constructs a [SequenceParser2] from the given parsers.
   new(this.parser1, this.parser2);
 
+  /// The first parser in this sequence.
   Parser<R1> parser1;
+
+  /// The second parser in this sequence.
   Parser<R2> parser2;
 
   @override

@@ -140,7 +140,19 @@ Future<void> generateImplementation(int index) async {
     '${parserNames.map((each) => 'this.$each').join(', ')});',
   );
   out.writeln();
+  const ordinals = [
+    'first',
+    'second',
+    'third',
+    'fourth',
+    'fifth',
+    'sixth',
+    'seventh',
+    'eighth',
+    'ninth',
+  ];
   for (var i = 0; i < index; i++) {
+    out.writeln('/// The ${ordinals[i]} parser in this sequence.');
     out.writeln('Parser<${resultTypes[i]}> ${parserNames[i]};');
   }
   out.writeln();

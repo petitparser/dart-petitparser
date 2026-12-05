@@ -72,11 +72,22 @@ class SequenceParser6<R1, R2, R3, R4, R5, R6>
     this.parser6,
   );
 
+  /// The first parser in this sequence.
   Parser<R1> parser1;
+
+  /// The second parser in this sequence.
   Parser<R2> parser2;
+
+  /// The third parser in this sequence.
   Parser<R3> parser3;
+
+  /// The fourth parser in this sequence.
   Parser<R4> parser4;
+
+  /// The fifth parser in this sequence.
   Parser<R5> parser5;
+
+  /// The sixth parser in this sequence.
   Parser<R6> parser6;
 
   @override

@@ -54,10 +54,19 @@ class SequenceParser5<R1, R2, R3, R4, R5> extends Parser<(R1, R2, R3, R4, R5)>
   /// Constructs a [SequenceParser5] from the given parsers.
   new(this.parser1, this.parser2, this.parser3, this.parser4, this.parser5);
 
+  /// The first parser in this sequence.
   Parser<R1> parser1;
+
+  /// The second parser in this sequence.
   Parser<R2> parser2;
+
+  /// The third parser in this sequence.
   Parser<R3> parser3;
+
+  /// The fourth parser in this sequence.
   Parser<R4> parser4;
+
+  /// The fifth parser in this sequence.
   Parser<R5> parser5;
 
   @override

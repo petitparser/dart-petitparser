@@ -18,8 +18,9 @@
 ///   Callback types for observing matches, errors, and completion.
 ///
 /// Matches must appear immediately adjacent without unparsed input between
-/// them; unmatched input triggers `onError` or throws a `ParserException`. For
-/// non-contiguous scanning across in-memory strings, use `Parser.allMatches`.
+/// them; unmatched input triggers `onError` or throws a [ParserException]. For
+/// non-contiguous scanning across in-memory strings, use
+/// [MatchesParserExtension.allMatches].
 ///
 /// ### Chunked Stream Contract
 ///
@@ -29,15 +30,16 @@
 /// boundaries should require an explicit closing delimiter or boundary,
 /// skipping grammars should avoid bare catch-all fallbacks (such as `any()`)
 /// after multi-chunk tokens, and parsers should not terminate with `.end()`.
+///
+/// @docImport 'dart:convert';
+/// @docImport 'src/core/exception.dart';
+/// @docImport 'src/matcher/matches.dart';
+/// @docImport 'src/stream/callbacks.dart';
+/// @docImport 'src/stream/parse_decoder.dart';
+/// @docImport 'src/stream/parse_decoder_sink.dart';
+/// @docImport 'src/stream/parse_iterable.dart';
+/// @docImport 'src/stream/stream_extensions.dart';
 library;
-
-import 'dart:convert';
-
-import 'src/stream/callbacks.dart';
-import 'src/stream/parse_decoder.dart';
-import 'src/stream/parse_decoder_sink.dart';
-import 'src/stream/parse_iterable.dart';
-import 'src/stream/stream_extensions.dart';
 
 export 'src/stream/callbacks.dart';
 export 'src/stream/parse_decoder.dart';

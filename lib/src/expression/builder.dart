@@ -138,6 +138,9 @@ import 'internal/build.dart';
 /// rule with `.where(...)` rather than duplicating the primary and postfix
 /// grammar.
 class ExpressionBuilder<T> {
+  /// Creates an empty expression builder.
+  new();
+
   /// The parser for this expression builder.
   ///
   /// Embed [loopback] after a leading delimiter or token to parse nested
