@@ -1,5 +1,4 @@
 import 'package:checks/checks.dart';
-import 'package:petitparser/core.dart';
 import 'package:petitparser/definition.dart';
 import 'package:petitparser/indent.dart';
 import 'package:petitparser/matcher.dart';
@@ -45,15 +44,13 @@ class IndentList extends GrammarDefinition {
   Parser<String> inline() => ref0(line);
 
   Parser<String> line() => seq2(
-    ref0(newline).neg().plus().flatten(),
+    newline().neg().plus().flatten(),
     ref0(newlines).optional(),
   ).map2((line, _) => line);
 
   Parser<void> whitespaces() => indent.parser.star();
 
-  Parser<void> newline() => Token.newlineParser();
-
-  Parser<void> newlines() => seq2(ref0(whitespaces), ref0(newline)).plus();
+  Parser<void> newlines() => seq2(ref0(whitespaces), newline()).plus();
 }
 
 void main() {

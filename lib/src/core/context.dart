@@ -1,8 +1,8 @@
 import 'package:meta/meta.dart';
 
 import '../shared/pragma.dart';
+import 'location.dart';
 import 'result.dart';
-import 'token.dart';
 
 /// An immutable parse context.
 @immutable
@@ -33,8 +33,14 @@ class Context {
   Failure failure(String message, [int? position]) =>
       Failure(buffer, position ?? this.position, message);
 
+  /// The 1-based `(line, column)` location of [position] in [buffer].
+  ({int line, int column}) get location => buffer.locationAt(position);
+
   /// Returns the current line:column position in the [buffer].
-  String toPositionString() => Token.positionString(buffer, position);
+  String toPositionString() {
+    final (:line, :column) = location;
+    return '$line:$column';
+  }
 
   @override
   String toString() => '$runtimeType[${toPositionString()}]';

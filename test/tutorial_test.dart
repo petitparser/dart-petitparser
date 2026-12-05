@@ -244,8 +244,8 @@ void main() {
     check(token.value).equals('hello');
     check(token.start).equals(0);
     check(token.stop).equals(5);
-    check(token.line).equals(1);
-    check(token.column).equals(1);
+    check(token.startLocation).equals((line: 1, column: 1));
+    check(token.stopLocation).equals((line: 1, column: 6));
   });
 
   test('lookahead', () {

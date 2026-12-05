@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:meta/meta.dart';
 
 import '../parser/misc/newline.dart';
+import 'location.dart';
 import 'parser.dart';
 
 /// A token represents a parsed part of the input stream.
@@ -34,14 +35,25 @@ class Token<R> {
   /// The length of the token.
   int get length => stop - start;
 
+  /// The 1-based `(line, column)` location of [start] in [buffer].
+  ({int line, int column}) get startLocation => buffer.locationAt(start);
+
+  /// The 1-based `(line, column)` location of [stop] in [buffer].
+  ({int line, int column}) get stopLocation => buffer.locationAt(stop);
+
   /// The line number of the token.
-  int get line => Token.lineAndColumnOf(buffer, start)[0];
+  @Deprecated('Use `startLocation.line` instead')
+  int get line => startLocation.line;
 
   /// The column number of this token.
-  int get column => Token.lineAndColumnOf(buffer, start)[1];
+  @Deprecated('Use `startLocation.column` instead')
+  int get column => startLocation.column;
 
   @override
-  String toString() => '$runtimeType[${positionString(buffer, start)}]: $value';
+  String toString() {
+    final (:line, :column) = startLocation;
+    return '$runtimeType[$line:$column]: $value';
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -89,6 +101,7 @@ class Token<R> {
   }
 
   /// Returns a parser that detects newlines platform independently.
+  @Deprecated('Use `newline()` from `package:petitparser/parser.dart` instead')
   static Parser<String> newlineParser() => _newlineParser;
   static final _newlineParser = newline();
 
@@ -99,26 +112,10 @@ class Token<R> {
   /// print(Token.lineAndColumnOf(buffer, 0)); // [1, 1]
   /// print(Token.lineAndColumnOf(buffer, 2)); // [2, 1]
   /// ```
+  @Deprecated('Use `buffer.locationAt(position)` instead')
   static List<int> lineAndColumnOf(String buffer, int position) {
-    var line = 1, offset = 0;
-    final limit = math.min(position, buffer.length);
-    for (var i = 0; i < limit; i++) {
-      switch (buffer.codeUnitAt(i)) {
-        case 10:
-          line++;
-          offset = i + 1;
-        case 13:
-          if (i + 1 < buffer.length && buffer.codeUnitAt(i + 1) == 10) {
-            if (position == i + 1) {
-              return [line, position - offset + 1];
-            }
-            i++;
-          }
-          line++;
-          offset = i + 1;
-      }
-    }
-    return [line, position - offset + 1];
+    final (:line, :column) = buffer.locationAt(position);
+    return [line, column];
   }
 
   /// Returns a human readable string representing the [position] index in a
@@ -129,8 +126,11 @@ class Token<R> {
   /// print(Token.positionString(buffer, 0)); // 1:1
   /// print(Token.positionString(buffer, 2)); // 2:1
   /// ```
+  @Deprecated(
+    'Use `Context.toPositionString` or `buffer.locationAt(position)` instead',
+  )
   static String positionString(String buffer, int position) {
-    final lineAndColumn = lineAndColumnOf(buffer, position);
-    return '${lineAndColumn[0]}:${lineAndColumn[1]}';
+    final (:line, :column) = buffer.locationAt(position);
+    return '$line:$column';
   }
 }

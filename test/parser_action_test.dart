@@ -368,7 +368,11 @@ void main() {
           rest: ['Token', '[1:1]: [1, 2, 3]'],
         );
       check(token.input).equals('123');
+      check(token.startLocation).equals((line: 1, column: 1));
+      check(token.stopLocation).equals((line: 1, column: 4));
+      // ignore: deprecated_member_use_from_same_package
       check(token.line).equals(1);
+      // ignore: deprecated_member_use_from_same_package
       check(token.column).equals(1);
     });
     const buffer = '1\r12\r\n123\n1234';
@@ -394,12 +398,52 @@ void main() {
       final expected = List.filled(buffer.length, 1);
       check(result.map((token) => token.length)).deepEquals(expected);
     });
+    test('startLocation', () {
+      const expected = [
+        (line: 1, column: 1),
+        (line: 1, column: 2),
+        (line: 2, column: 1),
+        (line: 2, column: 2),
+        (line: 2, column: 3),
+        (line: 2, column: 4),
+        (line: 3, column: 1),
+        (line: 3, column: 2),
+        (line: 3, column: 3),
+        (line: 3, column: 4),
+        (line: 4, column: 1),
+        (line: 4, column: 2),
+        (line: 4, column: 3),
+        (line: 4, column: 4),
+      ];
+      check(result.map((token) => token.startLocation)).deepEquals(expected);
+    });
+    test('stopLocation', () {
+      const expected = [
+        (line: 1, column: 2),
+        (line: 2, column: 1),
+        (line: 2, column: 2),
+        (line: 2, column: 3),
+        (line: 2, column: 4),
+        (line: 3, column: 1),
+        (line: 3, column: 2),
+        (line: 3, column: 3),
+        (line: 3, column: 4),
+        (line: 4, column: 1),
+        (line: 4, column: 2),
+        (line: 4, column: 3),
+        (line: 4, column: 4),
+        (line: 4, column: 5),
+      ];
+      check(result.map((token) => token.stopLocation)).deepEquals(expected);
+    });
     test('line', () {
       final expected = [1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4];
+      // ignore: deprecated_member_use_from_same_package
       check(result.map((token) => token.line)).deepEquals(expected);
     });
     test('column', () {
       final expected = [1, 2, 1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4];
+      // ignore: deprecated_member_use_from_same_package
       check(result.map((token) => token.column)).deepEquals(expected);
     });
     test('input', () {
