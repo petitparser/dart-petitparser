@@ -79,6 +79,29 @@ abstract class Parser<R> {
   @mustCallSuper
   bool hasEqualProperties(covariant Parser other) => true;
 
+  /// Compares the children of this parser with [other].
+  ///
+  /// Normally does not need to be overridden, as it works generically on
+  /// [children].
+  @protected
+  @nonVirtual
+  @Deprecated('Do not call `hasEqualChildren`; use `isEqualTo` instead')
+  bool hasEqualChildren(covariant Parser other, Set<Parser> seen) {
+    final thisChildren = children, otherChildren = other.children;
+    if (thisChildren.length != otherChildren.length) {
+      return false;
+    }
+    final pairs = <({Parser first, Parser second})>{
+      (first: this, second: other),
+    };
+    for (var i = 0; i < thisChildren.length; i++) {
+      if (!_isEqualTo(thisChildren[i], otherChildren[i], pairs)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   /// The list of directly referenced parsers.
   ///
   /// For example, `letter().children` returns the empty collection `[]`,
