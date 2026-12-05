@@ -85,20 +85,24 @@ class SeparatedRepeatingParser<R, S>
   @override
   Result<SeparatedList<R, S>> parseOn(Context context) {
     var current = context;
-    final elements = <R>[];
-    final separators = <S>[];
-    while (elements.length < min) {
-      if (elements.isNotEmpty) {
+    List<R>? elements;
+    List<S>? separators;
+    var count = 0;
+    while (count < min) {
+      if (count > 0) {
         final separation = separator.parseOn(current);
         if (separation is Failure) return separation;
         current = separation;
-        separators.add(separation.value);
+        (separators ??= <S>[]).add(separation.value);
       }
       final result = delegate.parseOn(current);
       if (result is Failure) return result;
       current = result;
-      elements.add(result.value);
+      (elements ??= <R>[]).add(result.value);
+      count++;
     }
+    elements ??= <R>[];
+    separators ??= <S>[];
     while (elements.length < max) {
       final previous = current;
       if (elements.isNotEmpty) {

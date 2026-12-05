@@ -747,4 +747,55 @@ void main() {
       });
     });
   });
+  group('empty list isolation and min failures', () {
+    test('star repeaters return fresh growable lists on zero matches', () {
+      final possessive = char('a').star();
+      final p1 = possessive.parse('').value;
+      p1.add('x');
+      check(possessive.parse('').value).isEmpty;
+
+      final separated = char('a').starSeparated(char(','));
+      final s1 = separated.parse('').value;
+      s1.elements.add('x');
+      s1.separators.add(',');
+      final s2 = separated.parse('').value;
+      check(s2.elements).isEmpty;
+      check(s2.separators).isEmpty;
+
+      final lazy = char('a').starLazy(digit());
+      final l1 = lazy.parse('1').value;
+      l1.add('x');
+      check(lazy.parse('1').value).isEmpty;
+
+      final greedy = char('a').starGreedy(digit());
+      final g1 = greedy.parse('1').value;
+      g1.add('x');
+      check(greedy.parse('1').value).isEmpty;
+    });
+    test('repeaters with min > 0 fail cleanly at 0 and 1 matches', () {
+      check(char('a').plus()).parseFailure('', message: '"a" expected');
+      check(char('a').times(2)).parseFailure('', message: '"a" expected');
+      check(char('a').times(2))
+          .parseFailure('a', position: 1, message: '"a" expected');
+
+      check(char('a').plusSeparated(char(',')))
+          .parseFailure('', message: '"a" expected');
+      check(char('a').timesSeparated(char(','), 2))
+          .parseFailure('', message: '"a" expected');
+      check(char('a').timesSeparated(char(','), 2))
+          .parseFailure('a', position: 1, message: '"," expected');
+      check(char('a').timesSeparated(char(','), 2))
+          .parseFailure('a,', position: 2, message: '"a" expected');
+
+      check(char('a').plusLazy(digit()))
+          .parseFailure('', message: '"a" expected');
+      check(char('a').repeatLazy(digit(), 2, 3))
+          .parseFailure('a1', position: 1, message: '"a" expected');
+
+      check(char('a').plusGreedy(digit()))
+          .parseFailure('', message: '"a" expected');
+      check(char('a').repeatGreedy(digit(), 2, 3))
+          .parseFailure('a1', position: 1, message: '"a" expected');
+    });
+  });
 }

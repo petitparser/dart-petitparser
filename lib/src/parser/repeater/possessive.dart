@@ -67,18 +67,21 @@ class PossessiveRepeatingParser<R> extends RepeatingParser<R, List<R>> {
 
   @override
   Result<List<R>> parseOn(Context context) {
-    final elements = <R>[];
+    List<R>? elements;
     var current = context;
-    while (elements.length < min) {
+    var count = 0;
+    while (count < min) {
       final result = delegate.parseOn(current);
       if (result is Failure) return result;
       assert(
         current.position < result.position,
         '$delegate must always consume',
       );
-      elements.add(result.value);
+      (elements ??= <R>[]).add(result.value);
       current = result;
+      count++;
     }
+    elements ??= <R>[];
     while (elements.length < max) {
       final result = delegate.parseOn(current);
       if (result is Failure) break;
