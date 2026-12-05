@@ -83,16 +83,22 @@ class UntypedReferencesGrammarDefinition extends GrammarDefinition {
 
 class DeprecatedUntypedReferencesGrammarDefinition extends GrammarDefinition {
   @override
+  // ignore: deprecated_member_use_from_same_package
   Parser start() => ref(f0);
 
+  // ignore: deprecated_member_use_from_same_package
   Parser f0() => ref(f1, 1);
 
+  // ignore: deprecated_member_use_from_same_package
   Parser f1(int a1) => ref(f2, a1, 2);
 
+  // ignore: deprecated_member_use_from_same_package
   Parser f2(int a1, int a2) => ref(f3, a1, a2, 3);
 
+  // ignore: deprecated_member_use_from_same_package
   Parser f3(int a1, int a2, int a3) => ref(f4, a1, a2, a3, 4);
 
+  // ignore: deprecated_member_use_from_same_package
   Parser f4(int a1, int a2, int a3, int a4) => ref(f5, a1, a2, a3, a4, 5);
 
   Parser f5(int a1, int a2, int a3, int a4, int a5) => [
@@ -330,6 +336,7 @@ void main() {
         int a6,
         int a7,
         int a8,
+        // ignore: deprecated_member_use_from_same_package
       ) => ref(f9, a1, a2, a3, a4, a5, a6, a7, a8, 9);
       Parser<List<String>> f7(
         int a1,
@@ -339,17 +346,27 @@ void main() {
         int a5,
         int a6,
         int a7,
-      ) => ref(f8, a1, a2, a3, a4, a5, a6, a7, 8);
+      ) =>
+          // ignore: deprecated_member_use_from_same_package
+          ref(f8, a1, a2, a3, a4, a5, a6, a7, 8);
       Parser<List<String>> f6(int a1, int a2, int a3, int a4, int a5, int a6) =>
+          // ignore: deprecated_member_use_from_same_package
           ref(f7, a1, a2, a3, a4, a5, a6, 7);
       Parser<List<String>> f5(int a1, int a2, int a3, int a4, int a5) =>
+          // ignore: deprecated_member_use_from_same_package
           ref(f6, a1, a2, a3, a4, a5, 6);
       Parser<List<String>> f4(int a1, int a2, int a3, int a4) =>
+          // ignore: deprecated_member_use_from_same_package
           ref(f5, a1, a2, a3, a4, 5);
+      // ignore: deprecated_member_use_from_same_package
       Parser<List<String>> f3(int a1, int a2, int a3) => ref(f4, a1, a2, a3, 4);
+      // ignore: deprecated_member_use_from_same_package
       Parser<List<String>> f2(int a1, int a2) => ref(f3, a1, a2, 3);
+      // ignore: deprecated_member_use_from_same_package
       Parser<List<String>> f1(int a1) => ref(f2, a1, 2);
+      // ignore: deprecated_member_use_from_same_package
       Parser<List<String>> f0() => ref(f1, 1);
+      // ignore: deprecated_member_use_from_same_package
       Parser<List<String>> start() => ref(f0);
       check(resolve(start())).parse('123456789').isSuccess
         ..isAtEnd
@@ -475,6 +492,7 @@ void main() {
       check(resolve(ref1(nullable, null))).parse('').isSuccess
         ..isAtEnd
         ..value.equals('none');
+      // ignore: deprecated_member_use_from_same_package
       check(resolve(ref<String>(nullable, null))).parse('').isSuccess
         ..isAtEnd
         ..value.equals('none');

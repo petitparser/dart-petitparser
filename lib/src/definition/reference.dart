@@ -8,9 +8,10 @@ import 'resolve.dart';
 /// Creates a [Parser] from a [function] reference, possibly with the given
 /// arguments [arg1], [arg2], [arg3], ...
 ///
-/// Does not work well in strong mode as it performs type checks at runtime
-/// only. Depending on the argument count of your function consider using one of
-/// the strongly typed alternatives [ref0], [ref1], [ref2], ... instead.
+/// Arguments are checked only at runtime rather than statically by the type
+/// system. Depending on the argument count of your function, use one of the
+/// strongly typed alternatives [ref0], [ref1], [ref2], ... instead.
+@Deprecated('Use ref0, ref1, ... instead.')
 @useResult
 Parser<R> ref<R>(
   Function function, [
