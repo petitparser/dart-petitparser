@@ -85,9 +85,9 @@ class ExpressionGroup<T> {
   /// Makes the group optional and instead returns the provided [value].
   void optional(T value) {
     assert(optionalValue == null, 'At most one optional value expected');
-    optionalValue = (value,);
+    optionalValue = (value: value);
   }
 
   @internal
-  (T,)? optionalValue;
+  ({T value})? optionalValue;
 }

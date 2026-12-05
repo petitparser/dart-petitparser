@@ -68,7 +68,7 @@ abstract class Parser<R> {
   @nonVirtual
   bool isEqualTo(Parser other, [Set<Parser>? seen]) {
     if (seen == null) {
-      return _isEqualTo(other, <(Parser, Parser)>{});
+      return _isEqualTo(other, <({Parser first, Parser second})>{});
     }
     if (this == other) {
       return true;
@@ -79,14 +79,14 @@ abstract class Parser<R> {
     return !seen.add(this) || hasEqualChildren(other, seen);
   }
 
-  bool _isEqualTo(Parser other, Set<(Parser, Parser)> seen) {
+  bool _isEqualTo(Parser other, Set<({Parser first, Parser second})> seen) {
     if (this == other) {
       return true;
     }
     if (runtimeType != other.runtimeType || !hasEqualProperties(other)) {
       return false;
     }
-    if (!seen.add((this, other))) {
+    if (!seen.add((first: this, second: other))) {
       return true;
     }
     final thisChildren = children, otherChildren = other.children;

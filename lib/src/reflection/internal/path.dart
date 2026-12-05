@@ -111,24 +111,23 @@ ParserPath? breadthFirstSearchTarget(
     return ParserPath([source], []);
   }
   final queue = Queue<Parser>.of([source]);
-  final parents = <Parser, (Parser parent, int index)?>{source: null};
+  final parents = <Parser, ({Parser parent, int index})?>{source: null};
   while (queue.isNotEmpty) {
     final current = queue.removeFirst();
     final children = current.children;
     for (var i = 0; i < children.length; i++) {
       final child = children[i];
       if (!parents.containsKey(child)) {
-        parents[child] = (current, i);
+        parents[child] = (parent: current, index: i);
         if (predicate(child)) {
           final parsers = <Parser>[child];
           final indexes = <int>[];
           var node = child;
           var entry = parents[node];
           while (entry != null) {
-            final (parent, index) = entry;
-            parsers.add(parent);
-            indexes.add(index);
-            node = parent;
+            parsers.add(entry.parent);
+            indexes.add(entry.index);
+            node = entry.parent;
             entry = parents[node];
           }
           return ParserPath(

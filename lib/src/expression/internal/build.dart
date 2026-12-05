@@ -59,14 +59,14 @@ Parser<T> buildExpression<T>({
   final strictPrefixes = List<Parser<T>?>.filled(groups.length, null);
   for (var i = 0; i < groups.length; i++) {
     final placeholder = placeholders[i];
-    final (next, strictPrefix) = _buildGroup(
+    final built = _buildGroup(
       groups[i],
       parser,
       lowerPrefix: placeholder,
       buildStrictPrefix: hasHigherInfix,
     );
-    parser = next;
-    strictPrefixes[i] = strictPrefix;
+    parser = built.parser;
+    strictPrefixes[i] = built.strictPrefix;
     if (placeholder != null) {
       hasHigherInfix = true;
     }
@@ -94,7 +94,7 @@ Parser<T> buildExpression<T>({
   return result;
 }
 
-(Parser<T>, Parser<T>?) _buildGroup<T>(
+({Parser<T> parser, Parser<T>? strictPrefix}) _buildGroup<T>(
   ExpressionGroup<T> group,
   Parser<T> inner, {
   Parser<T>? lowerPrefix,
@@ -119,7 +119,7 @@ Parser<T> buildExpression<T>({
       lowerPrefix,
     ),
   );
-  return (parser, strictPrefix);
+  return (parser: parser, strictPrefix: strictPrefix);
 }
 
 Parser<T> _buildPostfix<T>(
@@ -139,7 +139,12 @@ Parser<T> _buildRight<T>(
   final head = inner.plusSeparated(operator);
   return lowerPrefix == null
       ? head.map(_foldRight)
-      : seq2(head, seq2(operator, lowerPrefix).optional()).map2(_foldRight);
+      : seq2(
+          head,
+          seq2(operator, lowerPrefix)
+              .map2((operator, right) => (operator: operator, right: right))
+              .optional(),
+        ).map2(_foldRight);
 }
 
 Parser<T> _buildLeft<T>(
@@ -152,11 +157,16 @@ Parser<T> _buildLeft<T>(
   final head = inner.plusSeparated(operator);
   return lowerPrefix == null
       ? head.map(_foldLeft)
-      : seq2(head, seq2(operator, lowerPrefix).optional()).map2(_foldLeft);
+      : seq2(
+          head,
+          seq2(operator, lowerPrefix)
+              .map2((operator, right) => (operator: operator, right: right))
+              .optional(),
+        ).map2(_foldLeft);
 }
 
-Parser<T> _buildOptional<T>((T,)? optionalValue, Parser<T> inner) =>
-    optionalValue == null ? inner : inner.optionalWith(optionalValue.$1);
+Parser<T> _buildOptional<T>(({T value})? optionalValue, Parser<T> inner) =>
+    optionalValue == null ? inner : inner.optionalWith(optionalValue.value);
 
 T _foldPrefix<T>(List<ExpressionResultPrefix<T, void>> prefix, T value) {
   var result = value;
@@ -176,11 +186,11 @@ T _foldPostfix<T>(T value, List<ExpressionResultPostfix<T, void>> postfix) {
 
 T _foldRight<T>(
   SeparatedList<T, ExpressionResultInfix<T, void>> sequence, [
-  (ExpressionResultInfix<T, void>, T)? tail,
+  ({ExpressionResultInfix<T, void> operator, T right})? tail,
 ]) {
   var result = sequence.elements.last;
   if (tail != null) {
-    result = tail.$1.call(result, tail.$2);
+    result = tail.operator.call(result, tail.right);
   }
   for (var i = sequence.separators.length - 1; i >= 0; i--) {
     result = sequence.separators[i].call(sequence.elements[i], result);
@@ -190,14 +200,14 @@ T _foldRight<T>(
 
 T _foldLeft<T>(
   SeparatedList<T, ExpressionResultInfix<T, void>> sequence, [
-  (ExpressionResultInfix<T, void>, T)? tail,
+  ({ExpressionResultInfix<T, void> operator, T right})? tail,
 ]) {
   var result = sequence.elements.first;
   for (var i = 0; i < sequence.separators.length; i++) {
     result = sequence.separators[i].call(result, sequence.elements[i + 1]);
   }
   if (tail != null) {
-    result = tail.$1.call(result, tail.$2);
+    result = tail.operator.call(result, tail.right);
   }
   return result;
 }
