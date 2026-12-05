@@ -8,6 +8,7 @@
 - Deprecate the `seen` parameter of `Parser.isEqualTo` and `Parser.hasEqualChildren`, and optimize structural parser equality.
 - Enhance debugging in `debug.dart`: track `successCount` and `failureCount` on `ProfileFrame`, add `diagnose()` (`DiagnosticFrame`) for farthest-failure call-stack diagnostics, and add `backtrack()` (`BacktrackFrame`) to pinpoint redundant per-position re-parsing.
 - Expand grammar analysis and optimization in `reflection.dart`: add linter rules (`ShadowedChoice`, `ConsumingAfterEndOfInput`, `NullableLimit`, `NullableLookahead`, `UnreachableOptional`, `UnmergedCharacterChoice`, and broadened `UnusedResult`), iterate `optimize()` to a fixpoint, and add optimizer rules (`MergeCharacterChoice`, `MergeStringSequence`, `PruneChoice`, `RemoveUnnecessaryFlatten`, `SimplifyCombinators`).
+- Fix two-phase reference deduplication in `resolve()`, optimize `ref0`–`ref9` dispatch and `ReferenceParser` hashing/diagnostics, and deprecate untyped `ref()`.
 - Overall grammar performance remains on par with 7.2.0.
 
 ## 7.2.0

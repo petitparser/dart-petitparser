@@ -29,7 +29,7 @@ import 'resolve.dart';
 ///     ref0(element).map((value) => [value]),
 ///   ].toChoiceParser();
 ///
-///   Parser<int> element() => digit().plus().flatten().map(int.parse);
+///   Parser<int> element() => digit().plusString().map(int.parse);
 /// }
 /// ```
 ///
@@ -37,26 +37,26 @@ import 'resolve.dart';
 /// production update all references correctly. Also code navigation and code
 /// completion work as expected.
 ///
-/// Productions can be parametrized. Define such productions with positional
+/// Productions can be parameterized. Define such productions with positional
 /// arguments, and refer to them using [ref1], [ref2], ... where the number
 /// corresponds to the argument count.
 ///
-/// For example, to add a parametrized token production that trims whitespace,
+/// For example, to add a parameterized token production that trims whitespace,
 /// update the productions in `ListGrammarDefinition`:
 ///
 /// ```dart
 ///   Parser<List<int>> list() => [
-///     // Refers to a parametrized production:
+///     // Refers to a parameterized production:
 ///     seq3(ref0(element), ref1(token, char(',')), ref0(list))
 ///         .map3((first, _, rest) => [first, ...rest]),
 ///     ref0(element).map((value) => [value]),
 ///   ].toChoiceParser();
 ///
-///   // Refers to a parametrized production:
+///   // Refers to a parameterized production:
 ///   Parser<int> element() =>
-///       ref1(token, digit().plus().flatten()).map(int.parse);
+///       ref1(token, digit().plusString()).map(int.parse);
 ///
-///   // Defines a parametrized production:
+///   // Defines a parameterized production:
 ///   Parser<String> token(Parser<String> parser) => parser.trim();
 /// ```
 ///
