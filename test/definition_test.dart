@@ -2,6 +2,7 @@
 
 import 'package:checks/checks.dart';
 import 'package:petitparser/petitparser.dart';
+import 'package:petitparser/reflection.dart';
 import 'package:test/scaffolding.dart';
 
 import 'utils/checks.dart';
@@ -391,6 +392,52 @@ void main() {
       check(parser).parse('1,2,2').isSuccess
         ..isAtEnd
         ..value.deepEquals([1, 2, 2]);
+    });
+    test('resolve non-resolvable parser directly', () {
+      final literal = char('a');
+      check(resolve(literal)).identicalTo(literal);
+    });
+    test('resolve settable parser and cycle detection', () {
+      final target = undefined<String>();
+      final inner = seq2(char('a'), target).flatten();
+      target.set([inner, char('b')].toChoiceParser());
+      final resolved = resolve(target);
+      check(resolved).parse('aab').isSuccess
+        ..isAtEnd
+        ..value.equals('aab');
+      check(allParser(resolved).whereType<SettableParser<Object?>>()).isEmpty;
+
+      final cycleA = undefined<String>();
+      final cycleB = undefined<String>();
+      cycleA.set(cycleB);
+      cycleB.set(cycleA);
+      check(() => resolve(cycleA)).throws<StateError>();
+    });
+    test('resolve deduplicates parser arguments with references', () {
+      Parser<String> atom() => digit().plusString();
+      Parser<String> parens(Parser<String> inner) => [
+        seq3(char('('), ref1(parens, inner), char(')')).flatten(),
+        inner,
+      ].toChoiceParser();
+      Parser<List<String>> pair() => [
+        ref1(parens, ref0(atom).trim()),
+        ref1(parens, ref0(atom).trim()),
+      ].toSequenceParser();
+      final resolved = resolve(pair());
+      check(resolved.children).length.equals(2);
+      check(resolved.children[0]).identicalTo(resolved.children[1]);
+      check(resolved.children[0]).parse('(( 42 ))').isSuccess
+        ..isAtEnd
+        ..value.equals('(( 42 ))');
+    });
+    test('resolve chained intermediate cache hit', () {
+      Parser<void> end() => epsilon();
+      Parser<void> mid() => ref0(end);
+      Parser<void> top() => ref0(mid);
+      final root = [ref0(mid), ref0(top)].toSequenceParser();
+      final resolved = resolve(root);
+      check(resolved.children[0]).isA<EpsilonParser<void>>();
+      check(resolved.children[1]).identicalTo(resolved.children[0]);
     });
   });
   group('definition', () {
