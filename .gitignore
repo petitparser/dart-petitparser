@@ -7,4 +7,5 @@
 .pub/
 .opencode/
 *.iml
+coverage/
 pubspec.lock

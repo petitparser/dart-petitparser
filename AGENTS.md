@@ -56,7 +56,7 @@
 - All code must be accompanied by unit tests in the `test/` folder.
 - The goal is to have meaningful unit test coverage near 100%.
 - Structure the tests following the same folder structure as the code under test (e.g., `lib/src/foo/bar.dart` -> `test/foo/bar_test.dart`).
-- Use the Dart `checks` framework (`package:checks` and `package:test/scaffolding.dart`, avoid `package:test/expect.dart`) to assert expected behavior (e.g., `check(result).equals('expected')`, `check(list).isEmpty()`).
+- Use the Dart `checks` framework (`package:checks` and `package:test/scaffolding.dart`, avoid `package:test/expect.dart`) to assert expected behavior (e.g., `check(result).equals('expected')`, `check(list).isEmpty`).
 - Create reusable domain specific checks where it makes sense.
 - Group tests by functionality using `group('description', () { ... })`. Avoid declaring a single top-level group in a file.
 - All unit tests must pass across all supported platforms (`dart test --platform=vm,chrome,node` and `dart test --platform=chrome --compiler=dart2wasm`).
