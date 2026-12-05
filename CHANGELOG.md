@@ -6,6 +6,7 @@
 - Avoid unnecessary list allocations on failing repeating parsers when `min > 0`.
 - Optimize `Token.lineAndColumnOf` with direct newline scanning.
 - Deprecate the `seen` parameter of `Parser.isEqualTo` and `Parser.hasEqualChildren`, and optimize structural parser equality.
+- Overall grammar performance remains on par with 7.2.0.
 
 ## 7.2.0
 
@@ -22,6 +23,7 @@
 - Fix recursive `profile()` accounting.
 - Fix reflection analysis, path search, linting, and optimization rules.
 - Improve documentation, examples, and agent skills.
+- ~1–2% faster across example grammars (~8–10% on case-insensitive grammars like Pascal) vs 7.1.0.
 
 ## 7.1.0
 
@@ -35,6 +37,7 @@
 - Fix case-insensitive pattern parsing with inverted character ranges.
 - Expand and improve documentation and examples for sequence and choice parsers.
 - Rewrite and modernize README.md with approachable tutorials, typed Dart idioms, and practical examples.
+- ~12% faster `parse` and ~16% faster `accept` across example grammars (19–46% faster `parse` on CSV, Dart, Pascal, and Prolog) vs 7.0.0.
 
 ## 7.0.2
 
