@@ -11,14 +11,14 @@ import '../reflection/transform.dart';
 /// For example, the snippet
 ///
 /// ```dart
-/// final parser = letter() & word().star();
+/// final parser = seq2(letter(), word().star());
 /// progress(parser).parse('f123');
 /// ```
 ///
 /// prints the following output:
 ///
 /// ```text
-/// * SequenceParser<dynamic>
+/// * SequenceParser2<String, List<String>>
 /// * SingleCharacterParser[letter expected]
 /// ** PossessiveRepeatingParser<String>[0..*]
 /// ** SingleCharacterParser[letter or digit expected]

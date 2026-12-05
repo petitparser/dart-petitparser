@@ -18,7 +18,7 @@ import '../parser/utils/failure_joiner.dart';
 ///
 /// ```dart
 /// final indent = Indent();
-/// final line = indent.same & word().plus().flatten();
+/// final line = seq2(indent.same, word().plusString());
 /// final block = indent.during(line.plus());
 /// ```
 ///

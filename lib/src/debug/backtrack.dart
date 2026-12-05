@@ -19,8 +19,11 @@ import '../reflection/transform.dart';
 /// For example, calling:
 ///
 /// ```dart
-/// final atom = word().plus();
-/// final parser = (char('a') & atom & char('!')) | (char('a') & atom & char('?'));
+/// final atom = word().plusString();
+/// final parser = [
+///   seq3(char('a'), atom, char('!')),
+///   seq3(char('a'), atom, char('?')),
+/// ].toChoiceParser();
 /// backtrack(parser).parse('a12?');
 /// ```
 ///

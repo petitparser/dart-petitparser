@@ -26,8 +26,8 @@ extension SettableParserExtension<R> on Parser<R> {
 /// and that accepts a sequence of a's ended with the letter b.
 ///
 /// ```dart
-/// final p = undefined();
-/// p.set(char('a').then(p).or(char('b')));
+/// final p = undefined<String>();
+/// p.set([seq2(char('a'), p).flatten(), char('b')].toChoiceParser());
 /// ```
 @useResult
 SettableParser<R> undefined<R>({String message = 'undefined parser'}) =>

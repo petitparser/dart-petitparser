@@ -6,27 +6,26 @@ import '../parser/action/continuation.dart';
 import '../reflection/transform.dart';
 
 /// Returns a transformed [Parser] that, when used, measures the activation
-/// count and total time of each parser.
+/// count, success/failure counts, and total time of each parser.
 ///
 /// For example, the snippet
 ///
 /// ```dart
-/// final parser = letter() & word().star();
+/// final parser = seq2(letter(), word().star());
 /// profile(parser).parse('f1234567890');
 /// ```
 ///
 /// prints the following output:
 ///
 /// ```text
-///      1  2006  SequenceParser<dynamic>
-///      1   697  PossessiveRepeatingParser<String>[0..*]
-///     11   406  SingleCharacterParser[letter or digit expected]
-///      1   947  SingleCharacterParser[letter expected]
+/// 1	1	0	59	SequenceParser2<String, List<String>>
+/// 1	1	0	34	SingleCharacterParser[letter expected]
+/// 1	1	0	6	PossessiveRepeatingParser<String>[0..*]
+/// 11	10	1	3	SingleCharacterParser[letter or digit expected]
 /// ```
 ///
-/// The first number refers to the number of activations of each parser, and
-/// the second number is the microseconds spent in this parser and all its
-/// children.
+/// The columns report total activations, successful activations, failed
+/// activations, and microseconds spent in each parser and all its children.
 ///
 /// The optional [output] callback can be used to receive [ProfileFrame]
 /// objects with the full profiling information at the end of the parse.

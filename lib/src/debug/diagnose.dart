@@ -18,7 +18,10 @@ import '../reflection/transform.dart';
 /// For example, calling:
 ///
 /// ```dart
-/// final parser = (char('(') & digit().plus() & char(')')) | char('a');
+/// final parser = [
+///   seq3(char('('), digit().plusString(), char(')')).flatten(),
+///   char('a'),
+/// ].toChoiceParser();
 /// diagnose(parser).parse('(12x)');
 /// ```
 ///

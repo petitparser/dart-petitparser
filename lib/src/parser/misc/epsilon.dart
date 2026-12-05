@@ -6,7 +6,7 @@ import '../../core/result.dart';
 
 /// Returns a parser that consumes nothing and succeeds.
 ///
-/// For example, `char('a').or(epsilon())` is equivalent to
+/// For example, `[char('a'), epsilon()].toChoiceParser()` is equivalent to
 /// `char('a').optional()`.
 @useResult
 Parser<void> epsilon() => epsilonWith<void>(null);

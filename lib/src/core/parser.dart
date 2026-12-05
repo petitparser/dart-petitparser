@@ -108,8 +108,8 @@ abstract class Parser<R> {
   /// because the letter parser is a primitive or leaf parser that does not
   /// depend or call any other parser.
   ///
-  /// In contrast, `letter().or(digit()).children` returns a collection
-  /// containing both the `letter()` and `digit()` parser.
+  /// In contrast, `[letter(), digit()].toChoiceParser().children` returns a
+  /// collection containing both the `letter()` and `digit()` parser.
   ///
   /// Override this getter and [replace] in all subclasses that reference other
   /// parsers.

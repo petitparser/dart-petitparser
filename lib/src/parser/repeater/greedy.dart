@@ -17,8 +17,9 @@ extension GreedyRepeatingParserExtension<R> on Parser<R> {
   /// [PossessiveRepeatingParserExtension.star] operator. The [limit] is not
   /// consumed.
   ///
-  /// For example, the parser `char('{') & any().starGreedy(char('}')) &
-  /// char('}')` consumes the complete input `'{abc}def}'` of `'{abc}def}'`.
+  /// For example, the parser
+  /// `seq3(char('{'), any().starGreedy(char('}')), char('}'))` consumes the
+  /// complete input `'{abc}def}'` of `'{abc}def}'`.
   ///
   /// See [LazyRepeatingParserExtension.starLazy] for the lazy, more efficient,
   /// and generally preferred variation of this combinator.
@@ -33,8 +34,9 @@ extension GreedyRepeatingParserExtension<R> on Parser<R> {
   /// [PossessiveRepeatingParserExtension.plus] operator. The [limit] is not
   /// consumed.
   ///
-  /// For example, the parser `char('{') & any().plusGreedy(char('}')) &
-  /// char('}')` consumes the complete input `'{abc}def}'` of `'{abc}def}'`.
+  /// For example, the parser
+  /// `seq3(char('{'), any().plusGreedy(char('}')), char('}'))` consumes the
+  /// complete input `'{abc}def}'` of `'{abc}def}'`.
   ///
   /// See [LazyRepeatingParserExtension.plusLazy] for the lazy, more efficient,
   /// and generally preferred variation of this combinator.

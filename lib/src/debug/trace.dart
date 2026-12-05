@@ -12,14 +12,14 @@ import '../reflection/transform.dart';
 /// For example, the snippet
 ///
 /// ```dart
-/// final parser = letter() & word().star();
+/// final parser = seq2(letter(), word().star());
 /// trace(parser).parse('f1');
 /// ```
 ///
 /// produces the following output:
 ///
 /// ```text
-/// SequenceParser<dynamic>
+/// SequenceParser2<String, List<String>>
 ///   SingleCharacterParser[letter expected]
 ///   Success<String>[1:2]: f
 ///   PossessiveRepeatingParser<String>[0..*]
@@ -28,7 +28,7 @@ import '../reflection/transform.dart';
 ///     SingleCharacterParser[letter or digit expected]
 ///     Failure[1:3]: letter or digit expected
 ///   Success<List<String>>[1:3]: [1]
-/// Success<List<dynamic>>[1:3]: [f, [1]]
+/// Success<(String, List<String>)>[1:3]: (f, [1])
 /// ```
 ///
 /// Indentation signifies the activation of a parser object. Reverse indentation

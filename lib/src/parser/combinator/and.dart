@@ -10,7 +10,7 @@ extension AndParserExtension<R> on Parser<R> {
   /// Returns a parser (logical and-predicate) that succeeds whenever the
   /// receiver does, but never consumes input.
   ///
-  /// For example, the parser `char('_').and().seq(identifier)` accepts
+  /// For example, the parser `seq2(char('_').and(), identifier)` accepts
   /// identifiers that start with an underscore character. Since the predicate
   /// does not consume accepted input, the parser `identifier` is given the
   /// ability to process the complete identifier.

@@ -12,7 +12,7 @@ extension NotParserExtension<R> on Parser<R> {
   /// Returns a parser (logical not-predicate) that succeeds with the [Failure]
   /// whenever the receiver fails, but never consumes input.
   ///
-  /// For example, the parser `char('_').not().seq(identifier)` accepts
+  /// For example, the parser `seq2(char('_').not(), identifier)` accepts
   /// identifiers that do not start with an underscore character. If the parser
   /// `char('_')` accepts the input, the negation and subsequently the
   /// complete parser fails. Otherwise the parser `identifier` is given the

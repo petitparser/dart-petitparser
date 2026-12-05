@@ -47,22 +47,25 @@ Each tool accepts a custom `output` callback to collect frames programmatically 
 
 ### Farthest-Failure Diagnostics (`diagnose`)
 
-In ordered choices (`a | b | c`), if every branch fails, PetitParser returns the failure of the last alternative—often masking a much deeper syntax error at position 0. `diagnose()` tracks the active parser call stack and emits only failures that occurred at the furthest reached input offset (`maxPosition`):
+In ordered choices (`[a, b, c].toChoiceParser()`), if every branch fails, PetitParser returns the failure of the last alternative—often masking a much deeper syntax error at position 0. `diagnose()` tracks the active parser call stack and emits only failures that occurred at the furthest reached input offset (`maxPosition`):
 
 ```dart
 import 'package:petitparser/debug.dart';
 import 'package:petitparser/petitparser.dart';
 
-final group = (char('(') & digit().plus() & char(')')).labeled('group');
-final parser = (group | char('a')).labeled('root');
+final group = seq3(
+  char('('),
+  digit().plusString(),
+  char(')'),
+).flatten().labeled('group');
+final parser = [group, char('a')].toChoiceParser().labeled('root');
 diagnose(parser).parse('(12x)');
 ```
 
-Even though `parser.parse('(12x)')` fails at `1:1: "a" expected`, `diagnose()` outputs every expected continuation at the furthest position (`1:4`):
+Even though `parser.parse('(12x)')` fails at `1:1: "a" expected`, `diagnose()` outputs the expected token at the furthest position (`1:4`):
 
 ```text
-1:4: digit expected (LabelParser<dynamic>[root] > ChoiceParser<dynamic> > LabelParser<List<dynamic>>[group] > SequenceParser<dynamic> > PossessiveRepeatingParser<String>[1..*] > SingleCharacterParser[digit expected])
-1:4: ")" expected (LabelParser<dynamic>[root] > ChoiceParser<dynamic> > LabelParser<List<dynamic>>[group] > SequenceParser<dynamic> > SingleCharacterParser[")" expected])
+1:4: ")" expected (LabelParser<String>[root] > ChoiceParser<String> > LabelParser<String>[group] > FlattenParser > SequenceParser3<String, String, String> > SingleCharacterParser[")" expected])
 ```
 
 - **`DiagnosticFrame` fields**:
@@ -155,18 +158,19 @@ Default TSV output (`$count\t$successCount\t$failureCount\t${elapsed.inMicroseco
 import 'package:petitparser/debug.dart';
 import 'package:petitparser/petitparser.dart';
 
-final atom = word().plus().labeled('atom');
-final parser =
-    (char('a') & atom & char('!')) | (char('a') & atom & char('?'));
+final atom = word().plusString().labeled('atom');
+final parser = [
+  seq3(char('a'), atom, char('!')),
+  seq3(char('a'), atom, char('?')),
+].toChoiceParser();
 backtrack(parser).parse('a12?');
 ```
 
 Default TSV output (`$count\t$uniquePositions\t$duplicateCount\t$maxHits@$worstPosition\t$parser`):
 
 ```text
-6	3	3	2@1	SingleCharacterParser[letter or digit expected]
-2	1	1	2@1	LabelParser<List<String>>[atom]
-2	1	1	2@1	PossessiveRepeatingParser<String>[1..*]
+2	1	1	2@1	LabelParser<String>[atom]
+2	1	1	2@1	RepeatingCharacterParser[letter or digit expected, 1..*]
 ```
 
 - **`BacktrackFrame` fields**:
@@ -177,7 +181,7 @@ Default TSV output (`$count\t$uniquePositions\t$duplicateCount\t$maxHits@$worstP
   - `maxHits`: Highest activation count at a single offset.
   - `worstPosition`: Input offset with `maxHits` hits (helpful to inspect `input.locationAt(frame.worstPosition)` or surrounding source text).
 - **Behavior**: Emits only frames with `duplicateCount > 0`, sorted descending by `duplicateCount` and tie-broken by `maxHits` descending; resets counts on every `.parse()` call.
-- **Remediation**: Left-factor common prefixes (turn `(a & b) | (a & c)` into `a & (b | c)`), add lookahead guards, or reorder choice alternatives so failing branches fail earlier.
+- **Remediation**: Left-factor common prefixes (turn `[seq2(a, b), seq2(a, c)].toChoiceParser()` into `seq2(a, [b, c].toChoiceParser())`), add lookahead guards, or reorder choice alternatives so failing branches fail earlier.
 
 ### Progress Visualization (`progress`)
 
@@ -187,14 +191,14 @@ Default TSV output (`$count\t$uniquePositions\t$duplicateCount\t$maxHits@$worstP
 import 'package:petitparser/debug.dart';
 import 'package:petitparser/petitparser.dart';
 
-final parser = letter() & word().star();
+final parser = seq2(letter(), word().star());
 progress(parser).parse('f123');
 ```
 
 Output visualization:
 
 ```text
-* SequenceParser<dynamic>
+* SequenceParser2<String, List<String>>
 * SingleCharacterParser[letter expected]
 ** PossessiveRepeatingParser<String>[0..*]
 ** SingleCharacterParser[letter or digit expected]
