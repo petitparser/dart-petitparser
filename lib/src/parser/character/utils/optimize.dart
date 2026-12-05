@@ -7,7 +7,7 @@ import '../predicate/lookup.dart';
 import '../predicate/range.dart';
 import '../predicate/ranges.dart';
 
-/// Creates an optimized character from a string.
+// Creates an optimized character from a string.
 CharacterPredicate optimizedString(
   String string, {
   required bool unicode,
@@ -22,7 +22,7 @@ CharacterPredicate optimizedString(
   );
 }
 
-/// Creates an optimized predicate from a list of range predicates.
+// Creates an optimized predicate from a list of range predicates.
 CharacterPredicate optimizedRanges(
   Iterable<RangeCharPredicate> ranges, {
   required bool unicode,
@@ -84,8 +84,8 @@ CharacterPredicate optimizedRanges(
   }
 }
 
-/// Expands [ranges] to include lower- and upper-case variants of each code
-/// point.
+// Expands [ranges] to include lower- and upper-case variants of each code
+// point.
 Iterable<RangeCharPredicate> expandCaseRanges(
   Iterable<RangeCharPredicate> ranges, {
   required bool unicode,

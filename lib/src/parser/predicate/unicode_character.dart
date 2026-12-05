@@ -71,7 +71,7 @@ class UnicodeCharacterParser extends CharacterParser {
 /// Optimized version of [UnicodeCharacterParser] that parses any Unicode
 /// character (including possible surrogate pairs).
 class AnyUnicodeCharacterParser extends UnicodeCharacterParser {
-  /// Constructs a parser matching any Unicode code point.
+  // Constructs a parser matching any Unicode code point.
   @internal
   new internal(super.predicate, super.message)
     : assert(ConstantCharPredicate.any.isEqualTo(predicate)),

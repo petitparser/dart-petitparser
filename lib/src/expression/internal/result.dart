@@ -1,4 +1,4 @@
-/// Encapsulates a prefix operation.
+// Encapsulates a prefix operation.
 class ExpressionResultPrefix<V, O> {
   new(this.operator, this.callback);
 
@@ -8,7 +8,7 @@ class ExpressionResultPrefix<V, O> {
   V call(V value) => callback(operator, value);
 }
 
-/// Encapsulates a postfix operation.
+// Encapsulates a postfix operation.
 class ExpressionResultPostfix<V, O> {
   new(this.operator, this.callback);
 
@@ -18,7 +18,7 @@ class ExpressionResultPostfix<V, O> {
   V call(V value) => callback(value, operator);
 }
 
-/// Encapsulates an infix operation.
+// Encapsulates an infix operation.
 class ExpressionResultInfix<V, O> {
   new(this.operator, this.callback);
 

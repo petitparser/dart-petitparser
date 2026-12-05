@@ -5,7 +5,7 @@ import '../../core/parser.dart';
 import '../../core/result.dart';
 import '../../parser/utils/resolvable.dart';
 
-/// Internal implementation of a reference parser.
+// Internal implementation of a reference parser.
 @immutable
 class ReferenceParser<R> extends Parser<R> implements ResolvableParser<R> {
   new(this.function, this.arguments);

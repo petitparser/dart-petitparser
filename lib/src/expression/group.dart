@@ -7,7 +7,7 @@ import 'internal/result.dart';
 
 /// Models a group of operators of the same precedence.
 class ExpressionGroup<T> {
-  /// Constructs an [ExpressionGroup] associated with [ExpressionBuilder].
+  // Constructs an `ExpressionGroup` associated with `ExpressionBuilder`.
   @internal
   new(this._builder);
 

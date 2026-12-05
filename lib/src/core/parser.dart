@@ -161,11 +161,11 @@ abstract class Parser<R> {
   @mustCallSuper
   void replace(Parser source, Parser target) {}
 
-  /// Captures the generic parse result type [R].
-  ///
-  /// Passes this parser to [callback] with its generic result type [R] captured
-  /// as type parameter `S`. This makes it possible to wrap the parser without
-  /// losing type information.
+  // Captures the generic parse result type `R`.
+  //
+  // Passes this parser to `callback` with its generic result type `R` captured
+  // as type parameter `S`. This makes it possible to wrap the parser without
+  // losing type information.
   @internal
   @nonVirtual
   @preferInline

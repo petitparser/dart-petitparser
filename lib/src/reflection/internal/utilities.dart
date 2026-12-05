@@ -10,9 +10,9 @@ import '../../parser/repeater/repeating.dart';
 import '../../parser/repeater/separated.dart';
 import '../../parser/utils/sequential.dart';
 
-/// Returns `true`, if [parser] is directly nullable.
-///
-/// This means that the parser can succeed without involving any other parsers.
+// Returns `true`, if [parser] is directly nullable.
+//
+// This means that the parser can succeed without involving any other parsers.
 bool isNullable(Parser parser) =>
     parser is OptionalParser ||
     parser is EpsilonParser ||
@@ -21,22 +21,22 @@ bool isNullable(Parser parser) =>
     (parser is RepeatingParser && parser.min == 0) ||
     (parser is RepeatingCharacterParser && parser.min == 0);
 
-/// Returns `true`, if [parser] is a terminal or leaf parser.
-///
-/// This means it does not delegate to any other parser.
+// Returns `true`, if [parser] is a terminal or leaf parser.
+//
+// This means it does not delegate to any other parser.
 bool isTerminal(Parser parser) => parser.children.isEmpty;
 
-/// Returns `true`, if [parser] consumes its children in the declared
-/// sequence.
+// Returns `true`, if [parser] consumes its children in the declared
+// sequence.
 bool isSequence(Parser parser) =>
     parser is SequentialParser && parser.children.length > 1;
 
-/// A step in a sequential execution, where `optional` indicates the step may
-/// match zero times regardless of `parser`'s own nullability.
+// A step in a sequential execution, where `optional` indicates the step may
+// match zero times regardless of `parser`'s own nullability.
 typedef SequenceStep = ({Parser parser, bool optional});
 
-/// Returns the sequential execution steps of [parser] for first-set and
-/// cycle-set analysis, or `null` if [parser] is not sequential.
+// Returns the sequential execution steps of [parser] for first-set and
+// cycle-set analysis, or `null` if [parser] is not sequential.
 List<SequenceStep>? sequenceSteps(Parser parser) => switch (parser) {
   TrimmingParser(:final left, :final delegate, :final right) => [
     (parser: left, optional: true),
@@ -57,8 +57,8 @@ List<SequenceStep>? sequenceSteps(Parser parser) => switch (parser) {
   _ => null,
 };
 
-/// Returns the unrolled sequential steps of [parser] for follow-set analysis,
-/// or `null` if [parser]'s children inherit its follow-set directly.
+// Returns the unrolled sequential steps of [parser] for follow-set analysis,
+// or `null` if [parser]'s children inherit its follow-set directly.
 List<SequenceStep>? followSteps(Parser parser) => switch (parser) {
   TrimmingParser(:final left, :final delegate, :final right) => [
     (parser: left, optional: true),
@@ -84,9 +84,9 @@ List<SequenceStep>? followSteps(Parser parser) => switch (parser) {
   _ => null,
 };
 
-/// Adds all [elements] to [result].
-///
-/// Returns `true` if [result] was changed.
+// Adds all [elements] to [result].
+//
+// Returns `true` if [result] was changed.
 bool addAll<T>(Set<T> result, Iterable<T> elements) {
   var changed = false;
   for (final element in elements) {
@@ -95,9 +95,9 @@ bool addAll<T>(Set<T> result, Iterable<T> elements) {
   return changed;
 }
 
-/// Adds all non-nullable [elements] to [result].
-///
-/// Returns `true` if [result] was changed.
+// Adds all non-nullable [elements] to [result].
+//
+// Returns `true` if [result] was changed.
 bool addAllNonNullable(Set<Parser> result, Iterable<Parser> elements) {
   var changed = false;
   for (final element in elements) {
@@ -108,7 +108,7 @@ bool addAllNonNullable(Set<Parser> result, Iterable<Parser> elements) {
   return changed;
 }
 
-/// Tests if two sets of parsers are equal.
+// Tests if two sets of parsers are equal.
 bool isParserIterableEqual(Iterable<Parser> first, Iterable<Parser> second) {
   for (final one in first) {
     if (!second.any(one.isEqualTo)) {

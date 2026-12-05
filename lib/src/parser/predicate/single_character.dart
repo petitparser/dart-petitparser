@@ -46,7 +46,7 @@ class SingleCharacterParser extends CharacterParser {
 /// Optimized version of [SingleCharacterParser] that parses any 16-bit UTF-16
 /// character (including possible surrogate pairs).
 class AnySingleCharacterParser extends SingleCharacterParser {
-  /// Constructs a parser matching any UTF-16 code unit.
+  // Constructs a parser matching any UTF-16 code unit.
   @internal
   new internal(super.predicate, super.message)
     : assert(ConstantCharPredicate.any.isEqualTo(predicate)),

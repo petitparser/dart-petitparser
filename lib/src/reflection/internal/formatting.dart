@@ -1,4 +1,4 @@
-/// Generates a human readable list of strings.
+// Generates a human readable list of strings.
 String formatIterable<T>(Iterable<T> objects, {int? offset}) {
   final buffer = StringBuffer();
   for (var i = 0, it = objects.iterator; it.moveNext(); i++) {

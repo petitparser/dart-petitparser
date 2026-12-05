@@ -35,10 +35,10 @@ Parser<R> resolve<R>(Parser<R> parser) {
   return parser;
 }
 
-/// Dereferences and resolves a chain of [ResolvableParser] instances to their
-/// resolved counterpart.
-///
-/// Throws a [StateError] if there is a directly cyclic dependency on itself.
+// Dereferences and resolves a chain of `ResolvableParser` instances to their
+// resolved counterpart.
+//
+// Throws a `StateError` if there is a directly cyclic dependency on itself.
 Parser<R> _dereference<R>(Parser<R> parser, Map<Parser, Parser> mapping) {
   final references = <ResolvableParser<R>>{};
   while (parser is ResolvableParser<R>) {

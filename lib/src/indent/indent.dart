@@ -36,11 +36,11 @@ final class Indent {
   /// The error message to use when an indentation is expected.
   final String message;
 
-  /// Stack of indentations.
+  // Stack of indentations.
   @internal
   final List<String> stack = [];
 
-  /// Currently active indentation.
+  // Currently active indentation.
   @internal
   String current = '';
 

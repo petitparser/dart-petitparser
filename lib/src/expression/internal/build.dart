@@ -11,23 +11,23 @@ import '../group.dart';
 import 'result.dart';
 import 'utils.dart';
 
-/// Builds a stratified expression parser from `[wrappers, primitives]` up
-/// through each group's `prefix -> postfix -> right -> left -> optional` tiers.
-///
-/// Infix (`right` and `left`) groups with strictly lower prefix groups append
-/// an optional `seq2(operator, lowerPrefix).optional()` tail so asymmetric
-/// expressions like `-2 ^ 2 = -(2 ^ 2)` and `2 ^ -2 ^ 3 = 2 ^ (-(2 ^ 3))`
-/// parse without pushing lower prefixes down to the base choice, which would
-/// leak them onto the left-hand side of tighter operators and break strict
-/// stratification and overlapping-primitive compatibility.
-///
-/// Contiguous infix groups above the same lower prefix set share a temporary
-/// `SettableParser` placeholder resolved to strict (`.plus()`) prefix parsers
-/// in outer-to-inner group order. Finally, `_rewire` sets `loopback` and the
-/// temporary placeholders to detach any stale graph from prior `build()` calls,
-/// collects parent links via `allParser`, copies only dependent parsers via a
-/// backward BFS so repeated `build()` calls stay independent, and replaces all
-/// placeholders with their final targets, leaving zero `SettableParser` nodes.
+// Builds a stratified expression parser from `[wrappers, primitives]` up
+// through each group's `prefix -> postfix -> right -> left -> optional` tiers.
+//
+// Infix (`right` and `left`) groups with strictly lower prefix groups append
+// an optional `seq2(operator, lowerPrefix).optional()` tail so asymmetric
+// expressions like `-2 ^ 2 = -(2 ^ 2)` and `2 ^ -2 ^ 3 = 2 ^ (-(2 ^ 3))`
+// parse without pushing lower prefixes down to the base choice, which would
+// leak them onto the left-hand side of tighter operators and break strict
+// stratification and overlapping-primitive compatibility.
+//
+// Contiguous infix groups above the same lower prefix set share a temporary
+// `SettableParser` placeholder resolved to strict (`.plus()`) prefix parsers
+// in outer-to-inner group order. Finally, `_rewire` sets `loopback` and the
+// temporary placeholders to detach any stale graph from prior `build()` calls,
+// collects parent links via `allParser`, copies only dependent parsers via a
+// backward BFS so repeated `build()` calls stay independent, and replaces all
+// placeholders with their final targets, leaving zero `SettableParser` nodes.
 Parser<T> buildExpression<T>({
   required SettableParser<T> loopback,
   required List<Parser<T>> primitives,

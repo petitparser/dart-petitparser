@@ -89,6 +89,6 @@ class WhereParser<R> extends DelegateParser<R, R> {
 Failure _defaultFailure(Context context, Success<dynamic> success) =>
     context.failure('unexpected "${success.value}"');
 
-/// Creates a [FailureFactory] with a custom error [message].
+// Creates a `FailureFactory` with a custom error `message`.
 FailureFactory<R> _defaultFactory<R>(String message) =>
     (context, success) => context.failure(message);
