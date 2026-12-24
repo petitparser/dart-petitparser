@@ -4,7 +4,6 @@ import '../../parser/action/trim.dart';
 import '../../parser/character/predicate/char.dart';
 import '../../parser/character/utils/optimize.dart';
 import '../../parser/combinator/choice.dart';
-import '../../parser/combinator/delegate.dart';
 import '../../parser/combinator/optional.dart';
 import '../../parser/combinator/settable.dart';
 import '../../parser/combinator/skip.dart';
@@ -204,23 +203,31 @@ class PruneChoice extends OptimizeRule {
 }
 
 class RemoveDelegate extends OptimizeRule {
-  const new();
+  const new({this.preserveLabels = false});
+
+  /// Whether to keep [LabelParser] wrappers intact.
+  final bool preserveLabels;
 
   @override
   void run<R>(Analyzer analyzer, Parser<R> parser, ReplaceParser<R> replace) {
-    if (parser is DelegateParser<R, R> &&
-        (parser is SettableParser<R> || parser is LabelParser<R>)) {
-      final seen = <Parser<R>>{parser};
-      var target = parser.delegate;
-      while (target is DelegateParser<R, R> &&
-          (target is SettableParser<R> || target is LabelParser<R>) &&
-          seen.add(target)) {
-        target = target.delegate;
-      }
-      if (target != parser) {
-        replace(parser, target);
-      }
+    final first = _unwrap<R>(parser);
+    if (first == null) return;
+    var target = first;
+    final seen = <Parser<R>>{parser};
+    while (seen.add(target)) {
+      final next = _unwrap<R>(target);
+      if (next == null) break;
+      target = next;
     }
+    if (target != parser) {
+      replace(parser, target);
+    }
+  }
+
+  Parser<R>? _unwrap<R>(Parser parser) {
+    if (parser is SettableParser<R>) return parser.delegate;
+    if (!preserveLabels && parser is LabelParser<R>) return parser.delegate;
+    return null;
   }
 }
 

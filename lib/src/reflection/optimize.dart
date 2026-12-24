@@ -1,6 +1,7 @@
 import 'package:meta/meta.dart';
 
 import '../core/parser.dart';
+import '../parser/utils/labeled.dart';
 import 'analyzer.dart';
 import 'internal/optimize_rules.dart';
 
@@ -30,15 +31,33 @@ const allOptimizerRules = [
   SimplifyCombinators(),
 ];
 
+const _allOptimizerRulesPreservingLabels = [
+  CharacterRepeater(),
+  FlattenChoice(),
+  MergeCharacterChoice(),
+  MergeStringSequence(),
+  PruneChoice(),
+  RemoveDelegate(preserveLabels: true),
+  RemoveDuplicate(),
+  RemoveUnnecessaryFlatten(),
+  SimplifyCombinators(),
+];
+
 /// Returns an in-place optimized version of the parser.
+///
+/// When [preserveLabels] is `true`, labeled parser boundaries are kept intact
+/// during optimization.
 @useResult
 Parser<R> optimize<R>(
   Parser<R> parser, {
   ReplaceParser<dynamic>? callback,
   List<OptimizeRule>? rules,
+  bool preserveLabels = false,
 }) {
   const maxIterations = 100;
-  final selectedRules = rules ?? allOptimizerRules;
+  final selectedRules =
+      rules ??
+      (preserveLabels ? _allOptimizerRulesPreservingLabels : allOptimizerRules);
   var current = parser;
   for (var iteration = 0; iteration < maxIterations; iteration++) {
     final analyzer = Analyzer(current);
@@ -49,6 +68,11 @@ Parser<R> optimize<R>(
           var replaced = false;
           rule.run<P>(analyzer, node, (a, b) {
             if (a != b) {
+              if (preserveLabels &&
+                  a is LabeledParser<P> &&
+                  (b is! LabeledParser<P> || b.label != a.label)) {
+                return;
+              }
               if (callback != null) callback(a, b);
               replacements[a] = b;
               if (a == node) replaced = true;

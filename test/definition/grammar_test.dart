@@ -2,6 +2,7 @@
 
 import 'package:checks/checks.dart';
 import 'package:petitparser/petitparser.dart';
+import 'package:petitparser/src/definition/internal/label.dart';
 import 'package:test/scaffolding.dart';
 
 import '../utils/checks.dart';
@@ -181,6 +182,15 @@ class ExpressionGrammarDefinition extends GrammarDefinition {
   }
 }
 
+class _PrivateRuleGrammarDefinition extends GrammarDefinition<String> {
+  @override
+  Parser<String> start() => ref0(_item);
+
+  Parser<String> _item() => ref1(token, digit().plusString());
+
+  Parser<String> token(Parser<String> parser) => parser.trim();
+}
+
 void main() {
   final grammarDefinition = ListGrammarDefinition();
   final parserDefinition = ListParserDefinition();
@@ -336,5 +346,59 @@ void main() {
     check(parser).parse('1 ^ 2 ^ 3').isSuccess.isAtEnd;
     check(parser).parse('1 + (2 * 3)').isSuccess.isAtEnd;
     check(parser).parse('(1 + 2) * 3').isSuccess.isAtEnd;
+  });
+  group('labeled and wrap', () {
+    final supportsNames =
+        defaultReferenceLabel(
+          ref0(tokenDefinition.start) as ResolvableParser<dynamic>,
+        ) !=
+        null;
+    test('build and buildFrom forward wrap callback', () {
+      final count = <String>[];
+      final parser = tokenDefinition.build(
+        wrap: <T>(source, target) {
+          final label = 'n${count.length}';
+          count.add(label);
+          return target.captureResultGeneric(<S>(p) => p.labeled(label))
+              as Parser<T>;
+        },
+      );
+      check(parser).isA<LabelParser<dynamic>>();
+      check(count).isNotEmpty;
+      check(parser).parse('1, 2').isSuccess.isAtEnd;
+
+      final sub = tokenDefinition.buildFrom(
+        ref0(tokenDefinition.element),
+        wrap: <T>(source, target) =>
+            target.captureResultGeneric(<S>(p) => p.labeled('sub'))
+                as Parser<T>,
+      );
+      check(sub)
+          .isA<LabelParser<dynamic>>()
+          .has('label', (p) => p.label)
+          .equals('sub');
+    });
+    test(
+      'build(labeled: true) labels public, private, and parameterized rules',
+      () {
+        final def = _PrivateRuleGrammarDefinition();
+        final parser = def.build(labeled: true);
+        check(parser)
+            .isA<LabelParser<String>>()
+            .has('label', (p) => p.label)
+            .equals('start');
+        final item = parser.children.single;
+        check(item)
+            .isA<LabelParser<String>>()
+            .has('label', (p) => p.label)
+            .equals('_item');
+        check(item.children.single)
+            .isA<LabelParser<String>>()
+            .has('label', (p) => p.label)
+            .startsWith('token(');
+        check(parser).parse(' 42 ').isSuccess.value.equals('42');
+      },
+      skip: !supportsNames,
+    );
   });
 }

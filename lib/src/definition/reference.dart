@@ -49,14 +49,14 @@ Parser<R> ref<R>(
 /// [ref1], [ref2], [ref3], ... instead.
 @useResult
 Parser<R> ref0<R>(Parser<R> Function() function) =>
-    ReferenceParser<R>(function, const [], function);
+    ReferenceParser<R>(function, const [], resolver: function);
 
 /// Creates a [Parser] from a [function] reference with 1 argument.
 ///
 /// See [ref0] for a detailed description.
 @useResult
 Parser<R> ref1<R, A1>(Parser<R> Function(A1) function, A1 arg1) =>
-    ReferenceParser<R>(function, [arg1], () => function(arg1));
+    ReferenceParser<R>(function, [arg1], resolver: () => function(arg1));
 
 /// Creates a [Parser] from a [function] reference with 2 arguments.
 ///
@@ -66,7 +66,10 @@ Parser<R> ref2<R, A1, A2>(
   Parser<R> Function(A1, A2) function,
   A1 arg1,
   A2 arg2,
-) => ReferenceParser<R>(function, [arg1, arg2], () => function(arg1, arg2));
+) => ReferenceParser<R>(function, [
+  arg1,
+  arg2,
+], resolver: () => function(arg1, arg2));
 
 /// Creates a [Parser] from a [function] reference with 3 arguments.
 ///
@@ -81,7 +84,7 @@ Parser<R> ref3<R, A1, A2, A3>(
   arg1,
   arg2,
   arg3,
-], () => function(arg1, arg2, arg3));
+], resolver: () => function(arg1, arg2, arg3));
 
 /// Creates a [Parser] from a [function] reference with 4 arguments.
 ///
@@ -98,7 +101,7 @@ Parser<R> ref4<R, A1, A2, A3, A4>(
   arg2,
   arg3,
   arg4,
-], () => function(arg1, arg2, arg3, arg4));
+], resolver: () => function(arg1, arg2, arg3, arg4));
 
 /// Creates a [Parser] from a [function] reference with 5 arguments.
 ///
@@ -117,7 +120,7 @@ Parser<R> ref5<R, A1, A2, A3, A4, A5>(
   arg3,
   arg4,
   arg5,
-], () => function(arg1, arg2, arg3, arg4, arg5));
+], resolver: () => function(arg1, arg2, arg3, arg4, arg5));
 
 /// Creates a [Parser] from a [function] reference with 6 arguments.
 ///
@@ -138,7 +141,7 @@ Parser<R> ref6<R, A1, A2, A3, A4, A5, A6>(
   arg4,
   arg5,
   arg6,
-], () => function(arg1, arg2, arg3, arg4, arg5, arg6));
+], resolver: () => function(arg1, arg2, arg3, arg4, arg5, arg6));
 
 /// Creates a [Parser] from a [function] reference with 7 arguments.
 ///
@@ -161,7 +164,7 @@ Parser<R> ref7<R, A1, A2, A3, A4, A5, A6, A7>(
   arg5,
   arg6,
   arg7,
-], () => function(arg1, arg2, arg3, arg4, arg5, arg6, arg7));
+], resolver: () => function(arg1, arg2, arg3, arg4, arg5, arg6, arg7));
 
 /// Creates a [Parser] from a [function] reference with 8 arguments.
 ///
@@ -186,7 +189,7 @@ Parser<R> ref8<R, A1, A2, A3, A4, A5, A6, A7, A8>(
   arg6,
   arg7,
   arg8,
-], () => function(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8));
+], resolver: () => function(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8));
 
 /// Creates a [Parser] from a [function] reference with 9 arguments.
 ///
@@ -203,14 +206,9 @@ Parser<R> ref9<R, A1, A2, A3, A4, A5, A6, A7, A8, A9>(
   A7 arg7,
   A8 arg8,
   A9 arg9,
-) => ReferenceParser<R>(function, [
-  arg1,
-  arg2,
-  arg3,
-  arg4,
-  arg5,
-  arg6,
-  arg7,
-  arg8,
-  arg9,
-], () => function(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9));
+) => ReferenceParser<R>(
+  function,
+  [arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9],
+  resolver: () =>
+      function(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9),
+);

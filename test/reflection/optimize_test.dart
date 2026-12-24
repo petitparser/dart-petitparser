@@ -322,6 +322,26 @@ void main() {
         final result = optimize(parser, rules: rules);
         check<Parser>(result).identicalTo(parser.children[0]);
       });
+      test('preserveLabels keeps labels and still removes settables', () {
+        const keepLabels = [
+          optimize_rules.RemoveDelegate(preserveLabels: true),
+        ];
+        final labeled = char('a').labeled('hello');
+        check(optimize(labeled, rules: keepLabels)).identicalTo(labeled);
+
+        final wrapped = labeled.settable();
+        check(optimize(wrapped, rules: keepLabels)).identicalTo(labeled);
+
+        final loop = undefined<Object?>();
+        loop.set(loop);
+        check(optimize(loop, rules: keepLabels)).identicalTo(loop);
+
+        final a = undefined<Object?>();
+        final b = undefined<Object?>();
+        a.set(b);
+        b.set(a);
+        check(optimize(a, rules: keepLabels)).identicalTo(a);
+      });
       test('with repeated settable', () {
         final parser = char('a').settable().settable();
         final result = optimize(parser, rules: rules);
@@ -450,6 +470,33 @@ void main() {
           ..has('min', (p) => p.min).equals(1)
           ..has('message', (p) => p.message).equals('abc');
         check(result).parse('cba').isSuccess.value.equals('cba');
+      });
+      test('preserveLabels keeps labels while optimizing inner graphs', () {
+        final innerA = [char('a'), char('b')].toChoiceParser().labeled('ab');
+        final innerB = [char('c'), char('d')].toChoiceParser().labeled('cd');
+        final root = seq3(
+          innerA.settable(),
+          innerB,
+          [char('a'), char('b')].toChoiceParser().labeled('ab'),
+        );
+        final result = optimize(root, preserveLabels: true);
+        check(result.children[0]).isA<LabelParser<String>>()
+          ..has('label', (p) => p.label).equals('ab')
+          ..has('delegate', (p) => p.delegate).isA<SingleCharacterParser>();
+        check(result.children[1]).isA<LabelParser<String>>()
+          ..has('label', (p) => p.label).equals('cd')
+          ..has('delegate', (p) => p.delegate).isA<SingleCharacterParser>();
+        check(result.children[2]).identicalTo(result.children[0]);
+
+        final explicitRules = optimize(
+          char('a').labeled('keep'),
+          rules: allOptimizerRules,
+          preserveLabels: true,
+        );
+        check(explicitRules)
+            .isA<LabelParser<String>>()
+            .has('label', (p) => p.label)
+            .equals('keep');
       });
     });
   });

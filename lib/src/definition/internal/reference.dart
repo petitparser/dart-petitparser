@@ -10,7 +10,7 @@ import '../../parser/utils/resolvable.dart';
 @immutable
 final class ReferenceParser<R> extends Parser<R>
     implements ResolvableParser<R> {
-  new(this.function, this.arguments, [this._resolver]);
+  new(this.function, this.arguments, {this._resolver});
 
   final Function function;
   final List<Object?> arguments;
