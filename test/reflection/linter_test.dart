@@ -62,6 +62,8 @@ void main() {
         ..title.equals('Fake Rule')
         ..parser.isDeepEqualTo(input)
         ..description.equals('Described')
+        ..related.isEmpty
+        ..indexes.isEmpty
         ..stringRepresentation.isCustomToString(
           name: 'LinterIssue',
           rest: [
@@ -71,6 +73,25 @@ void main() {
         ),
     ]);
     check(called).deepEquals(results);
+  });
+  test('issue with explicit related parsers and indexes', () {
+    final child0 = char('a');
+    final child1 = char('b');
+    final choice = [child0, child1].toChoiceParser();
+    const rule = linter_rules.RepeatedChoice();
+    final issue = LinterIssue(
+      rule,
+      choice,
+      'Custom description',
+      related: [child0, child1],
+      indexes: const [0, 1],
+    );
+    check(issue)
+      ..rule.equals(rule)
+      ..parser.identicalTo(choice)
+      ..description.equals('Custom description')
+      ..related.deepEquals([child0, child1])
+      ..indexes.deepEquals([0, 1]);
   });
   group('rules', () {
     group('character repetition', () {
@@ -82,7 +103,12 @@ void main() {
           .it()
             ..parser.isDeepEqualTo(parser)
             ..type.equals(LinterType.warning)
-            ..title.equals('Character repeater'),
+            ..title.equals('Character repeater')
+            ..related.deepEquals([
+              parser.children[0],
+              parser.children[0].children[0],
+            ])
+            ..indexes.isEmpty,
         ]);
       });
       test('with any parser', () {
@@ -92,7 +118,12 @@ void main() {
           .it()
             ..parser.isDeepEqualTo(parser)
             ..type.equals(LinterType.warning)
-            ..title.equals('Character repeater'),
+            ..title.equals('Character repeater')
+            ..related.deepEquals([
+              parser.children[0],
+              parser.children[0].children[0],
+            ])
+            ..indexes.isEmpty,
         ]);
       });
       test('without issue', () {
@@ -108,9 +139,26 @@ void main() {
         final results = linter(parser, rules: rules);
         check(results).matchesInOrder([
           .it()
-            ..parser.isDeepEqualTo(parser.children[0])
+            ..parser.identicalTo(parser.children[0])
             ..type.equals(LinterType.info)
-            ..title.equals('Duplicate parser'),
+            ..title.equals('Duplicate parser')
+            ..related.matchesInOrder([.it()..identicalTo(parser.children[1])])
+            ..indexes.isEmpty,
+        ]);
+      });
+      test('with three duplicates', () {
+        final parser = seq3(digit(), digit(), digit());
+        final results = linter(parser, rules: rules);
+        check(results).matchesInOrder([
+          .it()
+            ..parser.identicalTo(parser.children[0])
+            ..type.equals(LinterType.info)
+            ..title.equals('Duplicate parser')
+            ..related.matchesInOrder([
+              .it()..identicalTo(parser.children[1]),
+              .it()..identicalTo(parser.children[2]),
+            ])
+            ..indexes.isEmpty,
         ]);
       });
       test('without issue', () {
@@ -128,7 +176,9 @@ void main() {
           .it()
             ..parser.isDeepEqualTo(parser.children[0])
             ..type.equals(LinterType.error)
-            ..title.equals('Left recursion'),
+            ..title.equals('Left recursion')
+            ..related.matchesInOrder([.it()..identicalTo(parser.children[0])])
+            ..indexes.isEmpty,
         ]);
       });
       test('without issue', () {
@@ -150,8 +200,11 @@ void main() {
           .it()
             ..parser.isDeepEqualTo(parser)
             ..type.equals(LinterType.info)
-            ..title.equals('Nested choice'),
+            ..title.equals('Nested choice')
+            ..related.matchesInOrder([.it()..identicalTo(parser.children[1])])
+            ..indexes.deepEquals([1]),
         ]);
+        _checkChoiceIndexesInvariant(results.single);
       });
       test('with issue at end', () {
         final parser = [
@@ -163,8 +216,11 @@ void main() {
           .it()
             ..parser.isDeepEqualTo(parser)
             ..type.equals(LinterType.info)
-            ..title.equals('Nested choice'),
+            ..title.equals('Nested choice')
+            ..related.matchesInOrder([.it()..identicalTo(parser.children[1])])
+            ..indexes.deepEquals([1]),
         ]);
+        _checkChoiceIndexesInvariant(results.single);
       });
       test('without issue', () {
         final parser = [
@@ -184,7 +240,9 @@ void main() {
           .it()
             ..parser.isDeepEqualTo(parser)
             ..type.equals(LinterType.warning)
-            ..title.equals('Nullable limit'),
+            ..title.equals('Nullable limit')
+            ..related.matchesInOrder([.it()..identicalTo(parser.children[1])])
+            ..indexes.isEmpty,
         ]);
       });
       test('without issue', () {
@@ -200,7 +258,9 @@ void main() {
           .it()
             ..parser.isDeepEqualTo(parser)
             ..type.equals(LinterType.warning)
-            ..title.equals('Nullable lookahead'),
+            ..title.equals('Nullable lookahead')
+            ..related.matchesInOrder([.it()..identicalTo(parser.children[0])])
+            ..indexes.isEmpty,
         ]);
       });
       test('with issue (not)', () {
@@ -209,7 +269,9 @@ void main() {
           .it()
             ..parser.isDeepEqualTo(parser)
             ..type.equals(LinterType.warning)
-            ..title.equals('Nullable lookahead'),
+            ..title.equals('Nullable lookahead')
+            ..related.matchesInOrder([.it()..identicalTo(parser.children[0])])
+            ..indexes.isEmpty,
         ]);
       });
       test('without issue', () {
@@ -226,7 +288,11 @@ void main() {
           .it()
             ..parser.isDeepEqualTo(parser.children[0])
             ..type.equals(LinterType.error)
-            ..title.equals('Nullable repeater'),
+            ..title.equals('Nullable repeater')
+            ..related.matchesInOrder([
+              .it()..identicalTo(parser.children[0].children[0]),
+            ])
+            ..indexes.isEmpty,
         ]);
       });
       test('without issue', () {
@@ -235,19 +301,49 @@ void main() {
         check(results).isEmpty;
       });
       test('trimming with nullable trimmer triggers issue', () {
-        final leftParser = char('a').trim(epsilon(), char(' '));
+        final leftTrimmer = epsilon();
+        final leftParser = char('a').trim(leftTrimmer, char(' '));
         check(linter(leftParser, rules: rules)).matchesInOrder([
           .it()
             ..parser.isDeepEqualTo(leftParser)
             ..type.equals(LinterType.error)
-            ..title.equals('Nullable repeater'),
+            ..title.equals('Nullable repeater')
+            ..related.matchesInOrder([.it()..identicalTo(leftTrimmer)])
+            ..indexes.isEmpty,
         ]);
-        final rightParser = char('a').trim(char(' '), epsilon());
+        final rightTrimmer = epsilon();
+        final rightParser = char('a').trim(char(' '), rightTrimmer);
         check(linter(rightParser, rules: rules)).matchesInOrder([
           .it()
             ..parser.isDeepEqualTo(rightParser)
             ..type.equals(LinterType.error)
-            ..title.equals('Nullable repeater'),
+            ..title.equals('Nullable repeater')
+            ..related.matchesInOrder([.it()..identicalTo(rightTrimmer)])
+            ..indexes.isEmpty,
+        ]);
+        final shared = epsilon();
+        final sharedTrimmer = char('a').trim(shared);
+        check(linter(sharedTrimmer, rules: rules)).matchesInOrder([
+          .it()
+            ..parser.identicalTo(sharedTrimmer)
+            ..type.equals(LinterType.error)
+            ..title.equals('Nullable repeater')
+            ..related.matchesInOrder([.it()..identicalTo(shared)])
+            ..indexes.isEmpty,
+        ]);
+        final distinctLeft = epsilon();
+        final distinctRight = epsilon();
+        final distinctTrimmers = char('a').trim(distinctLeft, distinctRight);
+        check(linter(distinctTrimmers, rules: rules)).matchesInOrder([
+          .it()
+            ..parser.identicalTo(distinctTrimmers)
+            ..type.equals(LinterType.error)
+            ..title.equals('Nullable repeater')
+            ..related.matchesInOrder([
+              .it()..identicalTo(distinctLeft),
+              .it()..identicalTo(distinctRight),
+            ])
+            ..indexes.isEmpty,
         ]);
       });
     });
@@ -265,8 +361,14 @@ void main() {
           .it()
             ..parser.isDeepEqualTo(parser)
             ..type.equals(LinterType.info)
-            ..title.equals('Overlapping choice'),
+            ..title.equals('Overlapping choice')
+            ..related.matchesInOrder([
+              .it()..identicalTo(parser.children[1]),
+              .it()..identicalTo(parser.children[2]),
+            ])
+            ..indexes.deepEquals([1, 2]),
         ]);
+        _checkChoiceIndexesInvariant(results.single);
       });
       test('without issue', () {
         final parser = [char('1'), char('2'), char('3')].toChoiceParser();
@@ -297,8 +399,14 @@ void main() {
           .it()
             ..parser.isDeepEqualTo(parser)
             ..type.equals(LinterType.warning)
-            ..title.equals('Repeated choice'),
+            ..title.equals('Repeated choice')
+            ..related.matchesInOrder([
+              .it()..identicalTo(parser.children[1]),
+              .it()..identicalTo(parser.children[3]),
+            ])
+            ..indexes.deepEquals([1, 3]),
         ]);
+        _checkChoiceIndexesInvariant(results.single);
       });
       test('without issue', () {
         final parser = [
@@ -315,12 +423,19 @@ void main() {
       const rules = [linter_rules.ShadowedChoice()];
       test('string prefix', () {
         final parser = [char('<'), string('<=')].toChoiceParser();
-        check(linter(parser, rules: rules)).matchesInOrder([
+        final results = linter(parser, rules: rules);
+        check(results).matchesInOrder([
           .it()
             ..parser.isDeepEqualTo(parser)
             ..type.equals(LinterType.warning)
-            ..title.equals('Shadowed choice'),
+            ..title.equals('Shadowed choice')
+            ..related.matchesInOrder([
+              .it()..identicalTo(parser.children[0]),
+              .it()..identicalTo(parser.children[1]),
+            ])
+            ..indexes.deepEquals([0, 1]),
         ]);
+        _checkChoiceIndexesInvariant(results.single);
         final multi = [string('if'), string('ifdef')].toChoiceParser();
         check(linter(multi, rules: rules)).length.equals(1);
       });
@@ -411,7 +526,9 @@ void main() {
           .it()
             ..parser.isDeepEqualTo(parser)
             ..type.equals(LinterType.warning)
-            ..title.equals('Unnecessary flatten'),
+            ..title.equals('Unnecessary flatten')
+            ..related.matchesInOrder([.it()..identicalTo(parser.children[0])])
+            ..indexes.isEmpty,
         ]);
       });
       test('without issue', () {
@@ -429,7 +546,9 @@ void main() {
           .it()
             ..parser.isDeepEqualTo(parser)
             ..type.equals(LinterType.warning)
-            ..title.equals('Unnecessary resolvable'),
+            ..title.equals('Unnecessary resolvable')
+            ..related.isEmpty
+            ..indexes.isEmpty,
         ]);
       });
       test('without issue', () {
@@ -442,12 +561,36 @@ void main() {
       const rules = [linter_rules.UnmergedCharacterChoice()];
       test('with issue', () {
         final parser = [letter(), char('_')].toChoiceParser();
-        check(linter(parser, rules: rules)).matchesInOrder([
+        final results = linter(parser, rules: rules);
+        check(results).matchesInOrder([
           .it()
             ..parser.isDeepEqualTo(parser)
             ..type.equals(LinterType.info)
-            ..title.equals('Unmerged character choice'),
+            ..title.equals('Unmerged character choice')
+            ..related.matchesInOrder([
+              .it()..identicalTo(parser.children[0]),
+              .it()..identicalTo(parser.children[1]),
+            ])
+            ..indexes.deepEquals([0, 1]),
         ]);
+        _checkChoiceIndexesInvariant(results.single);
+      });
+      test('with three-branch run', () {
+        final parser = [letter(), digit(), char('_')].toChoiceParser();
+        final results = linter(parser, rules: rules);
+        check(results).matchesInOrder([
+          .it()
+            ..parser.identicalTo(parser)
+            ..type.equals(LinterType.info)
+            ..title.equals('Unmerged character choice')
+            ..related.matchesInOrder([
+              .it()..identicalTo(parser.children[0]),
+              .it()..identicalTo(parser.children[1]),
+              .it()..identicalTo(parser.children[2]),
+            ])
+            ..indexes.deepEquals([0, 1, 2]),
+        ]);
+        _checkChoiceIndexesInvariant(results.single);
       });
       test('without issue', () {
         final separated = [letter(), string('__'), digit()].toChoiceParser();
@@ -463,7 +606,9 @@ void main() {
           .it()
             ..parser.isDeepEqualTo(parser)
             ..type.equals(LinterType.info)
-            ..title.equals('Unoptimized flatten'),
+            ..title.equals('Unoptimized flatten')
+            ..related.isEmpty
+            ..indexes.isEmpty,
         ]);
       });
       test('without issue', () {
@@ -486,8 +631,36 @@ void main() {
           .it()
             ..parser.isDeepEqualTo(parser)
             ..type.equals(LinterType.warning)
-            ..title.equals('Unreachable choice'),
+            ..title.equals('Unreachable choice')
+            ..related.matchesInOrder([
+              .it()..identicalTo(parser.children[2]),
+              .it()..identicalTo(parser.children[3]),
+            ])
+            ..indexes.deepEquals([2, 3]),
         ]);
+        _checkChoiceIndexesInvariant(results.single);
+      });
+      test('with multiple trailing unreachable branches', () {
+        final parser = [
+          char('1'),
+          epsilon(),
+          char('2'),
+          char('3'),
+        ].toChoiceParser();
+        final results = linter(parser, rules: rules);
+        check(results).matchesInOrder([
+          .it()
+            ..parser.identicalTo(parser)
+            ..type.equals(LinterType.warning)
+            ..title.equals('Unreachable choice')
+            ..related.matchesInOrder([
+              .it()..identicalTo(parser.children[1]),
+              .it()..identicalTo(parser.children[2]),
+              .it()..identicalTo(parser.children[3]),
+            ])
+            ..indexes.deepEquals([1, 2, 3]),
+        ]);
+        _checkChoiceIndexesInvariant(results.single);
       });
       test('without issue', () {
         final parser = [char('1'), char('2'), char('3')].toChoiceParser();
@@ -503,7 +676,9 @@ void main() {
           .it()
             ..parser.isDeepEqualTo(parser)
             ..type.equals(LinterType.warning)
-            ..title.equals('Unreachable optional'),
+            ..title.equals('Unreachable optional')
+            ..related.matchesInOrder([.it()..identicalTo(parser.children[0])])
+            ..indexes.isEmpty,
         ]);
       });
       test('without issue', () {
@@ -519,7 +694,9 @@ void main() {
           .it()
             ..parser.isDeepEqualTo(parser)
             ..type.equals(LinterType.error)
-            ..title.equals('Unresolved settable'),
+            ..title.equals('Unresolved settable')
+            ..related.isEmpty
+            ..indexes.isEmpty,
         ]);
       });
       test('without issue', () {
@@ -531,13 +708,16 @@ void main() {
     group('unused result', () {
       const rules = [linter_rules.UnusedResult()];
       test('with issue', () {
-        final parser = digit().map(int.parse).star().flatten();
+        final mapped = digit().map(int.parse);
+        final parser = mapped.star().flatten();
         final results = linter(parser, rules: rules);
         check(results).matchesInOrder([
           .it()
             ..parser.isDeepEqualTo(parser)
             ..type.equals(LinterType.info)
-            ..title.equals('Unused result'),
+            ..title.equals('Unused result')
+            ..related.matchesInOrder([.it()..identicalTo(mapped)])
+            ..indexes.isEmpty,
         ]);
       });
       test('without issue', () {
@@ -604,4 +784,12 @@ void main() {
       ).matchesInOrder([.it()..title.equals('Unreachable choice')]);
     });
   });
+}
+
+void _checkChoiceIndexesInvariant(LinterIssue issue) {
+  check(issue.indexes.length).equals(issue.related.length);
+  for (var k = 0; k < issue.indexes.length; k++) {
+    check(issue.parser.children[issue.indexes[k]])
+        .identicalTo(issue.related[k]);
+  }
 }

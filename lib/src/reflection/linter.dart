@@ -32,7 +32,13 @@ abstract class LinterRule {
 @immutable
 final class LinterIssue {
   /// Constructs a new linter issue.
-  const new(this.rule, this.parser, this.description);
+  const new(
+    this.rule,
+    this.parser,
+    this.description, {
+    this.related = const [],
+    this.indexes = const [],
+  });
 
   /// Rule that identified the issue.
   final LinterRule rule;
@@ -48,6 +54,20 @@ final class LinterIssue {
 
   /// Detailed explanation of the issue.
   final String description;
+
+  /// Secondary parser nodes directly involved in this issue.
+  ///
+  /// For example: cycle members for `LeftRecursion`, other structurally equal
+  /// instances for `DuplicateParser`, conflicting branches for choice rules,
+  /// or discarded inner action parsers for `UnusedResult`.
+  final List<Parser> related;
+
+  /// Zero-based child indexes within [parser] involved in this issue.
+  ///
+  /// When non-empty on a multi-child parser diagnostic, entries correspond
+  /// positionally to [related] such that
+  /// `identical(parser.children[indexes[k]], related[k])`.
+  final List<int> indexes;
 
   @override
   String toString() =>

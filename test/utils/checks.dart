@@ -215,6 +215,8 @@ extension LinterIssueChecks on Subject<LinterIssue> {
   Subject<Parser> get parser => has('parser', (issue) => issue.parser);
   Subject<String> get description =>
       has('description', (issue) => issue.description);
+  Subject<List<Parser>> get related => has('related', (issue) => issue.related);
+  Subject<List<int>> get indexes => has('indexes', (issue) => issue.indexes);
 }
 
 /// Extensions on [SeparatedList].

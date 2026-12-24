@@ -54,6 +54,7 @@ class CharacterRepeater extends LinterRule {
               'using `starString`, `plusString`, `timesString`, or '
               '`repeatString` that directly returns the underlying String '
               'instead of an intermediate List.',
+              related: List.unmodifiable([repeating, character]),
             ),
           );
         }
@@ -67,22 +68,21 @@ class DuplicateParser extends LinterRule {
 
   @override
   void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
-    var count = 0;
-    Parser? first;
+    final duplicates = <Parser>[];
     for (final each in analyzer.parsers) {
       if (parser.isEqualTo(each)) {
-        first ??= each;
-        count++;
+        duplicates.add(each);
       }
     }
-    if (count > 1 && first == parser) {
+    if (duplicates.length > 1 && duplicates.first == parser) {
       callback(
         LinterIssue(
           this,
           parser,
-          '$count instances of the same parser exist in this '
+          '${duplicates.length} instances of the same parser exist in this '
           'grammar. If possible, reuse the same parser instances to reduce '
           'memory footprint and increase performance.',
+          related: List.unmodifiable(duplicates.sublist(1)),
         ),
       );
     }
@@ -94,15 +94,17 @@ class LeftRecursion extends LinterRule {
 
   @override
   void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
-    if (analyzer.cycleSet(parser).isNotEmpty) {
+    final cycle = analyzer.cycleSet(parser);
+    if (cycle.isNotEmpty) {
       callback(
         LinterIssue(
           this,
           parser,
           'The parsers directly or indirectly refers to itself without '
           'consuming input:\n'
-          '${formatIterable(analyzer.cycleSet(parser), offset: 1)}\n'
+          '${formatIterable(cycle, offset: 1)}\n'
           'This causes an infinite loop when parsing.',
+          related: List.unmodifiable(cycle),
         ),
       );
     }
@@ -125,6 +127,8 @@ class NestedChoice extends LinterRule {
               'The choice at index $i is another choice ($child) that adds '
               'unnecessary overhead that can be avoided by flattening it into '
               'the parent.',
+              related: List.unmodifiable([child]),
+              indexes: List.unmodifiable([i]),
             ),
           );
         }
@@ -146,6 +150,7 @@ class NullableLimit extends LinterRule {
           parser,
           'A limited repeating parser with a nullable limit ($limit) matches '
           'the limit immediately without consuming elements.',
+          related: List.unmodifiable([limit]),
         ),
       );
     }
@@ -165,6 +170,7 @@ class NullableLookahead extends LinterRule {
           parser,
           'A positive lookahead delegating to a nullable parser ($delegate) '
           'always succeeds.',
+          related: List.unmodifiable([delegate]),
         ),
       );
     } else if (parser case NotParser(:final delegate)
@@ -175,6 +181,7 @@ class NullableLookahead extends LinterRule {
           parser,
           'A negative lookahead delegating to a nullable parser ($delegate) '
           'always fails.',
+          related: List.unmodifiable([delegate]),
         ),
       );
     }
@@ -198,19 +205,27 @@ class NullableRepeater extends LinterRule {
           parser,
           'A repeater that delegates to a nullable parser causes an infinite '
           'loop when parsing.',
+          related: List.unmodifiable([parser.delegate]),
         ),
       );
-    } else if (parser is TrimmingParser &&
-        (analyzer.isNullable(parser.left) ||
-            analyzer.isNullable(parser.right))) {
-      callback(
-        LinterIssue(
-          this,
-          parser,
-          'A trimming parser with a nullable trimmer causes an infinite '
-          'loop when parsing.',
-        ),
-      );
+    } else if (parser is TrimmingParser) {
+      final leftNullable = analyzer.isNullable(parser.left);
+      final rightNullable = analyzer.isNullable(parser.right);
+      if (leftNullable || rightNullable) {
+        callback(
+          LinterIssue(
+            this,
+            parser,
+            'A trimming parser with a nullable trimmer causes an infinite '
+            'loop when parsing.',
+            related: List.unmodifiable([
+              if (leftNullable) parser.left,
+              if (rightNullable && !identical(parser.left, parser.right))
+                parser.right,
+            ]),
+          ),
+        );
+      }
     }
   }
 }
@@ -234,6 +249,8 @@ class OverlappingChoice extends LinterRule {
                 'which can be an indication of an inefficient grammar:\n'
                 '${formatIterable(firstI)}\n'
                 'If possible, try extracting common prefixes from choices.',
+                related: List.unmodifiable([children[i], children[j]]),
+                indexes: List.unmodifiable([i, j]),
               ),
             );
           }
@@ -261,6 +278,8 @@ class RepeatedChoice extends LinterRule {
                 ' $j: ${children[j]}\n'
                 'The second choice can never succeed and can therefore be '
                 'removed.',
+                related: List.unmodifiable([children[i], children[j]]),
+                indexes: List.unmodifiable([i, j]),
               ),
             );
           }
@@ -290,6 +309,8 @@ class ShadowedChoice extends LinterRule {
                 'The choice at index $i ($first) shadows index $j ($second), '
                 'so the later choice can never match. Reorder the more '
                 'specific choice first.',
+                related: List.unmodifiable([first, second]),
+                indexes: List.unmodifiable([i, j]),
               ),
             );
           }
@@ -361,6 +382,7 @@ class UnnecessaryFlatten extends LinterRule {
             'A flatten parser delegating to a parser ($delegate) that is '
             'returning the accepted input string adds unnecessary overhead and '
             'can be removed.',
+            related: List.unmodifiable([delegate]),
           ),
         );
       }
@@ -414,6 +436,8 @@ class UnmergedCharacterChoice extends LinterRule {
                 'The adjacent character choices from index $start to ${i - 1} '
                 'can be combined into a single character predicate or merged '
                 'with `optimize()`.',
+                related: List.unmodifiable(children.sublist(start, i)),
+                indexes: List.unmodifiable([for (var k = start; k < i; k++) k]),
               ),
             );
           }
@@ -461,6 +485,10 @@ class UnreachableChoice extends LinterRule {
               'thus the choices after that can never be reached and can be '
               'removed:\n'
               '${formatIterable(children.sublist(i + 1), offset: i + 1)}',
+              related: List.unmodifiable(children.sublist(i)),
+              indexes: List.unmodifiable([
+                for (var k = i; k < children.length; k++) k,
+              ]),
             ),
           );
         }
@@ -482,6 +510,7 @@ class UnreachableOptional extends LinterRule {
           parser,
           'An optional parser delegating to a nullable parser ($delegate) '
           'never fails, so the optional wrapper is redundant.',
+          related: List.unmodifiable([delegate]),
         ),
       );
     }
@@ -540,6 +569,7 @@ class UnusedResult extends LinterRule {
             'a result which is then ignored:\n'
             '${formatIterable([parser, ...path!.parsers], offset: 1)}\n'
             'This might point to an inefficient grammar or a possible bug.',
+            related: List.unmodifiable(ignoredResults),
           ),
         );
       }
