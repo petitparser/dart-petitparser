@@ -50,4 +50,7 @@ class EndOfInputParser extends Parser<void> {
   @override
   bool hasEqualProperties(EndOfInputParser other) =>
       super.hasEqualProperties(other) && message == other.message;
+
+  @override
+  int get equalHash => Object.hash(super.equalHash, message);
 }

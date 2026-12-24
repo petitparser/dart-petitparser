@@ -57,4 +57,7 @@ class OptionalParser<R> extends DelegateParser<R, R> {
   @override
   bool hasEqualProperties(OptionalParser<R> other) =>
       super.hasEqualProperties(other) && otherwise == other.otherwise;
+
+  @override
+  int get equalHash => Object.hash(super.equalHash, otherwise);
 }

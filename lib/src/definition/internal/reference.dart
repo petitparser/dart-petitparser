@@ -62,6 +62,9 @@ final class ReferenceParser<R> extends Parser<R>
       super.hasEqualProperties(other) && this == other;
 
   @override
+  int get equalHash => Object.hash(super.equalHash, hashCode);
+
+  @override
   int get hashCode {
     var result = Object.hash(runtimeType, function);
     for (final argument in arguments) {

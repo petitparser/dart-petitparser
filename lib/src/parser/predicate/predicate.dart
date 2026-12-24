@@ -62,4 +62,7 @@ class PredicateParser extends Parser<String> {
       length == other.length &&
       predicate == other.predicate &&
       message == other.message;
+
+  @override
+  int get equalHash => Object.hash(super.equalHash, length, predicate, message);
 }

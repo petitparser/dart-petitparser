@@ -39,5 +39,8 @@ class ConstantParser<R, S> extends DelegateParser<R, S> {
       super.hasEqualProperties(other) && value == other.value;
 
   @override
+  int get equalHash => Object.hash(super.equalHash, value);
+
+  @override
   ConstantParser<R, S> copy() => ConstantParser<R, S>(delegate, value);
 }

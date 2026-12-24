@@ -37,10 +37,18 @@ extension ParserChecks<P extends Parser> on Subject<P> {
   /// Asserts that two parsers are structurally equivalent.
   void isDeepEqualTo(Parser expected) {
     context.expect(() => ['is deep equal to $expected'], (actual) {
-      if (actual.isEqualTo(expected) && expected.isEqualTo(actual)) {
-        return null;
+      if (!actual.isEqualTo(expected) || !expected.isEqualTo(actual)) {
+        return Rejection(which: ['is not deep equal to $expected']);
       }
-      return Rejection(which: ['is not deep equal to $expected']);
+      if (actual.equalHash != expected.equalHash) {
+        return Rejection(
+          which: [
+            'has equalHash ${actual.equalHash}, '
+                'expected ${expected.equalHash}',
+          ],
+        );
+      }
+      return null;
     });
   }
 
@@ -162,10 +170,18 @@ extension CharacterPredicateChecks<CP extends CharacterPredicate>
     on Subject<CP> {
   void isEqualToPredicate(CharacterPredicate expected) {
     context.expect(() => ['is equal to predicate $expected'], (actual) {
-      if (actual.isEqualTo(expected) && expected.isEqualTo(actual)) {
-        return null;
+      if (!actual.isEqualTo(expected) || !expected.isEqualTo(actual)) {
+        return Rejection(which: ['is not equal to predicate $expected']);
       }
-      return Rejection(which: ['is not equal to predicate $expected']);
+      if (actual.equalHash != expected.equalHash) {
+        return Rejection(
+          which: [
+            'has equalHash ${actual.equalHash}, '
+                'expected ${expected.equalHash}',
+          ],
+        );
+      }
+      return null;
     });
   }
 }

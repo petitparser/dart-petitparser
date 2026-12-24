@@ -60,6 +60,9 @@ class StringParser extends Parser<String> {
       super.hasEqualProperties(other) &&
       literal == other.literal &&
       message == other.message;
+
+  @override
+  int get equalHash => Object.hash(super.equalHash, literal, message);
 }
 
 /// A parser for a literal string, case-insensitive.

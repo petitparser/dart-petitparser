@@ -85,6 +85,10 @@ class WhereParser<R> extends DelegateParser<R, R> {
       (_message != null
           ? _message == other._message
           : other._message == null && factory == other.factory);
+
+  @override
+  int get equalHash =>
+      Object.hash(super.equalHash, predicate, _message ?? factory);
 }
 
 Failure _defaultFailure(Context context, Success<dynamic> success) =>

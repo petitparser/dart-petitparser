@@ -66,4 +66,7 @@ class NotParser<R> extends DelegateParser<R, Failure> {
   @override
   bool hasEqualProperties(NotParser<R> other) =>
       super.hasEqualProperties(other) && message == other.message;
+
+  @override
+  int get equalHash => Object.hash(super.equalHash, message);
 }

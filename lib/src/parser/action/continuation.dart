@@ -59,4 +59,7 @@ class ContinuationParser<R, S> extends DelegateParser<R, S> {
   @override
   bool hasEqualProperties(ContinuationParser<R, S> other) =>
       super.hasEqualProperties(other) && handler == other.handler;
+
+  @override
+  int get equalHash => Object.hash(super.equalHash, handler);
 }

@@ -41,4 +41,7 @@ class PatternParser extends Parser<Match> {
       super.hasEqualProperties(other) &&
       pattern == other.pattern &&
       message == other.message;
+
+  @override
+  int get equalHash => Object.hash(super.equalHash, pattern, message);
 }

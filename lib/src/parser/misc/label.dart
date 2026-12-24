@@ -43,4 +43,7 @@ class LabelParser<R> extends DelegateParser<R, R> implements LabeledParser<R> {
   @override
   bool hasEqualProperties(LabelParser<R> other) =>
       super.hasEqualProperties(other) && label == other.label;
+
+  @override
+  int get equalHash => Object.hash(super.equalHash, label);
 }

@@ -138,6 +138,9 @@ class ChoiceParser<R> extends ListParser<R, R> {
       super.hasEqualProperties(other) && failureJoiner == other.failureJoiner;
 
   @override
+  int get equalHash => Object.hash(super.equalHash, failureJoiner);
+
+  @override
   ChoiceParser<R> copy() =>
       ChoiceParser<R>(children, failureJoiner: failureJoiner);
 }

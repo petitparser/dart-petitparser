@@ -58,6 +58,9 @@ class MapParser<R, S> extends DelegateParser<R, S> {
       hasSideEffects == other.hasSideEffects;
 
   @override
+  int get equalHash => Object.hash(super.equalHash, callback, hasSideEffects);
+
+  @override
   MapParser<R, S> copy() =>
       MapParser<R, S>(delegate, callback, hasSideEffects: hasSideEffects);
 }

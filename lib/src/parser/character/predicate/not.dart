@@ -13,5 +13,8 @@ class NotCharPredicate extends CharacterPredicate {
       other is NotCharPredicate && predicate.isEqualTo(other.predicate);
 
   @override
+  int get equalHash => Object.hash(super.equalHash, predicate.equalHash);
+
+  @override
   String toString() => '${super.toString()}($predicate)';
 }

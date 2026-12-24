@@ -68,12 +68,7 @@ class DuplicateParser extends LinterRule {
 
   @override
   void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
-    final duplicates = <Parser>[];
-    for (final each in analyzer.parsers) {
-      if (parser.isEqualTo(each)) {
-        duplicates.add(each);
-      }
-    }
+    final duplicates = analyzer.equalParsers(parser);
     if (duplicates.length > 1 && duplicates.first == parser) {
       callback(
         LinterIssue(
@@ -82,7 +77,7 @@ class DuplicateParser extends LinterRule {
           '${duplicates.length} instances of the same parser exist in this '
           'grammar. If possible, reuse the same parser instances to reduce '
           'memory footprint and increase performance.',
-          related: List.unmodifiable(duplicates.sublist(1)),
+          related: List.unmodifiable(duplicates.skip(1)),
         ),
       );
     }

@@ -45,6 +45,10 @@ class LookupCharPredicate extends CharacterPredicate {
       _listEquality.equals(bits, other.bits);
 
   @override
+  int get equalHash =>
+      Object.hash(super.equalHash, start, stop, Object.hashAll(bits));
+
+  @override
   String toString() => '${super.toString()}($start, $stop, $bits)';
 
   static int size(Iterable<RangeCharPredicate> ranges) =>

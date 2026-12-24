@@ -149,4 +149,8 @@ class RepeatingCharacterParser extends Parser<String> {
       message == other.message &&
       min == other.min &&
       max == other.max;
+
+  @override
+  int get equalHash =>
+      Object.hash(super.equalHash, predicate.equalHash, message, min, max);
 }

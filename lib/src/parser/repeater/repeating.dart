@@ -22,4 +22,7 @@ abstract class RepeatingParser<T, R> extends DelegateParser<T, R> {
   @override
   bool hasEqualProperties(RepeatingParser<T, R> other) =>
       super.hasEqualProperties(other) && min == other.min && max == other.max;
+
+  @override
+  int get equalHash => Object.hash(super.equalHash, min, max);
 }

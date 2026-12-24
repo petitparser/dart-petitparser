@@ -13,5 +13,8 @@ class SingleCharPredicate extends CharacterPredicate {
       other is SingleCharPredicate && charCode == other.charCode;
 
   @override
+  int get equalHash => Object.hash(super.equalHash, charCode);
+
+  @override
   String toString() => '${super.toString()}($charCode)';
 }

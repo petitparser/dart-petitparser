@@ -44,4 +44,8 @@ abstract class CharacterParser extends Parser<String> {
       super.hasEqualProperties(other) &&
       predicate.isEqualTo(other.predicate) &&
       message == other.message;
+
+  @override
+  int get equalHash =>
+      Object.hash(super.equalHash, predicate.equalHash, message);
 }

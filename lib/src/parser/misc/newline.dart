@@ -75,4 +75,7 @@ class NewlineParser extends Parser<String> {
   @override
   bool hasEqualProperties(NewlineParser other) =>
       super.hasEqualProperties(other) && message == other.message;
+
+  @override
+  int get equalHash => Object.hash(super.equalHash, message);
 }

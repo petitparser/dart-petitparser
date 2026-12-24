@@ -79,6 +79,18 @@ abstract class Parser<R> {
   @mustCallSuper
   bool hasEqualProperties(covariant Parser other) => true;
 
+  /// Returns a shallow structural hash code consistent with [isEqualTo].
+  ///
+  /// Whenever `a.isEqualTo(b)` is `true`, `a.equalHash == b.equalHash` must
+  /// hold. Subclasses that override [hasEqualProperties] may override this
+  /// getter (combining `super.equalHash` with those properties) to improve
+  /// hash distribution, though overriding is optional for correctness.
+  ///
+  /// Implementations must not recurse into [children]'s [equalHash], because
+  /// parser graphs can be cyclic.
+  @mustCallSuper
+  int get equalHash => Object.hash(runtimeType, children.length);
+
   /// Compares the children of this parser with [other].
   ///
   /// Normally does not need to be overridden, as it works generically on

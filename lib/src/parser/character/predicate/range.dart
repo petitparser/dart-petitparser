@@ -15,5 +15,8 @@ class RangeCharPredicate extends CharacterPredicate {
       other is RangeCharPredicate && start == other.start && stop == other.stop;
 
   @override
+  int get equalHash => Object.hash(super.equalHash, start, stop);
+
+  @override
   String toString() => '${super.toString()}($start, $stop)';
 }

@@ -56,4 +56,7 @@ class PermuteParser<R> extends DelegateParser<List<R>, List<R>> {
   bool hasEqualProperties(PermuteParser<R> other) =>
       super.hasEqualProperties(other) &&
       const ListEquality<int>().equals(indexes, other.indexes);
+
+  @override
+  int get equalHash => Object.hash(super.equalHash, Object.hashAll(indexes));
 }

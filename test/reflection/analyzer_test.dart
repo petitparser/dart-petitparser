@@ -6,6 +6,22 @@ import 'package:test/scaffolding.dart';
 import '../utils/checks.dart';
 import 'fixtures.dart';
 
+class _EqualTagParser extends Parser<String> {
+  new(this.tag);
+
+  final String tag;
+
+  @override
+  Result<String> parseOn(Context context) => context.failure(tag);
+
+  @override
+  _EqualTagParser copy() => _EqualTagParser(tag);
+
+  @override
+  bool hasEqualProperties(_EqualTagParser other) =>
+      super.hasEqualProperties(other) && tag == other.tag;
+}
+
 void main() {
   test('root', () {
     final parser = char('a').plus();
@@ -613,4 +629,84 @@ void main() {
       check(Analyzer(star).cycleSet(star)).contains(star);
     });
   });
+  group('equalParsers', () {
+    test('groups singletons and duplicates in traversal order', () {
+      final d1 = digit();
+      final d2 = digit();
+      final l1 = letter();
+      final root = seq3(d1, l1, d2);
+      final analyzer = Analyzer(root);
+      check(analyzer.equalParsers(d1))
+          .matchesInOrder([.it()..identicalTo(d1), .it()..identicalTo(d2)]);
+      check(analyzer.equalParsers(d2))
+          .matchesInOrder([.it()..identicalTo(d1), .it()..identicalTo(d2)]);
+      check(analyzer.equalParsers(l1)).matchesInOrder([.it()..identicalTo(l1)]);
+    });
+    test('handles cyclic equal parsers', () {
+      final rec1 = undefined<Object>();
+      rec1.set(char('a') & rec1);
+      final rec2 = undefined<Object>();
+      rec2.set(char('a') & rec2);
+      final root = seq2(rec1, rec2);
+      final analyzer = Analyzer(root);
+      check(analyzer.equalParsers(rec1))
+          .matchesInOrder([.it()..identicalTo(rec1), .it()..identicalTo(rec2)]);
+    });
+    test('handles custom parsers without equalHash override', () {
+      final a1 = _EqualTagParser('a');
+      final a2 = _EqualTagParser('a');
+      final b = _EqualTagParser('b');
+      final root = seq3(a1, b, a2);
+      final analyzer = Analyzer(root);
+      check(analyzer.equalParsers(a1))
+          .matchesInOrder([.it()..identicalTo(a1), .it()..identicalTo(a2)]);
+      check(analyzer.equalParsers(b)).matchesInOrder([.it()..identicalTo(b)]);
+    });
+    test('handles ReferenceParser lookup consistency', () {
+      Parser<String> rule() => char('x');
+      final r1 = ref0(rule);
+      final r2 = ref0(rule);
+      final root = seq2(r1, r2);
+      final analyzer = Analyzer(root);
+      check(analyzer.equalParsers(r1)).matchesInOrder([.it()..equals(r1)]);
+      check(analyzer.equalParsers(r2)).matchesInOrder([.it()..equals(r1)]);
+    });
+    test('matches brute-force isEqualTo on large recursive grammar', () {
+      final root = _buildLargeGrammar();
+      final analyzer = Analyzer(root);
+      final all = analyzer.parsers.toList();
+      check(all.length).isGreaterOrEqual(200);
+      for (final parser in all) {
+        final expected = all.where(parser.isEqualTo).toList();
+        final actual = analyzer.equalParsers(parser).toList();
+        check(actual.length).equals(expected.length);
+        for (var i = 0; i < actual.length; i++) {
+          check(actual[i]).identicalTo(expected[i]);
+        }
+      }
+    });
+  });
+}
+
+Parser<dynamic> _buildLargeGrammar() {
+  final rec = undefined<dynamic>();
+  final shared = seq3(char('['), digit().plusString(), char(']'));
+  final branches = <Parser<dynamic>>[
+    for (var i = 0; i < 40; i++)
+      seq3(
+        string('kw${i % 8}'),
+        i.isEven ? shared : seq3(char('['), digit().plusString(), char(']')),
+        i % 5 == 0 ? rec : word().starString().optional(),
+      ),
+    for (var i = 0; i < 20; i++)
+      seq2(
+        char(String.fromCharCode(65 + (i % 5))),
+        (i % 3 == 0 ? letter() : digit()).repeat(1, 2 + (i % 3)).flatten(),
+      ),
+    epsilonWith(double.nan),
+    epsilonWith(double.nan),
+  ];
+  final choice = branches.toChoiceParser();
+  rec.set(choice);
+  return choice;
 }

@@ -48,4 +48,7 @@ class PickParser<R> extends DelegateParser<List<R>, R> {
   @override
   bool hasEqualProperties(PickParser<R> other) =>
       super.hasEqualProperties(other) && index == other.index;
+
+  @override
+  int get equalHash => Object.hash(super.equalHash, index);
 }

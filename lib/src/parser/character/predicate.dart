@@ -12,6 +12,14 @@ abstract class CharacterPredicate {
   /// Compares the predicate and [other] for equality.
   bool isEqualTo(CharacterPredicate other);
 
+  /// Returns a hash code consistent with [isEqualTo].
+  ///
+  /// Whenever `a.isEqualTo(b)` is `true`, `a.equalHash == b.equalHash` must
+  /// hold. Subclasses may override this getter (combining `super.equalHash`
+  /// with their state) to improve hash distribution.
+  @mustCallSuper
+  int get equalHash => runtimeType.hashCode;
+
   @override
   String toString() => '$runtimeType';
 }

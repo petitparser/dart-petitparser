@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import '../core/parser.dart';
 import '../parser/misc/epsilon.dart';
 import 'internal/cycle_set.dart';
@@ -106,6 +108,34 @@ final class Analyzer {
     parsers: _parsers,
     firstSets: _firstSets,
   );
+
+  /// Returns all parsers in this analyzer that are structurally equal to
+  /// [parser], in traversal order.
+  Iterable<Parser> equalParsers(Parser parser) {
+    assert(parsers.contains(parser), 'parser is not part of the analyzer');
+    return _equalParsers[parser]!;
+  }
+
+  late final Map<Parser, List<Parser>> _equalParsers = () {
+    final buckets = LinkedHashMap<Parser, List<Parser>>(
+      equals: (a, b) => a.isEqualTo(b),
+      hashCode: (p) => Object.hash(
+        p.equalHash,
+        p.children.isEmpty ? null : p.children.first.runtimeType,
+      ),
+    );
+    for (final parser in _parsers) {
+      (buckets[parser] ??= []).add(parser);
+    }
+    final result = <Parser, List<Parser>>{};
+    for (final group in buckets.values) {
+      final immutable = List<Parser>.unmodifiable(group);
+      for (final parser in immutable) {
+        result[parser] = immutable;
+      }
+    }
+    return result;
+  }();
 
   /// Parser used as a marker in [firstSet] and [followSet] computations.
   static final sentinel = EpsilonParser<void>(null);

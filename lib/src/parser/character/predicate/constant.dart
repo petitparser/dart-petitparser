@@ -16,5 +16,8 @@ class ConstantCharPredicate extends CharacterPredicate {
       other is ConstantCharPredicate && constant == other.constant;
 
   @override
+  int get equalHash => Object.hash(super.equalHash, constant);
+
+  @override
   String toString() => '${super.toString()}($constant)';
 }

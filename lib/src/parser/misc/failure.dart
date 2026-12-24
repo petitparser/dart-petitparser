@@ -34,4 +34,7 @@ class FailureParser extends Parser<Never> {
   @override
   bool hasEqualProperties(FailureParser other) =>
       super.hasEqualProperties(other) && message == other.message;
+
+  @override
+  int get equalHash => Object.hash(super.equalHash, message);
 }

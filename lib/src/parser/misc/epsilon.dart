@@ -38,4 +38,7 @@ class EpsilonParser<R> extends Parser<R> {
   @override
   bool hasEqualProperties(EpsilonParser<R> other) =>
       super.hasEqualProperties(other) && result == other.result;
+
+  @override
+  int get equalHash => Object.hash(super.equalHash, result);
 }

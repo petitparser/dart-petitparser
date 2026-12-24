@@ -63,5 +63,8 @@ class FlattenParser extends DelegateParser<void, String> {
       super.hasEqualProperties(other) && message == other.message;
 
   @override
+  int get equalHash => Object.hash(super.equalHash, message);
+
+  @override
   FlattenParser copy() => FlattenParser(delegate, message);
 }

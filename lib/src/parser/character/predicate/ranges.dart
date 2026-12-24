@@ -42,6 +42,9 @@ class RangesCharPredicate extends CharacterPredicate {
       _listEquality.equals(ranges, other.ranges);
 
   @override
+  int get equalHash => Object.hash(super.equalHash, Object.hashAll(ranges));
+
+  @override
   String toString() => '${super.toString()}($ranges)';
 
   static int size(Iterable<RangeCharPredicate> ranges) => 2 * ranges.length;
