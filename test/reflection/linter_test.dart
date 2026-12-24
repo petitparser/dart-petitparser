@@ -494,6 +494,85 @@ void main() {
         final results = linter(parser, rules: rules);
         check(results).isEmpty;
       });
+      test('reports inline seq2 and seq3 common prefixes', () {
+        final first = seq2(char('a'), char('b'));
+        final second = seq3(char('a'), char('c'), char('d'));
+        final parser = [first, second].toChoiceParser();
+        final results = linter(parser, rules: rules);
+        check(results).matchesInOrder([
+          .it()
+            ..parser.identicalTo(parser)
+            ..related.matchesInOrder([
+              .it()..identicalTo(first),
+              .it()..identicalTo(second),
+            ])
+            ..indexes.deepEquals([0, 1]),
+        ]);
+        _checkChoiceIndexesInvariant(results.single);
+      });
+      test('ignores labeled and non-sequence overlapping choices', () {
+        final labeled = [
+          seq2(char('a'), char('b')).labeled('r1'),
+          seq2(char('a'), char('c')).labeled('r2'),
+        ].toChoiceParser();
+        check(linter(labeled, rules: rules)).isEmpty;
+
+        Parser<dynamic> r1() => seq2(char('a'), char('b'));
+        Parser<dynamic> r2() => seq2(char('a'), char('c'));
+        final resolved = resolve(ref0(r1) | ref0(r2), labeled: true);
+        if (resolved.children.first is LabeledParser) {
+          check(linter(resolved, rules: rules)).isEmpty;
+        }
+
+        final nonSeq = [char('a').plus(), char('a').star()].toChoiceParser();
+        check(linter(nonSeq, rules: rules)).isEmpty;
+      });
+      test('skips identical, shadowed, and unreachable sequences', () {
+        final identical = [
+          seq2(char('a'), char('b')),
+          seq2(char('a'), char('b')),
+        ].toChoiceParser();
+        check(linter(identical, rules: rules)).isEmpty;
+
+        final shadowed = [
+          seq2(char('a'), char('b')),
+          seq2(seq2(char('a'), char('b')), char('c')),
+        ].toChoiceParser();
+        check(linter(shadowed, rules: rules)).isEmpty;
+
+        final unreachable = [
+          seq2(char('a'), char('b')),
+          epsilon(),
+          seq2(char('a'), char('c')),
+        ].toChoiceParser();
+        check(linter(unreachable, rules: rules)).isEmpty;
+      });
+      test('reports three-way shared prefix once per later branch', () {
+        final b0 = seq2(char('a'), char('1'));
+        final b1 = seq2(char('a'), char('2'));
+        final b2 = seq2(char('a'), char('3'));
+        final parser = [b0, b1, b2].toChoiceParser();
+        final results = linter(parser, rules: rules);
+        check(results).matchesInOrder([
+          .it()
+            ..parser.identicalTo(parser)
+            ..related.matchesInOrder([
+              .it()..identicalTo(b0),
+              .it()..identicalTo(b1),
+            ])
+            ..indexes.deepEquals([0, 1]),
+          .it()
+            ..parser.identicalTo(parser)
+            ..related.matchesInOrder([
+              .it()..identicalTo(b0),
+              .it()..identicalTo(b2),
+            ])
+            ..indexes.deepEquals([0, 2]),
+        ]);
+        for (final issue in results) {
+          _checkChoiceIndexesInvariant(issue);
+        }
+      });
     });
     group('repeated choice', () {
       const rules = [linter_rules.RepeatedChoice()];

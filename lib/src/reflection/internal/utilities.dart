@@ -107,18 +107,3 @@ bool addAllNonNullable(Set<Parser> result, Iterable<Parser> elements) {
   }
   return changed;
 }
-
-// Tests if two sets of parsers are equal.
-bool isParserIterableEqual(Iterable<Parser> first, Iterable<Parser> second) {
-  for (final one in first) {
-    if (!second.any(one.isEqualTo)) {
-      return false;
-    }
-  }
-  for (final two in second) {
-    if (!first.any(two.isEqualTo)) {
-      return false;
-    }
-  }
-  return true;
-}

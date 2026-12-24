@@ -36,7 +36,6 @@ import '../path.dart';
 import 'character_predicate.dart';
 import 'formatting.dart';
 import 'path.dart' show breadthFirstSearchTarget;
-import 'utilities.dart';
 
 class CharacterRepeater extends LinterRule {
   const new() : super(LinterType.warning, 'Character repeater');
@@ -245,20 +244,43 @@ class OverlappingChoice extends LinterRule {
   @override
   void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
     if (parser case ChoiceParser(children: final children)) {
-      for (var i = 0; i < children.length; i++) {
-        final firstI = analyzer.firstSet(children[i]);
-        for (var j = i + 1; j < children.length; j++) {
-          final firstJ = analyzer.firstSet(children[j]);
-          if (isParserIterableEqual(firstI, firstJ)) {
+      // Stop at the first nullable branch (later branches are unreachable).
+      var activeLimit = children.length;
+      for (var i = 0; i < children.length - 1; i++) {
+        if (analyzer.isNullable(children[i])) {
+          activeLimit = i + 1;
+          break;
+        }
+      }
+      final reported = <int>{};
+      for (var i = 0; i < activeLimit; i++) {
+        final branchI = children[i];
+        if (branchI is! SequentialParser || branchI.children.isEmpty) {
+          continue;
+        }
+        final headI = branchI.children.first;
+        for (var j = i + 1; j < activeLimit; j++) {
+          if (reported.contains(j)) continue;
+          final branchJ = children[j];
+          if (branchJ is! SequentialParser || branchJ.children.isEmpty) {
+            continue;
+          }
+          if (branchI.isEqualTo(branchJ)) continue;
+          if (!analyzer.isNullable(branchI) &&
+              ShadowedChoice._isShadowed(branchI, branchJ)) {
+            continue;
+          }
+          if (headI.isEqualTo(branchJ.children.first)) {
+            reported.add(j);
             callback(
               LinterIssue(
                 this,
                 parser,
-                'The choices at index $i and $j have overlapping first-sets, '
-                'which can be an indication of an inefficient grammar:\n'
-                '${formatIterable(firstI)}\n'
-                'If possible, try extracting common prefixes from choices.',
-                related: List.unmodifiable([children[i], children[j]]),
+                'The choices at index $i and $j share the same leading '
+                'prefix ($headI), which can be an indication of an '
+                'inefficient grammar. If possible, try extracting the '
+                'common prefix from choices.',
+                related: List.unmodifiable([branchI, branchJ]),
                 indexes: List.unmodifiable([i, j]),
               ),
             );
