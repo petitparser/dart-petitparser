@@ -26,6 +26,7 @@ import '../../parser/repeater/limited.dart';
 import '../../parser/repeater/possessive.dart';
 import '../../parser/repeater/repeating.dart';
 import '../../parser/repeater/separated.dart';
+import '../../parser/utils/labeled.dart';
 import '../../parser/utils/resolvable.dart';
 import '../../parser/utils/sequential.dart';
 import '../analyzer.dart';
@@ -64,12 +65,25 @@ class CharacterRepeater extends LinterRule {
 }
 
 class DuplicateParser extends LinterRule {
-  const new() : super(LinterType.info, 'Duplicate parser');
+  /// Minimum local structural node count (counting each nested
+  /// [LabeledParser] boundary as 1 atomic node) required to report a
+  /// duplicate.
+  static const defaultMinSubtreeSize = 4;
+
+  /// Constructs a duplicate parser linter rule.
+  const new({this.minSubtreeSize = defaultMinSubtreeSize})
+    : assert(minSubtreeSize >= 1, 'minSubtreeSize must be at least 1'),
+      super(LinterType.info, 'Duplicate parser');
+
+  /// Minimum local subtree size required to report a duplicate parser.
+  final int minSubtreeSize;
 
   @override
   void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
-    final duplicates = analyzer.equalParsers(parser);
-    if (duplicates.length > 1 && duplicates.first == parser) {
+    final duplicates = analyzer.maximalDuplicateGroups(
+      minSubtreeSize: minSubtreeSize,
+    )[parser];
+    if (duplicates != null) {
       callback(
         LinterIssue(
           this,

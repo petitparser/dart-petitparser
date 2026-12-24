@@ -1,7 +1,11 @@
 import 'dart:collection';
+import 'dart:math' show max;
+
+import 'package:meta/meta.dart';
 
 import '../core/parser.dart';
 import '../parser/misc/epsilon.dart';
+import '../parser/utils/labeled.dart';
 import 'internal/cycle_set.dart';
 import 'internal/first_set.dart';
 import 'internal/follow_set.dart';
@@ -137,6 +141,77 @@ final class Analyzer {
     return result;
   }();
 
+  /// Returns the maximal duplicate equivalence classes whose local subtree size
+  /// is at least [minSubtreeSize], keyed by each class's canonical (first)
+  /// parser in traversal order.
+  @internal
+  Map<Parser, List<Parser>> maximalDuplicateGroups({
+    required int minSubtreeSize,
+  }) => _maximalDuplicates.putIfAbsent(
+    minSubtreeSize,
+    () => _computeMaximalDuplicateGroups(minSubtreeSize),
+  );
+
+  late final Map<int, Map<Parser, List<Parser>>> _maximalDuplicates = {};
+
+  Map<Parser, List<Parser>> _computeMaximalDuplicateGroups(int minSubtreeSize) {
+    final seenGroups = Set<List<Parser>>.identity();
+    final candidates = <({int order, int size, List<Parser> group})>[];
+    var order = 0;
+    for (final parser in _parsers) {
+      final group = _equalParsers[parser]!;
+      if (group.length < 2 || !seenGroups.add(group)) continue;
+      final size = group.fold<int>(
+        0,
+        (best, each) => max(best, _localSubtreeSize(each)),
+      );
+      if (size >= minSubtreeSize) {
+        candidates.add((order: order++, size: size, group: group));
+      }
+    }
+    candidates.sort((a, b) {
+      final bySize = b.size.compareTo(a.size);
+      return bySize != 0 ? bySize : a.order.compareTo(b.order);
+    });
+    final coveredDescendants = Set<Parser>.identity();
+    final result = <Parser, List<Parser>>{};
+    for (final candidate in candidates) {
+      final group = candidate.group;
+      if (group.every(coveredDescendants.contains)) continue;
+      result[group.first] = group;
+      for (final instance in group) {
+        _collectStrictLocalDescendants(instance, coveredDescendants);
+      }
+    }
+    return result;
+  }
+
   /// Parser used as a marker in [firstSet] and [followSet] computations.
   static final sentinel = EpsilonParser<void>(null);
+}
+
+int _localSubtreeSize(Parser root) {
+  final visited = Set<Parser>.identity();
+  final stack = <Parser>[root];
+  var count = 0;
+  while (stack.isNotEmpty) {
+    final current = stack.removeLast();
+    if (!visited.add(current)) continue;
+    count++;
+    if (!identical(current, root) && current is LabeledParser) continue;
+    stack.addAll(current.children);
+  }
+  return count;
+}
+
+void _collectStrictLocalDescendants(Parser root, Set<Parser> out) {
+  final visited = Set<Parser>.identity()..add(root);
+  final stack = <Parser>[...root.children];
+  while (stack.isNotEmpty) {
+    final current = stack.removeLast();
+    if (!visited.add(current)) continue;
+    out.add(current);
+    if (current is LabeledParser) continue;
+    stack.addAll(current.children);
+  }
 }

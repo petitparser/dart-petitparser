@@ -134,9 +134,121 @@ void main() {
     });
     group('duplicate parser', () {
       const rules = [linter_rules.DuplicateParser()];
-      test('with issue', () {
-        final parser = seq2(digit(), digit());
+      test('ignores leaf and small duplicates by default', () {
+        check(linter(seq2(digit(), digit()), rules: rules)).isEmpty;
+        check(
+          linter(seq2(whitespace().star(), whitespace().star()), rules: rules),
+        ).isEmpty;
+        check(
+          linter(
+            seq2(seq2(char('a'), char('b')), seq2(char('a'), char('b'))),
+            rules: rules,
+          ),
+        ).isEmpty;
+      });
+      test('reports duplicate subtrees meeting default threshold', () {
+        final first = seq3(char('('), digit().plusString(), char(')'));
+        final second = seq3(char('('), digit().plusString(), char(')'));
+        final parser = seq2(first, second);
         final results = linter(parser, rules: rules);
+        check(results).matchesInOrder([
+          .it()
+            ..parser.identicalTo(first)
+            ..type.equals(LinterType.info)
+            ..title.equals('Duplicate parser')
+            ..related.matchesInOrder([.it()..identicalTo(second)])
+            ..indexes.isEmpty,
+        ]);
+      });
+      test('reports three duplicate subtrees and suppresses children', () {
+        final first = seq3(char('['), word().plusString(), char(']'));
+        final second = seq3(char('['), word().plusString(), char(']'));
+        final third = seq3(char('['), word().plusString(), char(']'));
+        final parser = seq3(first, second, third);
+        final results = linter(parser, rules: rules);
+        check(results).matchesInOrder([
+          .it()
+            ..parser.identicalTo(first)
+            ..type.equals(LinterType.info)
+            ..title.equals('Duplicate parser')
+            ..related.matchesInOrder([
+              .it()..identicalTo(second),
+              .it()..identicalTo(third),
+            ])
+            ..indexes.isEmpty,
+        ]);
+      });
+      test('respects LabeledParser boundaries when counting subtree size', () {
+        final largeBody = seq4(
+          char('('),
+          letter().plusString(),
+          char(':'),
+          digit().plusString(),
+        );
+        final largeRule = largeBody.labeled('large');
+        final wrapped = seq2(largeRule.optional(), largeRule.optional());
+        check(linter(wrapped, rules: rules)).isEmpty;
+
+        final copyA = seq3(
+          char('<'),
+          digit().plusString(),
+          char('>'),
+        ).labeled('tag');
+        final copyB = seq3(
+          char('<'),
+          digit().plusString(),
+          char('>'),
+        ).labeled('tag');
+        final results = linter(seq2(copyA, copyB), rules: rules);
+        check(results).matchesInOrder([
+          .it()
+            ..parser.identicalTo(copyA)
+            ..related.matchesInOrder([.it()..identicalTo(copyB)]),
+        ]);
+      });
+      test('reports partially covered duplicate group with uncovered copy', () {
+        Parser<dynamic> inner() =>
+            seq3(char('('), digit().plusString(), char(')'));
+        final inner1 = inner();
+        final inner2 = inner();
+        final inner3 = inner();
+        final outer1 = seq2(char('{'), inner1);
+        final outer2 = seq2(char('{'), inner2);
+        final root = seq3(outer1, outer2, inner3);
+        final results = linter(root, rules: rules);
+        check(results).matchesInOrder([
+          .it()
+            ..parser.identicalTo(outer1)
+            ..related.matchesInOrder([.it()..identicalTo(outer2)]),
+          .it()
+            ..parser.identicalTo(inner1)
+            ..related.matchesInOrder([
+              .it()..identicalTo(inner2),
+              .it()..identicalTo(inner3),
+            ]),
+        ]);
+      });
+      test('handles cyclic duplicate subtrees and DAG size consistently', () {
+        final rec1 = undefined<Object>();
+        rec1.set(seq3(char('('), rec1.optional(), char(')')));
+        final rec2 = undefined<Object>();
+        rec2.set(seq3(char('('), rec2.optional(), char(')')));
+        final results = linter(seq2(rec1, rec2), rules: rules);
+        check(results).isNotEmpty;
+
+        final shared = digit();
+        final dag = seq3(shared, shared, char('x'));
+        final tree = seq3(digit(), digit(), char('x'));
+        check(linter(seq2(dag, tree), rules: rules)).matchesInOrder([
+          .it()
+            ..parser.identicalTo(dag)
+            ..related.matchesInOrder([.it()..identicalTo(tree)]),
+        ]);
+      });
+      test('with minSubtreeSize: 1 reports leaf duplicates', () {
+        const minOne = [linter_rules.DuplicateParser(minSubtreeSize: 1)];
+        final parser = seq2(digit(), digit());
+        final results = linter(parser, rules: minOne);
         check(results).matchesInOrder([
           .it()
             ..parser.identicalTo(parser.children[0])
@@ -145,20 +257,15 @@ void main() {
             ..related.matchesInOrder([.it()..identicalTo(parser.children[1])])
             ..indexes.isEmpty,
         ]);
-      });
-      test('with three duplicates', () {
-        final parser = seq3(digit(), digit(), digit());
-        final results = linter(parser, rules: rules);
-        check(results).matchesInOrder([
+
+        final triple = seq3(digit(), digit(), digit());
+        check(linter(triple, rules: minOne)).matchesInOrder([
           .it()
-            ..parser.identicalTo(parser.children[0])
-            ..type.equals(LinterType.info)
-            ..title.equals('Duplicate parser')
+            ..parser.identicalTo(triple.children[0])
             ..related.matchesInOrder([
-              .it()..identicalTo(parser.children[1]),
-              .it()..identicalTo(parser.children[2]),
-            ])
-            ..indexes.isEmpty,
+              .it()..identicalTo(triple.children[1]),
+              .it()..identicalTo(triple.children[2]),
+            ]),
         ]);
       });
       test('without issue', () {
@@ -166,6 +273,10 @@ void main() {
         final results = linter(parser, rules: rules);
         check(results).isEmpty;
       });
+      test('validates minSubtreeSize assertion', () {
+        check(() => linter_rules.DuplicateParser(minSubtreeSize: 0))
+            .throws<AssertionError>();
+      }, skip: !hasAssertionsEnabled());
     });
     group('left recursion', () {
       const rules = [linter_rules.LeftRecursion()];
