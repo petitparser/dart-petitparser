@@ -1,7 +1,10 @@
+import 'dart:collection';
+
 import '../../core/parser.dart';
 import '../../parser/action/cast.dart';
 import '../../parser/action/cast_list.dart';
 import '../../parser/action/constant.dart';
+import '../../parser/action/continuation.dart';
 import '../../parser/action/flatten.dart';
 import '../../parser/action/map.dart';
 import '../../parser/action/permute.dart';
@@ -30,12 +33,9 @@ import '../../parser/utils/labeled.dart';
 import '../../parser/utils/resolvable.dart';
 import '../../parser/utils/sequential.dart';
 import '../analyzer.dart';
-import '../iterable.dart';
 import '../linter.dart';
-import '../path.dart';
 import 'character_predicate.dart';
 import 'formatting.dart';
-import 'path.dart' show breadthFirstSearchTarget;
 
 class CharacterRepeater extends LinterRule {
   const new() : super(LinterType.warning, 'Character repeater');
@@ -400,12 +400,13 @@ class UnnecessaryFlatten extends LinterRule {
   @override
   void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
     if (parser case FlattenParser(message: null, delegate: final delegate)) {
-      if (delegate is CharacterParser ||
-          delegate is FlattenParser ||
-          delegate is NewlineParser ||
-          delegate is PredicateParser ||
-          delegate is StringParser ||
-          delegate is RepeatingCharacterParser) {
+      if (delegate is! LabeledParser &&
+          (delegate is CharacterParser ||
+              delegate is FlattenParser ||
+              delegate is NewlineParser ||
+              delegate is PredicateParser ||
+              delegate is StringParser ||
+              delegate is RepeatingCharacterParser)) {
         callback(
           LinterIssue(
             this,
@@ -580,32 +581,62 @@ class UnusedResult extends LinterRule {
       ConstantParser(:final delegate) => [delegate],
       _ => null,
     };
-    if (roots != null) {
-      final ignoredResults = <Parser>{
-        for (final root in roots)
-          ...allParser(root)
-              .where((each) => each != parser && isResultProducing(each)),
-      };
-      if (ignoredResults.isNotEmpty) {
-        ParserPath? path;
-        for (final root in roots) {
-          path ??= breadthFirstSearchTarget(root, ignoredResults.contains);
-        }
-        callback(
-          LinterIssue(
-            this,
-            parser,
-            'This parser discards the result of its discarded sub-parsers, yet '
-            'indirectly refers to one or more parsers that explicitly produce '
-            'a result which is then ignored:\n'
-            '${formatIterable([parser, ...path!.parsers], offset: 1)}\n'
-            'This might point to an inefficient grammar or a possible bug.',
-            related: List.unmodifiable(ignoredResults),
-          ),
-        );
+    if (roots == null) return;
+
+    final discarded = <Parser>[];
+    final visited = Set<Parser>.identity()..add(parser);
+    final parents = Map<Parser, Parser?>.identity();
+    final queue = Queue<Parser>();
+    for (final root in roots) {
+      if (visited.add(root)) {
+        parents[root] = null;
+        queue.add(root);
       }
     }
+
+    while (queue.isNotEmpty) {
+      final current = queue.removeFirst();
+      if (_isBoundary(current)) continue;
+      if (isResultProducing(current)) {
+        discarded.add(current);
+        continue;
+      }
+      for (final child in current.children) {
+        if (visited.add(child)) {
+          parents[child] = current;
+          queue.add(child);
+        }
+      }
+    }
+
+    if (discarded.isNotEmpty) {
+      final path = <Parser>[];
+      Parser? node = discarded.first;
+      while (node != null) {
+        path.add(node);
+        node = parents[node];
+      }
+      path.add(parser);
+      callback(
+        LinterIssue(
+          this,
+          parser,
+          'This parser discards the result of its discarded sub-parsers, yet '
+          'indirectly refers to one or more parsers that explicitly produce '
+          'a result which is then ignored:\n'
+          '${formatIterable(path.reversed, offset: 1)}\n'
+          'This might point to an inefficient grammar or a possible bug.',
+          related: List.unmodifiable(discarded),
+        ),
+      );
+    }
   }
+
+  bool _isBoundary(Parser parser) =>
+      parser is LabeledParser ||
+      parser is WhereParser ||
+      (parser is MapParser && parser.hasSideEffects) ||
+      parser is ContinuationParser;
 
   bool isResultProducing(Parser parser) =>
       parser is CastParser ||
@@ -615,6 +646,5 @@ class UnusedResult extends LinterRule {
       (parser is MapParser && !parser.hasSideEffects) ||
       parser is PermuteParser ||
       parser is PickParser ||
-      parser is TokenParser ||
-      parser is WhereParser;
+      parser is TokenParser;
 }

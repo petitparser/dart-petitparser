@@ -18,6 +18,14 @@ class PluggableLinterRule extends LinterRule {
       _run(this, analyzer, parser, callback);
 }
 
+class _LabeledStringParser extends StringParser
+    implements LabeledParser<String> {
+  new(super.literal, super.message, this.label);
+
+  @override
+  final String label;
+}
+
 void main() {
   test('rules called on all parsers', () {
     final seen = <Parser>{};
@@ -726,6 +734,19 @@ void main() {
         final results = linter(parser, rules: rules);
         check(results).isEmpty;
       });
+      test('respects LabeledParser boundaries', () {
+        check(linter(char('a').labeled('ident').flatten(), rules: rules))
+            .isEmpty;
+
+        Parser<String> ident() => letter().plusString();
+        final resolved = resolve(ref0(ident).flatten(), labeled: true);
+        if (resolved.children.single is LabeledParser) {
+          check(linter(resolved, rules: rules)).isEmpty;
+        }
+
+        final custom = _LabeledStringParser('ab', '"ab" expected', 'ab');
+        check(linter(custom.flatten(), rules: rules)).isEmpty;
+      });
     });
     group('unnecessary resolvable', () {
       const rules = [linter_rules.UnnecessaryResolvable()];
@@ -944,6 +965,67 @@ void main() {
 
         final constant = digit().map(int.parse).constant(42);
         check(linter(constant, rules: rules)).length.equals(1);
+      });
+      test('stops at where, side-effect map, callCC, and label boundaries', () {
+        check(linter(digit().where((c) => c != '0').flatten(), rules: rules))
+            .isEmpty;
+        check(
+          linter(
+            digit().map(int.parse).where((n) => n > 0).flatten(),
+            rules: rules,
+          ),
+        ).isEmpty;
+        check(
+          linter(
+            digit()
+                .map(int.parse)
+                .map((n) => n, hasSideEffects: true)
+                .flatten(),
+            rules: rules,
+          ),
+        ).isEmpty;
+        check(
+          linter(
+            digit().map(int.parse).callCC((c, ctx) => c(ctx)).flatten(),
+            rules: rules,
+          ),
+        ).isEmpty;
+        check(
+          linter(
+            char('a').skip(before: digit().map(int.parse).labeled('hidden')),
+            rules: rules,
+          ),
+        ).isEmpty;
+
+        Parser<int> hidden() => digit().map(int.parse);
+        final resolved = resolve(
+          char('a').skip(before: ref0(hidden)),
+          labeled: true,
+        );
+        if (resolved.children.first is LabeledParser) {
+          check(linter(resolved, rules: rules)).isEmpty;
+        }
+      });
+      test('reports outermost discarded producers without cascading', () {
+        final mapped = digit().map(int.parse);
+        final tokenized = letter().token();
+        final seq = seq2(mapped, tokenized).flatten();
+        check(linter(seq, rules: rules)).matchesInOrder([
+          .it()
+            ..parser.identicalTo(seq)
+            ..related.matchesInOrder([
+              .it()..identicalTo(mapped),
+              .it()..identicalTo(tokenized),
+            ]),
+        ]);
+
+        final casted = digit().map(int.parse).cast<num>();
+        final outer = casted.flatten();
+        check(linter(outer, rules: rules)).matchesInOrder([
+          .it()
+            ..parser.identicalTo(outer)
+            ..related.matchesInOrder([.it()..identicalTo(casted)]),
+        ]);
       });
     });
   });
