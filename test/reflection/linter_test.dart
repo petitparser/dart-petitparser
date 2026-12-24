@@ -376,6 +376,31 @@ void main() {
         final results = linter(parser, rules: rules);
         check(results).isEmpty;
       });
+      test('checks failureJoiner compatibility', () {
+        final matching = [
+          char('1'),
+          [char('2'), char('3')].toChoiceParser(failureJoiner: selectFarthest),
+          char('4'),
+        ].toChoiceParser(failureJoiner: selectFarthest);
+        check(linter(matching, rules: rules)).matchesInOrder([
+          .it()
+            ..parser.identicalTo(matching)
+            ..related.matchesInOrder([.it()..identicalTo(matching.children[1])])
+            ..indexes.deepEquals([1]),
+        ]);
+
+        final farthestInLast = [
+          char('1'),
+          [char('2'), char('3')].toChoiceParser(failureJoiner: selectFarthest),
+        ].toChoiceParser();
+        check(linter(farthestInLast, rules: rules)).isEmpty;
+
+        final firstInFarthest = [
+          char('1'),
+          [char('2'), char('3')].toChoiceParser(failureJoiner: selectFirst),
+        ].toChoiceParser(failureJoiner: selectFarthest);
+        check(linter(firstInFarthest, rules: rules)).isEmpty;
+      });
     });
     group('nullable limit', () {
       const rules = [NullableLimit()];

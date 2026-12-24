@@ -133,10 +133,14 @@ class NestedChoice extends LinterRule {
 
   @override
   void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
-    if (parser case ChoiceParser(children: final children)) {
+    if (parser case ChoiceParser(
+      children: final children,
+      failureJoiner: final failureJoiner,
+    )) {
       for (var i = 0; i < children.length; i++) {
         final child = children[i];
-        if (child case ChoiceParser()) {
+        if (child case ChoiceParser(failureJoiner: final childJoiner)
+            when childJoiner == failureJoiner) {
           callback(
             LinterIssue(
               this,
