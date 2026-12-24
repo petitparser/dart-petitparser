@@ -1,43 +1,46 @@
 import 'dart:collection';
 
-import '../../core/parser.dart';
-import '../../parser/action/cast.dart';
-import '../../parser/action/cast_list.dart';
-import '../../parser/action/constant.dart';
-import '../../parser/action/continuation.dart';
-import '../../parser/action/flatten.dart';
-import '../../parser/action/map.dart';
-import '../../parser/action/permute.dart';
-import '../../parser/action/pick.dart';
-import '../../parser/action/token.dart';
-import '../../parser/action/trim.dart';
-import '../../parser/action/where.dart';
-import '../../parser/combinator/and.dart';
-import '../../parser/combinator/choice.dart';
-import '../../parser/combinator/not.dart';
-import '../../parser/combinator/optional.dart';
-import '../../parser/combinator/settable.dart';
-import '../../parser/combinator/skip.dart';
-import '../../parser/misc/failure.dart';
-import '../../parser/misc/newline.dart';
-import '../../parser/predicate/character.dart';
-import '../../parser/predicate/predicate.dart';
-import '../../parser/predicate/single_character.dart';
-import '../../parser/predicate/string.dart';
-import '../../parser/repeater/character.dart';
-import '../../parser/repeater/limited.dart';
-import '../../parser/repeater/possessive.dart';
-import '../../parser/repeater/repeating.dart';
-import '../../parser/repeater/separated.dart';
-import '../../parser/utils/labeled.dart';
-import '../../parser/utils/resolvable.dart';
-import '../../parser/utils/sequential.dart';
-import '../analyzer.dart';
-import '../linter.dart';
-import 'character_predicate.dart';
-import 'formatting.dart';
+import '../core/parser.dart';
+import '../parser/action/cast.dart';
+import '../parser/action/cast_list.dart';
+import '../parser/action/constant.dart';
+import '../parser/action/continuation.dart';
+import '../parser/action/flatten.dart';
+import '../parser/action/map.dart';
+import '../parser/action/permute.dart';
+import '../parser/action/pick.dart';
+import '../parser/action/token.dart';
+import '../parser/action/trim.dart';
+import '../parser/action/where.dart';
+import '../parser/combinator/and.dart';
+import '../parser/combinator/choice.dart';
+import '../parser/combinator/not.dart';
+import '../parser/combinator/optional.dart';
+import '../parser/combinator/settable.dart';
+import '../parser/combinator/skip.dart';
+import '../parser/misc/failure.dart';
+import '../parser/misc/newline.dart';
+import '../parser/predicate/character.dart';
+import '../parser/predicate/predicate.dart';
+import '../parser/predicate/single_character.dart';
+import '../parser/predicate/string.dart';
+import '../parser/repeater/character.dart';
+import '../parser/repeater/limited.dart';
+import '../parser/repeater/possessive.dart';
+import '../parser/repeater/repeating.dart';
+import '../parser/repeater/separated.dart';
+import '../parser/utils/labeled.dart';
+import '../parser/utils/resolvable.dart';
+import '../parser/utils/sequential.dart';
+import 'analyzer.dart';
+import 'internal/character_predicate.dart';
+import 'internal/formatting.dart';
+import 'linter.dart';
 
+/// Reports flattened character repeaters that can use string-collecting
+/// repeaters instead.
 class CharacterRepeater extends LinterRule {
+  /// Constructs a character repeater linter rule.
   const new() : super(LinterType.warning, 'Character repeater');
 
   @override
@@ -63,6 +66,7 @@ class CharacterRepeater extends LinterRule {
   }
 }
 
+/// Reports structurally identical parser subtrees that can be shared.
 class DuplicateParser extends LinterRule {
   /// Minimum local structural node count (counting each nested
   /// [LabeledParser] boundary as 1 atomic node) required to report a
@@ -97,7 +101,10 @@ class DuplicateParser extends LinterRule {
   }
 }
 
+/// Reports parsers that directly or indirectly invoke themselves without
+/// consuming input.
 class LeftRecursion extends LinterRule {
+  /// Constructs a left-recursion linter rule.
   const new() : super(LinterType.error, 'Left recursion');
 
   @override
@@ -119,7 +126,9 @@ class LeftRecursion extends LinterRule {
   }
 }
 
+/// Reports [ChoiceParser] branches that are themselves nested choices.
 class NestedChoice extends LinterRule {
+  /// Constructs a nested-choice linter rule.
   const new() : super(LinterType.info, 'Nested choice');
 
   @override
@@ -145,7 +154,10 @@ class NestedChoice extends LinterRule {
   }
 }
 
+/// Reports [LimitedRepeatingParser] instances whose limit can match empty
+/// input.
 class NullableLimit extends LinterRule {
+  /// Constructs a nullable-limit linter rule.
   const new() : super(LinterType.warning, 'Nullable limit');
 
   @override
@@ -165,7 +177,9 @@ class NullableLimit extends LinterRule {
   }
 }
 
+/// Reports positive or negative lookahead parsers whose delegate is nullable.
 class NullableLookahead extends LinterRule {
+  /// Constructs a nullable-lookahead linter rule.
   const new() : super(LinterType.warning, 'Nullable lookahead');
 
   @override
@@ -196,7 +210,9 @@ class NullableLookahead extends LinterRule {
   }
 }
 
+/// Reports repeaters and trimmers that can loop indefinitely on empty input.
 class NullableRepeater extends LinterRule {
+  /// Constructs a nullable-repeater linter rule.
   const new() : super(LinterType.error, 'Nullable repeater');
 
   @override
@@ -238,7 +254,10 @@ class NullableRepeater extends LinterRule {
   }
 }
 
+/// Reports reachable inline [SequentialParser] choice branches that share an
+/// identical leading child.
 class OverlappingChoice extends LinterRule {
+  /// Constructs an overlapping-choice linter rule.
   const new() : super(LinterType.info, 'Overlapping choice');
 
   @override
@@ -291,7 +310,9 @@ class OverlappingChoice extends LinterRule {
   }
 }
 
+/// Reports duplicate branches within a [ChoiceParser].
 class RepeatedChoice extends LinterRule {
+  /// Constructs a repeated-choice linter rule.
   const new() : super(LinterType.warning, 'Repeated choice');
 
   @override
@@ -320,7 +341,10 @@ class RepeatedChoice extends LinterRule {
   }
 }
 
+/// Reports [ChoiceParser] branches that are shadowed by an earlier more
+/// general branch.
 class ShadowedChoice extends LinterRule {
+  /// Constructs a shadowed-choice linter rule.
   const new() : super(LinterType.warning, 'Shadowed choice');
 
   @override
@@ -394,7 +418,10 @@ class ShadowedChoice extends LinterRule {
   }
 }
 
+/// Reports [FlattenParser] wrappers around parsers that already return the
+/// accepted input string.
 class UnnecessaryFlatten extends LinterRule {
+  /// Constructs an unnecessary-flatten linter rule.
   const new() : super(LinterType.warning, 'Unnecessary flatten');
 
   @override
@@ -422,7 +449,9 @@ class UnnecessaryFlatten extends LinterRule {
   }
 }
 
+/// Reports [ResolvableParser] instances left in a parser graph.
 class UnnecessaryResolvable extends LinterRule {
+  /// Constructs an unnecessary-resolvable linter rule.
   const new() : super(LinterType.warning, 'Unnecessary resolvable');
 
   @override
@@ -442,7 +471,10 @@ class UnnecessaryResolvable extends LinterRule {
   }
 }
 
+/// Reports adjacent single-character [ChoiceParser] branches that can be
+/// merged into a single character predicate.
 class UnmergedCharacterChoice extends LinterRule {
+  /// Constructs an unmerged-character-choice linter rule.
   const new() : super(LinterType.info, 'Unmerged character choice');
 
   @override
@@ -480,7 +512,10 @@ class UnmergedCharacterChoice extends LinterRule {
   }
 }
 
+/// Reports [FlattenParser] instances without a failure message, which cannot
+/// use fast parsing mode.
 class UnoptimizedFlatten extends LinterRule {
+  /// Constructs an unoptimized-flatten linter rule.
   const new() : super(LinterType.info, 'Unoptimized flatten');
 
   @override
@@ -500,7 +535,9 @@ class UnoptimizedFlatten extends LinterRule {
   }
 }
 
+/// Reports [ChoiceParser] branches following a nullable branch.
 class UnreachableChoice extends LinterRule {
+  /// Constructs an unreachable-choice linter rule.
   const new() : super(LinterType.warning, 'Unreachable choice');
 
   @override
@@ -529,7 +566,9 @@ class UnreachableChoice extends LinterRule {
   }
 }
 
+/// Reports [OptionalParser] wrappers whose delegate is already nullable.
 class UnreachableOptional extends LinterRule {
+  /// Constructs an unreachable-optional linter rule.
   const new() : super(LinterType.warning, 'Unreachable optional');
 
   @override
@@ -549,7 +588,10 @@ class UnreachableOptional extends LinterRule {
   }
 }
 
+/// Reports unresolved [SettableParser] placeholders still pointing to a
+/// [FailureParser].
 class UnresolvedSettable extends LinterRule {
+  /// Constructs an unresolved-settable linter rule.
   const new() : super(LinterType.error, 'Unresolved settable');
 
   @override
@@ -568,7 +610,9 @@ class UnresolvedSettable extends LinterRule {
   }
 }
 
+/// Reports result-discarding parsers that wrap sub-parsers computing results.
 class UnusedResult extends LinterRule {
+  /// Constructs an unused-result linter rule.
   const new() : super(LinterType.info, 'Unused result');
 
   @override
@@ -597,7 +641,7 @@ class UnusedResult extends LinterRule {
     while (queue.isNotEmpty) {
       final current = queue.removeFirst();
       if (_isBoundary(current)) continue;
-      if (isResultProducing(current)) {
+      if (_isResultProducing(current)) {
         discarded.add(current);
         continue;
       }
@@ -638,7 +682,7 @@ class UnusedResult extends LinterRule {
       (parser is MapParser && parser.hasSideEffects) ||
       parser is ContinuationParser;
 
-  bool isResultProducing(Parser parser) =>
+  bool _isResultProducing(Parser parser) =>
       parser is CastParser ||
       parser is CastListParser ||
       parser is ConstantParser ||

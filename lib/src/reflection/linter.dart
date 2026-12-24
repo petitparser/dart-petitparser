@@ -2,7 +2,7 @@ import 'package:meta/meta.dart';
 
 import '../core/parser.dart';
 import 'analyzer.dart';
-import 'internal/linter_rules.dart';
+import 'linter_rules.dart';
 
 /// The type of a linter issue.
 enum LinterType { info, warning, error }
@@ -104,6 +104,9 @@ const allLinterRules = [
 /// Returns a list of linter issues found when analyzing the parser graph
 /// reachable from [parser].
 ///
+/// An existing [analyzer] rooted at [parser] can be passed to reuse cached
+/// static analysis across multiple calls.
+///
 /// The optional [callback] is triggered during the search for each issue
 /// discovered.
 ///
@@ -112,13 +115,18 @@ const allLinterRules = [
 /// of `LinterType.info` are ignored by default).
 List<LinterIssue> linter(
   Parser parser, {
+  Analyzer? analyzer,
   LinterCallback? callback,
   List<LinterRule>? rules,
   Set<String> excludedRules = const {},
   Set<LinterType> excludedTypes = const {LinterType.info},
 }) {
+  assert(
+    analyzer == null || analyzer.root == parser,
+    'analyzer.root must match parser',
+  );
   final issues = <LinterIssue>[];
-  final analyzer = Analyzer(parser);
+  final effectiveAnalyzer = analyzer ?? Analyzer(parser);
   final selectedRules =
       rules ??
       allLinterRules
@@ -128,9 +136,9 @@ List<LinterIssue> linter(
                 !excludedTypes.contains(rule.type),
           )
           .toList(growable: false);
-  for (final parser in analyzer.parsers) {
+  for (final parser in effectiveAnalyzer.parsers) {
     for (final rule in selectedRules) {
-      rule.run(analyzer, parser, (issue) {
+      rule.run(effectiveAnalyzer, parser, (issue) {
         if (callback != null) {
           callback(issue);
         }
