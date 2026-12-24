@@ -1,6 +1,7 @@
 # PetitParser for Dart
 
 [![Pub Package](https://img.shields.io/pub/v/petitparser.svg)](https://pub.dev/packages/petitparser)
+[![Install in VS Code](https://img.shields.io/badge/VS%20Code-Install%20PetitParser%20Tools-007ACC?logo=visualstudiocode&logoColor=white)](vscode:extension/lukas-renggli.petitparser-tools)
 [![Build Status](https://github.com/petitparser/dart-petitparser/actions/workflows/dart.yml/badge.svg?branch=main)](https://github.com/petitparser/dart-petitparser/actions)
 [![Code Coverage](https://codecov.io/gh/petitparser/dart-petitparser/branch/main/graph/badge.svg?token=2yW74MVgun)](https://codecov.io/gh/petitparser/dart-petitparser)
 [![GitHub Issues](https://img.shields.io/github/issues/petitparser/dart-petitparser.svg)](https://github.com/petitparser/dart-petitparser/issues)
@@ -8,22 +9,23 @@
 [![GitHub Stars](https://img.shields.io/github/stars/petitparser/dart-petitparser.svg)](https://github.com/petitparser/dart-petitparser/stargazers)
 [![GitHub License](https://img.shields.io/badge/license-MIT-blue.svg)](https://raw.githubusercontent.com/petitparser/dart-petitparser/main/LICENSE)
 
-PetitParser makes writing parsers in Dart fast, enjoyable, and fully type-safe.
+PetitParser makes writing parsers in Dart straightforward, fast, and type-safe.
 
-Instead of writing fragile regular expressions or configuring complex external code generators, PetitParser lets you build parsers directly in plain Dart code. You assemble small, specialized parsers like building bricks to model everything from simple configuration values to full programming languages.
+Skip the fragile regexes and external code generators. Write parsers as plain Dart code: snap small, focused building blocks together to handle anything from config snippets to full programming languages.
 
-Try live interactive examples on the [PetitParser website](https://petitparser.github.io/) or explore full grammar implementations in the [examples repository](https://github.com/petitparser/dart-petitparser-examples).
+Try live demos on the [PetitParser website](https://petitparser.github.io/) or browse full grammars in the [examples repository](https://github.com/petitparser/dart-petitparser-examples).
 
-## ✨ Why PetitParser?
+## Why PetitParser?
 
-- 🧩 **Composable**: Combine simple parsers into rich grammars using familiar operators and methods.
-- 🛡️ **Type-Safe**: Take advantage of modern Dart records, generics, and pattern matching without casting dynamic types.
-- ⚡ **Fast & Efficient**: Optimized character predicates and dedicated fast-path parsing keep execution blazing fast.
-- 🔍 **Debuggable**: Step through parsing in your IDE, inspect tokens, and visualize execution trees with built-in tools.
-- 🛠️ **Extensible**: Transform raw text directly into strongly typed models, syntax trees, or domain objects on the fly.
-- 🌐 **Open Source & Battle-Tested**: Highly tested, well-documented, and trusted across production Dart and Flutter applications.
+- **[Composable](#core-building-blocks)**: Build complex grammars from small, reusable parsers using plain Dart operators and methods.
+- **[Type-Safe](#handling-results)**: Dart records, generics, and pattern matching from end to end, with no `dynamic` casts required.
+- **[Fast](#grammar-linting-and-optimization)**: Specialized character predicates, grammar optimization, and allocation-free fast paths.
+- **[Debuggable](#debugging-tracing-and-profiling)**: Built-in tracing, profiling, backtrack detection, and farthest-failure diagnostics.
+- **[IDE and Static Analysis Tooling](#ide-and-static-analysis-tooling)**: Live grammar lints, quick fixes, Railroad & Dependency diagrams, and a time-travel debugger in [PetitParser Tools](https://github.com/petitparser/dart-petitparser-tools).
+- **[Extensible](#transforming-results)**: Map raw input directly into typed models, ASTs, or domain objects while parsing.
+- **[Open Source](#license) and [Battle-Tested](#history)**: MIT-licensed, 100% tested, and used in production Dart and Flutter apps for over a decade.
 
-## 🚀 Quick Start
+## Quick Start
 
 Add PetitParser to your Dart or Flutter project:
 
@@ -56,19 +58,19 @@ void main() {
 }
 ```
 
-Notice what happened here:
+Step by step:
 
-- `letter().plus()` matched consecutive letters, and `.flatten()` turned them into a `String`.
-- `digit().plus()` matched consecutive digits, and `.map(int.parse)` transformed them immediately into an `int`.
-- `.skip(after: char('='))` consumed the separator without cluttering the result.
-- `.then(...)` combined both parts into a strongly typed record `(String, int)`.
-- `.map2(...)` mapped both positional values into a readable named record.
+- `letter().plus()` matches one or more letters; `.flatten()` turns them into a `String`.
+- `digit().plus()` matches digits; `.map(int.parse)` parses them straight into an `int`.
+- `.skip(after: char('='))` consumes the separator and drops it from the result.
+- `.then(...)` combines both sides into a typed `(String, int)` record.
+- `.map2(...)` turns the positional record into a named one.
 
-## 🧩 Core Building Blocks
+## Core Building Blocks
 
-Every grammar in PetitParser is constructed from three fundamental concepts: matching text, combining parsers, and transforming results.
+PetitParser boils down to three things: matching text, combining parsers, and transforming results.
 
-### 🔡 Matching Text
+### Matching Text
 
 Primitive parsers recognize basic character patterns:
 
@@ -122,9 +124,9 @@ Primitive parsers recognize basic character patterns:
 
 Most character parsers accept optional parameters such as `ignoreCase: true` for case-insensitive matching and `unicode: true` for full Unicode code-point support.
 
-### 🔗 Combining Parsers
+### Combining Parsers
 
-Snap individual parsers together to recognize structured input:
+Compose primitive parsers to describe structure:
 
 - **Sequences**: Run parsers in order. `letter().then(digit())` returns a typed Dart record with each result:
 
@@ -170,9 +172,9 @@ Snap individual parsers together to recognize structured input:
     digit().plusSeparated(char(',')).parse('1,2,3').value.elements; // ['1', '2', '3']
     ```
 
-### 🎨 Transforming Results
+### Transforming Results
 
-Rather than traversing an untyped syntax tree after the fact, PetitParser lets you transform data while parsing:
+Skip building a throwaway parse tree. Transform values inline as they match:
 
 - `parser.flatten()` merges matched characters into a single `String`:
 
@@ -208,9 +210,9 @@ Rather than traversing an untyped syntax tree after the fact, PetitParser lets y
       .value; // 'a:1'
   ```
 
-## 🎯 Handling Results
+## Handling Results
 
-Calling `parse` on a string returns a `Result`. You can inspect the outcome using Dart pattern matching:
+`parse` returns a `Result`, which you can handle with Dart pattern matching:
 
 ```dart
 final parser = digit().plus().flatten().map(int.parse);
@@ -228,7 +230,7 @@ handleResult(parser.parse('123')); // Parsed 123
 handleResult(parser.parse('abc')); // Error at 0: digit expected
 ```
 
-If you only need to know whether an input string conforms to your grammar, use `accept`:
+If you only need a yes/no check, call `accept`:
 
 ```dart
 if (parser.accept('123')) {
@@ -236,7 +238,7 @@ if (parser.accept('123')) {
 }
 ```
 
-To extract all matching occurrences across a larger body of text, use `allMatches`:
+To pull every match out of a larger string, call `allMatches`:
 
 ```dart
 final words = letter().plus().flatten();
@@ -245,11 +247,11 @@ final matches = words.allMatches('two words 123');
 print(matches); // (two, words)
 ```
 
-## 🛠️ Practical Examples
+## Practical Examples
 
-### 📋 Delimited Lists
+### Delimited Lists
 
-This example parses a comma-separated list of integers like `'1, 2, 3'` into a Dart `List<int>`:
+Parse a comma-separated list of integers like `'1, 2, 3'` into a `List<int>`:
 
 ```dart
 final number = digit().plus().flatten().map(int.parse);
@@ -261,11 +263,11 @@ final result = numbers.parse('1, 2, 3');
 print(result.value); // [1, 2, 3]
 ```
 
-`list.elements` gives you a typed `List<int>` containing only the parsed numbers, neatly dropping the comma characters.
+`list.elements` gives you a typed `List<int>` with the commas already dropped.
 
-### 🧮 Expression Builder
+### Expression Builder
 
-This example parses and evaluates mathematical expressions containing numbers, parentheses, negation, exponentiation, multiplication, division, addition, and subtraction:
+Parse and evaluate math expressions with numbers, parentheses, unary minus, exponentiation, multiplication, division, addition, and subtraction:
 
 ```dart
 import 'dart:math' as math;
@@ -320,9 +322,9 @@ print(parser.parse('2 ^ -2 ^ 3').value);  // 0.00390625
 print(parser.parse('-8 + 2').value);      // -6
 ```
 
-### 🌲 Recursive Structures
+### Recursive Structures
 
-This example parses nested JSON-style arrays of numbers like `'[1, [2, 3], 4]'` into a hierarchy of Dart lists:
+Parse nested JSON-style number arrays like `'[1, [2, 3], 4]'`:
 
 ```dart
 final value = undefined<Object>();
@@ -344,11 +346,11 @@ final parser = value.end();
 print(parser.parse('[1, [2, 3], 4]').value); // [1, [2, 3], 4]
 ```
 
-### 🏛️ Large Grammars
+### Large Grammars
 
-When a grammar grows to dozens or hundreds of productions, organizing rules as separate variables can become difficult to maintain. Subclassing `GrammarDefinition` lets you organize rules as methods on a class, resolving complex mutual recursions cleanly.
+Once a grammar grows past a handful of rules, loose variables get messy. Subclass `GrammarDefinition` to declare productions as methods on a class and let `resolve` wire up mutual recursion for you.
 
-This example parses and evaluates arithmetic expressions using a modular, strongly typed grammar definition:
+Here is an arithmetic expression evaluator written as a `GrammarDefinition`:
 
 ```dart
 class ExpressionGrammarDefinition extends GrammarDefinition<num> {
@@ -381,7 +383,7 @@ class ExpressionGrammarDefinition extends GrammarDefinition<num> {
 }
 ```
 
-References between rules use `ref0(rule)` to preserve strong types and resolve mutual dependencies dynamically when building the parser:
+Rule references use `ref0(rule)` to keep types intact and defer recursive resolution until build time:
 
 ```dart
 final definition = ExpressionGrammarDefinition();
@@ -391,7 +393,7 @@ print(parser.parse('1 + 2 * 3').value); // 7
 print(parser.parse('(1 + 2) * 3').value); // 9
 ```
 
-You can also build a parser starting from any specific production rule in the grammar using `buildFrom`:
+You can also build from any single production rule with `buildFrom`:
 
 ```dart
 final numberParser = definition.buildFrom(ref0(definition.number));
@@ -400,11 +402,11 @@ print(numberParser.parse('42').value); // 42
 
 Organizing grammars this way makes them easy to navigate, refactor, and test production by production in your IDE.
 
-## 🔬 Advanced Capabilities
+## Advanced Capabilities
 
-### 📍 Source Positions and Tokens
+### Source Positions and Tokens
 
-If you are writing a compiler, linter, or syntax highlighter, you often need to know exactly where in the source file an element appeared. Wrap any parser with `.token()` to capture its start and stop offsets, line number, and column number:
+Writing a compiler, linter, or highlighter? Wrap any parser with `.token()` to keep its start/stop offsets along with line and column numbers:
 
 ```dart
 final id = letter().plus().flatten().token();
@@ -417,9 +419,9 @@ print(token.startLocation); // (line: 1, column: 1)
 print(token.stopLocation);  // (line: 1, column: 6)
 ```
 
-### 🔭 Lookaheads and Semantic Guards
+### Lookaheads and Semantic Guards
 
-You can inspect the upcoming input stream without consuming characters:
+Peek ahead without consuming input:
 
 - `parser.and()` performs positive lookahead, succeeding only if `parser` matches next without advancing the input position.
 - `parser.not()` performs negative lookahead, succeeding only if `parser` fails to match next.
@@ -434,9 +436,9 @@ print(keyword.parse('let').value); // 'let'
 print(keyword.accept('letter'));   // false
 ```
 
-### ⏳ Lazy Repetition
+### Lazy Repetition
 
-Standard repetition combinators like `star()` are possessive and consume as much input as possible. When matching delimited content like multi-line comments or quoted strings, use `starLazy` or `plusLazy` to stop as soon as a boundary parser succeeds:
+Standard repeaters like `star()` are possessive and eat as much input as they can. For delimited content like block comments or quoted strings, use `starLazy` or `plusLazy` to stop as soon as the closing delimiter matches:
 
 ```dart
 final comment = string('/*')
@@ -447,16 +449,16 @@ final comment = string('/*')
 print(comment.parse('/* note */').value); // ' note '
 ```
 
-### 📏 Indentation-Based Grammars
+### Indentation-Based Grammars
 
-Languages like Python or YAML use indentation rather than braces to define code blocks. The `package:petitparser/indent.dart` library provides `Indent` to coordinate indentation levels across nested structures:
+For languages like Python or YAML, `package:petitparser/indent.dart` provides `Indent`:
 
 - `indent.same`: Matches and consumes the currently active indentation level.
 - `indent.during(body)`: Increases indentation before running `body`, verifies deeper indentation, and restores the parent indentation level afterwards (with automatic rollback if `body` fails).
 
-### 🌊 Streaming and Iteration
+### Streaming and Iteration
 
-For incremental, lazy, and chunked processing across streams or large text inputs, import `package:petitparser/stream.dart`:
+For lazy, incremental, or chunked parsing over large inputs and streams, import `package:petitparser/stream.dart`:
 
 - `parser.parseIterable(input)`: Lazily yields parsed tokens from a string as an `Iterable`.
 - `parser.parseStream(input)`: Emits parsed results as an asynchronous `Stream`.
@@ -476,9 +478,9 @@ final results = await chunks.parseWith(tag).toList();
 print(results); // ['<alpha>', '<beta>']
 ```
 
-### 🩺 Grammar Linting and Optimization
+### Grammar Linting and Optimization
 
-Grammars can contain subtle issues such as unreachable branches, infinite loops, or accidental left-recursions. PetitParser provides a built-in linter and optimizer in `package:petitparser/reflection.dart`:
+Catch unreachable branches, infinite loops, and left recursion with the linter and optimizer in `package:petitparser/reflection.dart`:
 
 ```dart
 import 'package:checks/checks.dart';
@@ -494,9 +496,9 @@ test('grammar verification', () {
 
 Use `optimize(parser)` to iteratively rewrite parser graphs to a fixpoint (merging character choices and string sequences, flattening and pruning choices, removing redundant delegates and duplicates, and specializing repeaters).
 
-### ⏱️ Debugging, Tracing, and Profiling
+### Debugging, Tracing, and Profiling
 
-When a parser behaves unexpectedly on a particular input, wrap it with `trace` to see each step it takes:
+When a parser surprises you on some input, wrap it with `trace` to watch every step:
 
 ```dart
 import 'package:petitparser/debug.dart';
@@ -506,7 +508,7 @@ final parser = letter().then(digit());
 trace(parser).parse('a1');
 ```
 
-This prints a clear activation tree showing which parsers were called and how they succeeded or failed:
+This prints the activation tree along with each success and failure:
 
 ```text
 SequenceParser2<String, String>
@@ -519,19 +521,42 @@ Success<(String, String)>[1:3]: (a, 1)
 
 For deeper inspection, `package:petitparser/debug.dart` also provides `profile(parser)` (invocation, success, and failure counts plus elapsed time per parser), `backtrack(parser)` (per-position duplicate re-parsing hotspots), `progress(parser)` (cursor movement), and `diagnose(parser)` (farthest-failure diagnostics with active rule stacks).
 
-## 📚 Resources
+## IDE and Static Analysis Tooling
+
+[PetitParser Tools](https://github.com/petitparser/dart-petitparser-tools) brings live grammar lints, quick fixes, Railroad & Dependency diagrams, an interactive Run & time-travel debugger, and an MCP server right onto your plain Dart `GrammarDefinition` and `Parser` code.
+
+[![Install in VS Code](https://img.shields.io/badge/VS%20Code-Install%20Extension-007ACC?logo=visualstudiocode&logoColor=white)](vscode:extension/lukas-renggli.petitparser-tools)
+
+- **VS Code:** Install **[PetitParser Tools](vscode:extension/lukas-renggli.petitparser-tools)** and run **`PetitParser: Enable in Project`** to wire up the analyzer plugin.
+- **CLI (any Dart or Flutter project):**
+
+  ```bash
+  dart pub global activate petitparser_tools
+  petitparser_tools init
+  ```
+
+- **CI / IntelliJ / Android Studio (`analysis_options.yaml`):**
+
+  ```yaml
+  plugins:
+    petitparser_tools: ^0.1.0
+  ```
+
+  No `pubspec.yaml` changes, no version conflicts. `dart analyze` and `flutter analyze` pick up the plugin automatically.
+
+## Resources
 
 - [Website](https://petitparser.github.io/): Interactive web demos and ports to other languages.
 - [GitHub Repository](https://github.com/petitparser/dart-petitparser): Source code, discussions, and issue tracker.
 - [API Documentation](https://pub.dev/documentation/petitparser/latest/): Detailed class and method reference.
 - [Examples Repository](https://github.com/petitparser/dart-petitparser-examples): Full implementations for JSON, Lisp, Math, Smalltalk, and more.
 
-## 📜 History
+## History
 
-Grammars for programming languages are traditionally specified statically. They are hard to compose and reuse due to ambiguities that inevitably arise. PetitParser combines ideas from [scannerless parsing](https://en.wikipedia.org/wiki/Scannerless_parsing), [parser combinators](https://en.wikipedia.org/wiki/Parser_combinator), [parsing expression grammars](https://en.wikipedia.org/wiki/Parsing_expression_grammar) (PEG), and packrat parsers to model grammars and parsers as objects that can be reconfigured dynamically.
+Static grammars are awkward to compose and reuse because ambiguities creep in fast. PetitParser blends [scannerless parsing](https://en.wikipedia.org/wiki/Scannerless_parsing), [parser combinators](https://en.wikipedia.org/wiki/Parser_combinator), [parsing expression grammars](https://en.wikipedia.org/wiki/Parsing_expression_grammar) (PEG), and packrat parsing so grammars are just objects you can compose and reconfigure at runtime.
 
-PetitParser was originally created in [Smalltalk](https://www.lukas-renggli.ch/smalltalk/helvetia/petitparser). Later on, as a way to learn and explore these platforms, I reimplemented PetitParser in [Java](https://github.com/petitparser/java-petitparser) and [Dart](https://github.com/petitparser/dart-petitparser). All implementations share a consistent architecture while adopting the idioms and modern best practices of each target language.
+PetitParser started in [Smalltalk](https://www.lukas-renggli.ch/smalltalk/helvetia/petitparser) and later got reimplemented in [Java](https://github.com/petitparser/java-petitparser) and [Dart](https://github.com/petitparser/dart-petitparser). All three share the same core design while leaning into each language's idioms.
 
-## 📄 License
+## License
 
 The MIT License, see [LICENSE](https://raw.githubusercontent.com/petitparser/dart-petitparser/main/LICENSE).
