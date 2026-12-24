@@ -1,4 +1,6 @@
+/// @docImport '../../parser/combinator/skip.dart';
 /// @docImport '../../parser/utils/labeled.dart';
+/// @docImport '../../parser/utils/resolvable.dart';
 library;
 
 import '../../core/parser.dart';
@@ -6,10 +8,14 @@ import '../analyzer.dart';
 import '../linter.dart';
 
 /// Reports structurally identical parser subtrees that can be shared.
+///
+/// [ResolvableParser] placeholders are skipped, and implicit null-result
+/// epsilons created by one-sided [SkipParser] calls are excluded from
+/// duplicate matching and local subtree size counts.
 class DuplicateParserLinterRule extends LinterRule {
   /// Minimum local structural node count (counting each nested
-  /// [LabeledParser] boundary as 1 atomic node) required to report a
-  /// duplicate.
+  /// [LabeledParser] boundary as 1 atomic node and excluding implicit
+  /// [SkipParser] epsilons) required to report a duplicate.
   static const defaultMinSubtreeSize = 4;
 
   /// Constructs a duplicate parser linter rule.

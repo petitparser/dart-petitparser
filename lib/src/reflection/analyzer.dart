@@ -4,8 +4,12 @@ import 'dart:math' show max;
 import 'package:meta/meta.dart';
 
 import '../core/parser.dart';
+import '../parser/combinator/settable.dart';
+import '../parser/combinator/skip.dart';
 import '../parser/misc/epsilon.dart';
+import '../parser/misc/failure.dart';
 import '../parser/utils/labeled.dart';
+import '../parser/utils/resolvable.dart';
 import 'internal/cycle_set.dart';
 import 'internal/first_set.dart';
 import 'internal/follow_set.dart';
@@ -155,18 +159,36 @@ final class Analyzer {
   late final Map<int, Map<Parser, List<Parser>>> _maximalDuplicates = {};
 
   Map<Parser, List<Parser>> _computeMaximalDuplicateGroups(int minSubtreeSize) {
+    final syntheticParsers = Set<Parser>.identity();
+    for (final parser in _parsers) {
+      if (parser case SkipParser(:final before, :final after)) {
+        if (_isImplicitSkipEpsilon(before)) syntheticParsers.add(before);
+        if (_isImplicitSkipEpsilon(after)) syntheticParsers.add(after);
+      } else if (parser case SettableParser(
+        delegate: final FailureParser delegate,
+      )) {
+        syntheticParsers.add(delegate);
+      }
+    }
     final seenGroups = Set<List<Parser>>.identity();
     final candidates = <({int order, int size, List<Parser> group})>[];
     var order = 0;
     for (final parser in _parsers) {
+      if (parser is ResolvableParser) continue;
       final group = _equalParsers[parser]!;
       if (group.length < 2 || !seenGroups.add(group)) continue;
-      final size = group.fold<int>(
+      final effectiveGroup = group.any(syntheticParsers.contains)
+          ? List<Parser>.unmodifiable(
+              group.where((each) => !syntheticParsers.contains(each)),
+            )
+          : group;
+      if (effectiveGroup.length < 2) continue;
+      final size = effectiveGroup.fold<int>(
         0,
         (best, each) => max(best, _localSubtreeSize(each)),
       );
       if (size >= minSubtreeSize) {
-        candidates.add((order: order++, size: size, group: group));
+        candidates.add((order: order++, size: size, group: effectiveGroup));
       }
     }
     candidates.sort((a, b) {
@@ -190,6 +212,9 @@ final class Analyzer {
   static final sentinel = EpsilonParser<void>(null);
 }
 
+bool _isImplicitSkipEpsilon(Parser parser) =>
+    parser is EpsilonParser && parser.result == null;
+
 int _localSubtreeSize(Parser root) {
   final visited = Set<Parser>.identity();
   final stack = <Parser>[root];
@@ -199,7 +224,15 @@ int _localSubtreeSize(Parser root) {
     if (!visited.add(current)) continue;
     count++;
     if (!identical(current, root) && current is LabeledParser) continue;
-    stack.addAll(current.children);
+    if (current case SkipParser(:final before, :final delegate, :final after)) {
+      if (!_isImplicitSkipEpsilon(before)) stack.add(before);
+      stack.add(delegate);
+      if (!_isImplicitSkipEpsilon(after)) stack.add(after);
+    } else if (current case SettableParser(delegate: FailureParser())) {
+      continue;
+    } else {
+      stack.addAll(current.children);
+    }
   }
   return count;
 }

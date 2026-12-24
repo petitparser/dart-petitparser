@@ -275,13 +275,127 @@ void main() {
             ]),
         ]);
       });
+      test('ignores implicit SkipParser epsilons in subtree size', () {
+        final before1 = char('a').skip(before: char(r'\'));
+        final before2 = char('a').skip(before: char(r'\'));
+        final beforePair = seq2(before1, before2);
+        check(linter(beforePair, rules: rules)).isEmpty;
+        check(
+          linter(
+            beforePair,
+            rules: const [DuplicateParserLinterRule(minSubtreeSize: 3)],
+          ),
+        ).matchesInOrder([
+          .it()
+            ..parser.identicalTo(before1)
+            ..related.matchesInOrder([.it()..identicalTo(before2)]),
+        ]);
+
+        final afterPair = seq2(
+          char('a').skip(after: char(';')),
+          char('a').skip(after: char(';')),
+        );
+        check(linter(afterPair, rules: rules)).isEmpty;
+
+        final both1 = char('a').skip(before: char('('), after: char(')'));
+        final both2 = char('a').skip(before: char('('), after: char(')'));
+        check(linter(seq2(both1, both2), rules: rules)).matchesInOrder([
+          .it()
+            ..parser.identicalTo(both1)
+            ..related.matchesInOrder([.it()..identicalTo(both2)]),
+        ]);
+
+        final nestedBefore1 = char('a')
+            .skip(before: seq2(char('x'), char('y')));
+        final nestedBefore2 = char('a')
+            .skip(before: seq2(char('x'), char('y')));
+        check(linter(seq2(nestedBefore1, nestedBefore2), rules: rules))
+            .matchesInOrder([
+              .it()
+                ..parser.identicalTo(nestedBefore1)
+                ..related.matchesInOrder([.it()..identicalTo(nestedBefore2)]),
+            ]);
+
+        final explicitEpsilon1 = char('a')
+            .skip(before: char('('), after: epsilonWith<String>('x'));
+        final explicitEpsilon2 = char('a')
+            .skip(before: char('('), after: epsilonWith<String>('x'));
+        check(
+          linter(seq2(explicitEpsilon1, explicitEpsilon2), rules: rules),
+        ).matchesInOrder([
+          .it()
+            ..parser.identicalTo(explicitEpsilon1)
+            ..related.matchesInOrder([.it()..identicalTo(explicitEpsilon2)]),
+        ]);
+
+        const minOne = [DuplicateParserLinterRule(minSubtreeSize: 1)];
+        final unrelated = seq2(
+          char('a').skip(before: char('(')),
+          char('b').skip(before: char('[')),
+        );
+        check(linter(unrelated, rules: minOne)).isEmpty;
+
+        final withSingleExplicit = seq2(
+          epsilon(),
+          char('a').skip(before: char('(')),
+        );
+        check(linter(withSingleExplicit, rules: minOne)).isEmpty;
+
+        final eps1 = epsilon();
+        final eps2 = epsilon();
+        final withTwoExplicit = seq3(
+          char('a').skip(before: char('(')),
+          eps1,
+          eps2,
+        );
+        check(linter(withTwoExplicit, rules: minOne)).matchesInOrder([
+          .it()
+            ..parser.identicalTo(eps1)
+            ..related.matchesInOrder([.it()..identicalTo(eps2)]),
+        ]);
+      });
+      test('ignores ResolvableParser placeholders', () {
+        const minOne = [DuplicateParserLinterRule(minSubtreeSize: 1)];
+        final unresolvedPair = seq2(undefined<void>(), undefined<void>());
+        check(linter(unresolvedPair, rules: rules)).isEmpty;
+        check(linter(unresolvedPair, rules: minOne)).isEmpty;
+
+        final mixedFailure = seq2(
+          undefined<void>(),
+          failure<void>(message: 'undefined parser'),
+        );
+        check(linter(mixedFailure, rules: minOne)).isEmpty;
+
+        final smallSettablePair = seq2(
+          seq2(char('a'), char('b')).settable(),
+          seq2(char('a'), char('b')).settable(),
+        );
+        check(linter(smallSettablePair, rules: rules)).isEmpty;
+
+        final body1 = seq3(char('('), digit().plusString(), char(')'));
+        final body2 = seq3(char('('), digit().plusString(), char(')'));
+        final largeSettablePair = seq2(body1.settable(), body2.settable());
+        check(linter(largeSettablePair, rules: rules)).matchesInOrder([
+          .it()
+            ..parser.identicalTo(body1)
+            ..related.matchesInOrder([.it()..identicalTo(body2)]),
+        ]);
+
+        Parser<String> rule() => char('x');
+        final refPair = seq2(ref0(rule), ref0(rule));
+        check(linter(refPair, rules: minOne)).isEmpty;
+      });
       test('handles cyclic duplicate subtrees and DAG size consistently', () {
         final rec1 = undefined<Object>();
         rec1.set(seq3(char('('), rec1.optional(), char(')')));
         final rec2 = undefined<Object>();
         rec2.set(seq3(char('('), rec2.optional(), char(')')));
         final results = linter(seq2(rec1, rec2), rules: rules);
-        check(results).isNotEmpty;
+        check(results).matchesInOrder([
+          .it()
+            ..parser.identicalTo(rec1.delegate)
+            ..related.matchesInOrder([.it()..identicalTo(rec2.delegate)]),
+        ]);
 
         final shared = digit();
         final dag = seq3(shared, shared, char('x'));
