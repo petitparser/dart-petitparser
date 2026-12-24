@@ -1,17 +1,15 @@
 import 'package:checks/checks.dart';
 import 'package:petitparser/petitparser.dart';
 import 'package:petitparser/reflection.dart';
-import 'package:petitparser/src/reflection/internal/optimize_rules.dart'
-    as optimize_rules;
 import 'package:test/scaffolding.dart';
 
 import '../utils/checks.dart';
 
-class PluggableOptimizeRule extends OptimizeRule {
+class PluggableOptimizerRule extends OptimizerRule {
   const new(this._run);
 
   final void Function<R>(
-    OptimizeRule rule,
+    OptimizerRule rule,
     Analyzer analyzer,
     Parser<R> parser,
     ReplaceParser<R> replace,
@@ -23,11 +21,23 @@ class PluggableOptimizeRule extends OptimizeRule {
       _run<R>(this, analyzer, parser, replace);
 }
 
+// ignore: deprecated_member_use_from_same_package
+class _LegacyOptimizeRule extends OptimizeRule {
+  const new();
+
+  @override
+  void run<R>(Analyzer analyzer, Parser<R> parser, ReplaceParser<R> replace) {
+    if (parser is ChoiceParser<R> && parser.children.length == 2) {
+      replace(parser, parser.children.first);
+    }
+  }
+}
+
 void main() {
   test('rules called on all parsers', () {
     final seen = <Parser>{};
     final input = char('a') | char('b');
-    final rule = PluggableOptimizeRule(
+    final rule = PluggableOptimizerRule(
       <R>(rule, analyzer, parser, replace) => seen.add(parser),
     );
     final result = optimize(
@@ -40,7 +50,7 @@ void main() {
   });
   test('root replacement performed', () {
     final input = 'input'.toParser(), output = 'output'.toParser();
-    final rule = PluggableOptimizeRule(<R>(rule, analyzer, parser, replace) {
+    final rule = PluggableOptimizerRule(<R>(rule, analyzer, parser, replace) {
       if (parser == input) {
         replace(input as Parser<R>, output as Parser<R>);
       }
@@ -58,7 +68,7 @@ void main() {
   test('ignores cyclic and self-loop replacements cleanly', () {
     final a = char('a'), b = char('b');
     final parser = seq2(a, b);
-    final cyclicRule = PluggableOptimizeRule(<R>(
+    final cyclicRule = PluggableOptimizerRule(<R>(
       rule,
       analyzer,
       node,
@@ -73,7 +83,7 @@ void main() {
   });
   test('child replacement performed', () {
     final input = char('a') | char('b'), replacement = char('c');
-    final rule = PluggableOptimizeRule(<R>(rule, analyzer, parser, replace) {
+    final rule = PluggableOptimizerRule(<R>(rule, analyzer, parser, replace) {
       if (parser is CharacterParser &&
           (parser as CharacterParser).message == '"b" expected') {
         replace(parser, replacement as Parser<R>);
@@ -90,9 +100,22 @@ void main() {
     check(result).identicalTo(input);
     check(result.children[1]).identicalTo(replacement);
   });
+  test('deprecated OptimizeRule typedef aliases OptimizerRule', () {
+    // ignore: deprecated_member_use_from_same_package
+    const defaults = <OptimizeRule>[...allOptimizerRules];
+    check(defaults).length.equals(allOptimizerRules.length);
+
+    // ignore: deprecated_member_use_from_same_package
+    const OptimizeRule legacyRule = _LegacyOptimizeRule();
+    check(legacyRule).isA<OptimizerRule>();
+    // ignore: deprecated_member_use_from_same_package
+    final rules = <OptimizeRule>[legacyRule];
+    final choice = [char('a'), char('b')].toChoiceParser();
+    check(optimize(choice, rules: rules)).identicalTo(choice.children.first);
+  });
   group('rules', () {
     group('character repeater', () {
-      const rules = [optimize_rules.CharacterRepeater()];
+      const rules = [CharacterRepeaterOptimizerRule()];
       test('with predicate parser', () {
         final character = char('a');
         final parser = character.repeat(2, 3).flatten();
@@ -136,7 +159,7 @@ void main() {
       });
     });
     group('merge character choice', () {
-      const rules = [optimize_rules.MergeCharacterChoice()];
+      const rules = [MergeCharacterChoiceOptimizerRule()];
       test('merges adjacent character parsers', () {
         final parser = [letter(), char('_'), char('\$')].toChoiceParser();
         final result = optimize(parser, rules: rules);
@@ -195,7 +218,7 @@ void main() {
       });
     });
     group('merge string sequence', () {
-      const rules = [optimize_rules.MergeStringSequence()];
+      const rules = [MergeStringSequenceOptimizerRule()];
       test('merges char and string sequences under flatten with message', () {
         final parser = seq3(
           char('<'),
@@ -224,7 +247,7 @@ void main() {
       });
     });
     group('nested choice', () {
-      const rules = [optimize_rules.FlattenChoice()];
+      const rules = [FlattenChoiceOptimizerRule()];
       test('with issue', () {
         final parser = [
           char('1'),
@@ -281,7 +304,7 @@ void main() {
       });
     });
     group('prune choice', () {
-      const rules = [optimize_rules.PruneChoice()];
+      const rules = [PruneChoiceOptimizerRule()];
       test('removes duplicates and unreachable branches after nullable', () {
         final parser = [
           char('1'),
@@ -311,7 +334,7 @@ void main() {
       });
     });
     group('remove delegate', () {
-      const rules = [optimize_rules.RemoveDelegate()];
+      const rules = [RemoveDelegateOptimizerRule()];
       test('with single settable', () {
         final parser = char('a').settable();
         final result = optimize(parser, rules: rules);
@@ -323,9 +346,7 @@ void main() {
         check<Parser>(result).identicalTo(parser.children[0]);
       });
       test('preserveLabels keeps labels and still removes settables', () {
-        const keepLabels = [
-          optimize_rules.RemoveDelegate(preserveLabels: true),
-        ];
+        const keepLabels = [RemoveDelegateOptimizerRule(preserveLabels: true)];
         final labeled = char('a').labeled('hello');
         check(optimize(labeled, rules: keepLabels)).identicalTo(labeled);
 
@@ -376,7 +397,7 @@ void main() {
       });
     });
     group('remove duplicate', () {
-      const rules = [optimize_rules.RemoveDuplicate()];
+      const rules = [RemoveDuplicateOptimizerRule()];
       test('with duplicate', () {
         final parser = seq2(digit(), digit());
         final result = optimize(parser, rules: rules);
@@ -394,7 +415,7 @@ void main() {
       });
     });
     group('remove unnecessary flatten', () {
-      const rules = [optimize_rules.RemoveUnnecessaryFlatten()];
+      const rules = [RemoveUnnecessaryFlattenOptimizerRule()];
       test('unwraps redundant flatten and collapses nested flatten', () {
         final charFlat = char('a').flatten();
         check(optimize(charFlat, rules: rules)).isA<SingleCharacterParser>();
@@ -414,7 +435,7 @@ void main() {
       });
     });
     group('simplify combinators', () {
-      const rules = [optimize_rules.SimplifyCombinators()];
+      const rules = [SimplifyCombinatorsOptimizerRule()];
       test('simplifies nullable optional, empty skip, and double trim', () {
         final opt = char('a').star().optional();
         check(optimize(opt, rules: rules))

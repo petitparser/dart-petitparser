@@ -98,7 +98,7 @@ void main() {
       linter(
         parser,
         analyzer: analyzer,
-        rules: const [DuplicateParser(minSubtreeSize: 1)],
+        rules: const [DuplicateParserLinterRule(minSubtreeSize: 1)],
       ),
     ).length.equals(1);
   });
@@ -112,7 +112,7 @@ void main() {
     final child0 = char('a');
     final child1 = char('b');
     final choice = [child0, child1].toChoiceParser();
-    const rule = RepeatedChoice();
+    const rule = RepeatedChoiceLinterRule();
     final issue = LinterIssue(
       rule,
       choice,
@@ -127,9 +127,22 @@ void main() {
       ..related.deepEquals([child0, child1])
       ..indexes.deepEquals([0, 1]);
   });
+  test('default rules honor excludedTypes and excludedRules', () {
+    final parser = [char('a'), char('a')].toChoiceParser();
+    check(linter(parser))
+        .matchesInOrder([.it()..title.equals('Repeated choice')]);
+    check(linter(parser, excludedRules: const {'Repeated choice'})).isEmpty;
+    final withInfo = linter(
+      parser,
+      excludedTypes: const {},
+      excludedRules: const {'Repeated choice'},
+    );
+    check(withInfo)
+        .matchesInOrder([.it()..title.equals('Unmerged character choice')]);
+  });
   group('rules', () {
     group('character repetition', () {
-      const rules = [CharacterRepeater()];
+      const rules = [CharacterRepeaterLinterRule()];
       test('with character predicate parser', () {
         final parser = char('a').star().flatten();
         final results = linter(parser, rules: rules);
@@ -167,7 +180,7 @@ void main() {
       });
     });
     group('duplicate parser', () {
-      const rules = [DuplicateParser()];
+      const rules = [DuplicateParserLinterRule()];
       test('ignores leaf and small duplicates by default', () {
         check(linter(seq2(digit(), digit()), rules: rules)).isEmpty;
         check(
@@ -280,7 +293,7 @@ void main() {
         ]);
       });
       test('with minSubtreeSize: 1 reports leaf duplicates', () {
-        const minOne = [DuplicateParser(minSubtreeSize: 1)];
+        const minOne = [DuplicateParserLinterRule(minSubtreeSize: 1)];
         final parser = seq2(digit(), digit());
         final results = linter(parser, rules: minOne);
         check(results).matchesInOrder([
@@ -308,12 +321,12 @@ void main() {
         check(results).isEmpty;
       });
       test('validates minSubtreeSize assertion', () {
-        check(() => DuplicateParser(minSubtreeSize: 0))
+        check(() => DuplicateParserLinterRule(minSubtreeSize: 0))
             .throws<AssertionError>();
       }, skip: !hasAssertionsEnabled());
     });
     group('left recursion', () {
-      const rules = [LeftRecursion()];
+      const rules = [LeftRecursionLinterRule()];
       test('with issue', () {
         final parser = createSelfReference();
         final results = linter(parser, rules: rules);
@@ -333,7 +346,7 @@ void main() {
       });
     });
     group('nested choice', () {
-      const rules = [NestedChoice()];
+      const rules = [NestedChoiceLinterRule()];
       test('with issue', () {
         final parser = [
           char('1'),
@@ -403,7 +416,7 @@ void main() {
       });
     });
     group('nullable limit', () {
-      const rules = [NullableLimit()];
+      const rules = [NullableLimitLinterRule()];
       test('with issue', () {
         final parser = any().starLazy(char('a').optional());
         check(linter(parser, rules: rules)).matchesInOrder([
@@ -421,7 +434,7 @@ void main() {
       });
     });
     group('nullable lookahead', () {
-      const rules = [NullableLookahead()];
+      const rules = [NullableLookaheadLinterRule()];
       test('with issue (and)', () {
         final parser = char('a').optional().and();
         check(linter(parser, rules: rules)).matchesInOrder([
@@ -450,7 +463,7 @@ void main() {
       });
     });
     group('nullable repeater', () {
-      const rules = [NullableRepeater()];
+      const rules = [NullableRepeaterLinterRule()];
       test('with issue', () {
         final parser = epsilon().star().optional();
         final results = linter(parser, rules: rules);
@@ -518,7 +531,7 @@ void main() {
       });
     });
     group('overlapping choice', () {
-      const rules = [OverlappingChoice()];
+      const rules = [OverlappingChoiceLinterRule()];
       test('with issue', () {
         final parser = [
           char('1'),
@@ -634,7 +647,7 @@ void main() {
       });
     });
     group('repeated choice', () {
-      const rules = [RepeatedChoice()];
+      const rules = [RepeatedChoiceLinterRule()];
       test('with issue', () {
         final parser = [
           char('1'),
@@ -669,7 +682,7 @@ void main() {
       });
     });
     group('shadowed choice', () {
-      const rules = [ShadowedChoice()];
+      const rules = [ShadowedChoiceLinterRule()];
       test('string prefix', () {
         final parser = [char('<'), string('<=')].toChoiceParser();
         final results = linter(parser, rules: rules);
@@ -767,7 +780,7 @@ void main() {
       });
     });
     group('unnecessary flatten', () {
-      const rules = [UnnecessaryFlatten()];
+      const rules = [UnnecessaryFlattenLinterRule()];
       test('with issue', () {
         final parser = any().flatten();
         final results = linter(parser, rules: rules);
@@ -800,7 +813,7 @@ void main() {
       });
     });
     group('unnecessary resolvable', () {
-      const rules = [UnnecessaryResolvable()];
+      const rules = [UnnecessaryResolvableLinterRule()];
       test('with issue', () {
         final parser = char('a').settable();
         final results = linter(parser, rules: rules);
@@ -820,7 +833,7 @@ void main() {
       });
     });
     group('unmerged character choice', () {
-      const rules = [UnmergedCharacterChoice()];
+      const rules = [UnmergedCharacterChoiceLinterRule()];
       test('with issue', () {
         final parser = [letter(), char('_')].toChoiceParser();
         final results = linter(parser, rules: rules);
@@ -886,7 +899,7 @@ void main() {
       });
     });
     group('unoptimized flatten', () {
-      const rules = [UnoptimizedFlatten()];
+      const rules = [UnoptimizedFlattenLinterRule()];
       test('with issue', () {
         final parser = any().flatten();
         final results = linter(parser, rules: rules);
@@ -906,7 +919,7 @@ void main() {
       });
     });
     group('unreachable choice', () {
-      const rules = [UnreachableChoice()];
+      const rules = [UnreachableChoiceLinterRule()];
       test('with issue', () {
         final parser = [
           char('1'),
@@ -957,7 +970,7 @@ void main() {
       });
     });
     group('unreachable optional', () {
-      const rules = [UnreachableOptional()];
+      const rules = [UnreachableOptionalLinterRule()];
       test('with issue', () {
         final parser = char('a').star().optional();
         check(linter(parser, rules: rules)).matchesInOrder([
@@ -974,7 +987,7 @@ void main() {
       });
     });
     group('unresolved settable', () {
-      const rules = [UnresolvedSettable()];
+      const rules = [UnresolvedSettableLinterRule()];
       test('with issue', () {
         final parser = undefined<void>();
         final results = linter(parser, rules: rules);
@@ -994,7 +1007,7 @@ void main() {
       });
     });
     group('unused result', () {
-      const rules = [UnusedResult()];
+      const rules = [UnusedResultLinterRule()];
       test('with issue', () {
         final mapped = digit().map(int.parse);
         final parser = mapped.star().flatten();
@@ -1108,7 +1121,7 @@ void main() {
   });
   group('regressions', () {
     test('separatedBy and nullable repeater', () {
-      const rules = [NullableRepeater()];
+      const rules = [NullableRepeaterLinterRule()];
       // Both repeater and separator are nullable, this might cause an
       // infinite loop.
       check(linter(epsilon().starSeparated(epsilon()), rules: rules))
@@ -1119,10 +1132,15 @@ void main() {
       check(linter(any().starSeparated(epsilon()), rules: rules)).isEmpty;
     });
     test('empty string nullability in linter rules', () {
-      check(linter(string('').star(), rules: const [NullableRepeater()]))
-          .matchesInOrder([.it()..title.equals('Nullable repeater')]);
-      check(linter(string('') | char('a'), rules: const [UnreachableChoice()]))
-          .matchesInOrder([.it()..title.equals('Unreachable choice')]);
+      check(
+        linter(string('').star(), rules: const [NullableRepeaterLinterRule()]),
+      ).matchesInOrder([.it()..title.equals('Nullable repeater')]);
+      check(
+        linter(
+          string('') | char('a'),
+          rules: const [UnreachableChoiceLinterRule()],
+        ),
+      ).matchesInOrder([.it()..title.equals('Unreachable choice')]);
     });
   });
 }

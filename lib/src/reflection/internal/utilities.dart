@@ -3,12 +3,14 @@ import '../../parser/action/trim.dart';
 import '../../parser/combinator/optional.dart';
 import '../../parser/misc/epsilon.dart';
 import '../../parser/misc/position.dart';
+import '../../parser/predicate/single_character.dart';
 import '../../parser/predicate/string.dart';
 import '../../parser/repeater/character.dart';
 import '../../parser/repeater/limited.dart';
 import '../../parser/repeater/repeating.dart';
 import '../../parser/repeater/separated.dart';
 import '../../parser/utils/sequential.dart';
+import 'character_predicate.dart';
 
 // Returns `true`, if [parser] is directly nullable.
 //
@@ -106,4 +108,48 @@ bool addAllNonNullable(Set<Parser> result, Iterable<Parser> elements) {
     }
   }
   return changed;
+}
+
+// Returns `true` if a non-nullable [first] choice branch shadows [second].
+bool isShadowedChoice(Parser first, Parser second) {
+  if (first is StringIgnoreCaseParser && second is StringParser) {
+    return _startsWithIgnoreCase(second.literal, first.literal);
+  }
+  if (first is StringParser && second is StringParser) {
+    return second is! StringIgnoreCaseParser &&
+        second.literal.startsWith(first.literal);
+  }
+  if (first is SingleCharacterParser &&
+      second is StringParser &&
+      second.literal.isNotEmpty) {
+    final code = second.literal.codeUnitAt(0);
+    if (second is StringIgnoreCaseParser) {
+      final lower = code | 0x20;
+      if (0x61 <= lower && lower <= 0x7a) {
+        return first.predicate.test(lower) &&
+            first.predicate.test(lower & ~0x20);
+      }
+    }
+    return first.predicate.test(code);
+  }
+  if (first is SingleCharacterParser && second is SingleCharacterParser) {
+    return characterPredicateSubsumes(first.predicate, second.predicate);
+  }
+  if (second is SequentialParser && second.children.isNotEmpty) {
+    return first.isEqualTo(second.children.first);
+  }
+  return false;
+}
+
+bool _startsWithIgnoreCase(String value, String prefix) {
+  if (prefix.length > value.length) return false;
+  for (var i = 0; i < prefix.length; i++) {
+    final a = prefix.codeUnitAt(i);
+    final b = value.codeUnitAt(i);
+    if (a == b) continue;
+    final lower = a | 0x20;
+    if (0x61 <= lower && lower <= 0x7a && lower == (b | 0x20)) continue;
+    return false;
+  }
+  return true;
 }

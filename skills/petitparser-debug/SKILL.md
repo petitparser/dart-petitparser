@@ -285,7 +285,7 @@ final comparison = [char('<'), string('<='), string('<>')].toChoiceParser();
 final comparison = [string('<='), string('<>'), char('<')].toChoiceParser();
 ```
 
-Run `linter(parser)` from `package:petitparser/reflection.dart` (`ShadowedChoice` / `UnreachableChoice`) to catch shadowed alternatives statically, and trace or diagnose unexpected failures immediately after operator/keyword tokens.
+Run `linter(parser)` from `package:petitparser/reflection.dart` (`ShadowedChoiceLinterRule` / `UnreachableChoiceLinterRule`) to catch shadowed alternatives statically, and trace or diagnose unexpected failures immediately after operator/keyword tokens.
 
 ## Minimal Reproduction Workflow
 

@@ -3,14 +3,22 @@ import 'package:meta/meta.dart';
 import '../core/parser.dart';
 import '../parser/utils/labeled.dart';
 import 'analyzer.dart';
-import 'internal/optimize_rules.dart';
+import 'optimizer/character_repeater.dart';
+import 'optimizer/flatten_choice.dart';
+import 'optimizer/merge_character_choice.dart';
+import 'optimizer/merge_string_sequence.dart';
+import 'optimizer/prune_choice.dart';
+import 'optimizer/remove_delegate.dart';
+import 'optimizer/remove_duplicate.dart';
+import 'optimizer/remove_unnecessary_flatten.dart';
+import 'optimizer/simplify_combinators.dart';
 
 /// Callback invoked to replace [source] with [target] during optimization.
 typedef ReplaceParser<R> = void Function(Parser<R> source, Parser<R> target);
 
 /// Encapsulates a single optimization rule.
 @immutable
-abstract class OptimizeRule {
+abstract class OptimizerRule {
   /// Constructs a new optimization rule.
   const new();
 
@@ -18,29 +26,33 @@ abstract class OptimizeRule {
   void run<R>(Analyzer analyzer, Parser<R> parser, ReplaceParser<R> replace);
 }
 
+/// Deprecated alias for [OptimizerRule].
+@Deprecated('Use OptimizerRule instead.')
+typedef OptimizeRule = OptimizerRule;
+
 /// All default optimizer rules to be run.
 const allOptimizerRules = [
-  CharacterRepeater(),
-  FlattenChoice(),
-  MergeCharacterChoice(),
-  MergeStringSequence(),
-  PruneChoice(),
-  RemoveDelegate(),
-  RemoveDuplicate(),
-  RemoveUnnecessaryFlatten(),
-  SimplifyCombinators(),
+  CharacterRepeaterOptimizerRule(),
+  FlattenChoiceOptimizerRule(),
+  MergeCharacterChoiceOptimizerRule(),
+  MergeStringSequenceOptimizerRule(),
+  PruneChoiceOptimizerRule(),
+  RemoveDelegateOptimizerRule(),
+  RemoveDuplicateOptimizerRule(),
+  RemoveUnnecessaryFlattenOptimizerRule(),
+  SimplifyCombinatorsOptimizerRule(),
 ];
 
 const _allOptimizerRulesPreservingLabels = [
-  CharacterRepeater(),
-  FlattenChoice(),
-  MergeCharacterChoice(),
-  MergeStringSequence(),
-  PruneChoice(),
-  RemoveDelegate(preserveLabels: true),
-  RemoveDuplicate(),
-  RemoveUnnecessaryFlatten(),
-  SimplifyCombinators(),
+  CharacterRepeaterOptimizerRule(),
+  FlattenChoiceOptimizerRule(),
+  MergeCharacterChoiceOptimizerRule(),
+  MergeStringSequenceOptimizerRule(),
+  PruneChoiceOptimizerRule(),
+  RemoveDelegateOptimizerRule(preserveLabels: true),
+  RemoveDuplicateOptimizerRule(),
+  RemoveUnnecessaryFlattenOptimizerRule(),
+  SimplifyCombinatorsOptimizerRule(),
 ];
 
 /// Returns an in-place optimized version of the parser.
@@ -51,7 +63,7 @@ const _allOptimizerRulesPreservingLabels = [
 Parser<R> optimize<R>(
   Parser<R> parser, {
   ReplaceParser<dynamic>? callback,
-  List<OptimizeRule>? rules,
+  List<OptimizerRule>? rules,
   bool preserveLabels = false,
 }) {
   const maxIterations = 100;

@@ -2,7 +2,24 @@ import 'package:meta/meta.dart';
 
 import '../core/parser.dart';
 import 'analyzer.dart';
-import 'linter_rules.dart';
+import 'linter/character_repeater.dart';
+import 'linter/duplicate_parser.dart';
+import 'linter/left_recursion.dart';
+import 'linter/nested_choice.dart';
+import 'linter/nullable_limit.dart';
+import 'linter/nullable_lookahead.dart';
+import 'linter/nullable_repeater.dart';
+import 'linter/overlapping_choice.dart';
+import 'linter/repeated_choice.dart';
+import 'linter/shadowed_choice.dart';
+import 'linter/unmerged_character_choice.dart';
+import 'linter/unnecessary_flatten.dart';
+import 'linter/unnecessary_resolvable.dart';
+import 'linter/unoptimized_flatten.dart';
+import 'linter/unreachable_choice.dart';
+import 'linter/unreachable_optional.dart';
+import 'linter/unresolved_settable.dart';
+import 'linter/unused_result.dart';
 
 /// The type of a linter issue.
 enum LinterType { info, warning, error }
@@ -57,9 +74,10 @@ final class LinterIssue {
 
   /// Secondary parser nodes directly involved in this issue.
   ///
-  /// For example: cycle members for `LeftRecursion`, other structurally equal
-  /// instances for `DuplicateParser`, conflicting branches for choice rules,
-  /// or discarded inner action parsers for `UnusedResult`.
+  /// For example: cycle members for [LeftRecursionLinterRule], other
+  /// structurally equal instances for [DuplicateParserLinterRule], conflicting
+  /// branches for choice rules, or discarded inner action parsers for
+  /// [UnusedResultLinterRule].
   final List<Parser> related;
 
   /// Zero-based child indexes within [parser] involved in this issue.
@@ -81,24 +99,24 @@ typedef LinterCallback = void Function(LinterIssue issue);
 
 /// All default linter rules to be run.
 const allLinterRules = [
-  CharacterRepeater(),
-  DuplicateParser(),
-  LeftRecursion(),
-  NestedChoice(),
-  NullableLimit(),
-  NullableLookahead(),
-  NullableRepeater(),
-  OverlappingChoice(),
-  RepeatedChoice(),
-  ShadowedChoice(),
-  UnmergedCharacterChoice(),
-  UnnecessaryFlatten(),
-  UnnecessaryResolvable(),
-  UnoptimizedFlatten(),
-  UnreachableChoice(),
-  UnreachableOptional(),
-  UnresolvedSettable(),
-  UnusedResult(),
+  CharacterRepeaterLinterRule(),
+  DuplicateParserLinterRule(),
+  LeftRecursionLinterRule(),
+  NestedChoiceLinterRule(),
+  NullableLimitLinterRule(),
+  NullableLookaheadLinterRule(),
+  NullableRepeaterLinterRule(),
+  OverlappingChoiceLinterRule(),
+  RepeatedChoiceLinterRule(),
+  ShadowedChoiceLinterRule(),
+  UnmergedCharacterChoiceLinterRule(),
+  UnnecessaryFlattenLinterRule(),
+  UnnecessaryResolvableLinterRule(),
+  UnoptimizedFlattenLinterRule(),
+  UnreachableChoiceLinterRule(),
+  UnreachableOptionalLinterRule(),
+  UnresolvedSettableLinterRule(),
+  UnusedResultLinterRule(),
 ];
 
 /// Returns a list of linter issues found when analyzing the parser graph
