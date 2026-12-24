@@ -29,6 +29,7 @@ import '../parser/repeater/limited.dart';
 import '../parser/repeater/possessive.dart';
 import '../parser/repeater/repeating.dart';
 import '../parser/repeater/separated.dart';
+import '../parser/utils/failure_joiner.dart';
 import '../parser/utils/labeled.dart';
 import '../parser/utils/resolvable.dart';
 import '../parser/utils/sequential.dart';
@@ -483,7 +484,14 @@ class UnmergedCharacterChoice extends LinterRule {
 
   @override
   void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
-    if (parser case ChoiceParser(children: final children)) {
+    if (parser
+        case ChoiceParser(
+          children: final children,
+          failureJoiner: final failureJoiner,
+        )
+        when failureJoiner == selectFirst ||
+            failureJoiner == selectLast ||
+            failureJoiner == selectFarthest) {
       var start = -1;
       for (var i = 0; i <= children.length; i++) {
         final isMergeable =

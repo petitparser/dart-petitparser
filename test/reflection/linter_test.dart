@@ -858,6 +858,32 @@ void main() {
         final separated = [letter(), string('__'), digit()].toChoiceParser();
         check(linter(separated, rules: rules)).isEmpty;
       });
+      test('checks mergeable failureJoiner', () {
+        final first = [
+          letter(),
+          char('_'),
+        ].toChoiceParser(failureJoiner: selectFirst);
+        check(linter(first, rules: rules)).length.equals(1);
+
+        final farthest = [
+          letter(),
+          char('_'),
+        ].toChoiceParser(failureJoiner: selectFarthest);
+        check(linter(farthest, rules: rules)).length.equals(1);
+
+        final joined = [
+          letter(),
+          char('_'),
+        ].toChoiceParser(failureJoiner: selectFarthestJoined);
+        check(linter(joined, rules: rules)).isEmpty;
+
+        Failure customJoiner(Failure a, Failure b) => a;
+        final custom = [
+          letter(),
+          char('_'),
+        ].toChoiceParser(failureJoiner: customJoiner);
+        check(linter(custom, rules: rules)).isEmpty;
+      });
     });
     group('unoptimized flatten', () {
       const rules = [UnoptimizedFlatten()];
