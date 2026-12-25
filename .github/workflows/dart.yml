@@ -75,6 +75,20 @@ jobs:
         uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+  publish-dry-run:
+    name: "Pub Publish Dry-Run"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache@v6
+        with:
+          path: "~/.pub-cache/hosted"
+          key: "os:ubuntu-latest;pub-cache-hosted;dart:stable"
+      - uses: actions/checkout@v7
+      - uses: dart-lang/setup-dart@v1
+      - name: "Dependencies"
+        run: dart pub upgrade --no-precompile
+      - name: "Validate pub.dev package"
+        run: dart pub publish --dry-run
   check:
     name: "Flutter CI"
     runs-on: ubuntu-latest
