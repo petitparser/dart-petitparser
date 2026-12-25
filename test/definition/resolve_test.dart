@@ -275,6 +275,9 @@ void main() {
   });
   group('labeled', () {
     final supportsNames = _labelOf(ref0(_topLevelSample)) != null;
+    final skipWithoutNames = supportsNames
+        ? null
+        : 'Function names are unavailable on this runtime';
     test('derives labels for top-level, public, private, and static rules', () {
       final grammar = _LabelGrammar();
       check(resolve(ref0(_topLevelSample), labeled: true))
@@ -297,13 +300,13 @@ void main() {
           .isA<LabelParser<String>>()
           .has('label', (p) => p.label)
           .equals('paramRule(",", 2)');
-    }, skip: !supportsNames);
+    }, skip: skipWithoutNames);
     test('avoids duplicating matching definition-site label', () {
       final resolved = resolve(ref0(_selfLabeledRule), labeled: true);
       check(resolved).isA<LabelParser<String>>()
         ..has('label', (p) => p.label).equals('_selfLabeledRule')
         ..has('delegate', (p) => p.delegate).isA<SingleCharacterParser>();
-    }, skip: !supportsNames);
+    }, skip: skipWithoutNames);
     test('does not double-wrap matching label on definition body', () {
       final body = char('a').labeled('publicRule');
       final resolved = resolve(
@@ -363,7 +366,7 @@ void main() {
           ),
         ),
       ).isNotNull().contains('(ref)');
-    }, skip: !supportsNames);
+    }, skip: skipWithoutNames);
     test('returns null for non-ReferenceParser and anonymous closures', () {
       check(defaultReferenceLabel(undefined<String>())).isNull;
       check(_labelOf(ref0(() => char('a')))).isNull;

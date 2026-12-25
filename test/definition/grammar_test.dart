@@ -376,6 +376,9 @@ void main() {
           ref0(tokenDefinition.start) as ResolvableParser<dynamic>,
         ) !=
         null;
+    final skipWithoutNames = supportsNames
+        ? null
+        : 'Function names are unavailable on this runtime';
     test('build and buildFrom forward wrap callback', () {
       final count = <String>[];
       final parser = tokenDefinition.build(
@@ -421,7 +424,7 @@ void main() {
             .startsWith('token(');
         check(parser).parse(' 42 ').isSuccess.value.equals('42');
       },
-      skip: !supportsNames,
+      skip: skipWithoutNames,
     );
   });
 }
