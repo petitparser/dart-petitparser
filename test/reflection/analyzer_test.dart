@@ -44,7 +44,7 @@ void main() {
     test('multiple', () {
       final inner1 = char('a');
       final inner2 = char('b');
-      final parser = inner1 & inner2;
+      final parser = seq2(inner1, inner2);
       final analyzer = Analyzer(parser);
       check(analyzer.allChildren(parser)).deepEquals({inner1, inner2});
       check(analyzer.allChildren(inner1)).isEmpty;
@@ -53,7 +53,7 @@ void main() {
     test('repeated', () {
       final inner1 = char('a');
       final inner2 = char('b');
-      final parser = inner1 | inner2 | inner2;
+      final parser = [inner1, inner2, inner2].toChoiceParser();
       final analyzer = Analyzer(parser);
       check(analyzer.allChildren(parser)).deepEquals({inner1, inner2});
       check(analyzer.allChildren(inner1)).isEmpty;
@@ -123,7 +123,7 @@ void main() {
     });
     test('choice', () {
       final terminal = char('a');
-      final parser = terminal | terminal;
+      final parser = [terminal, terminal].toChoiceParser();
       final analyzer = Analyzer(parser);
       final path = analyzer.findPathTo(parser, terminal)!;
       check(path.source).equals(parser);
@@ -140,7 +140,7 @@ void main() {
     test('length', () {
       final terminal = char('a');
       final repeated = terminal.star();
-      final parser = repeated | terminal;
+      final parser = [repeated, terminal].toChoiceParser();
       final analyzer = Analyzer(parser);
       final path = analyzer.findPathTo(parser, terminal)!;
       check(path.source).equals(parser);
@@ -161,7 +161,7 @@ void main() {
     });
     test('findAllPaths supports partial and repeated iteration', () {
       final terminal = char('a');
-      final parser = terminal.star() | terminal;
+      final parser = [terminal.star(), terminal].toChoiceParser();
       final analyzer = Analyzer(parser);
       final paths = analyzer.findAllPathsTo(parser, terminal);
       check(paths.first.indexes).deepEquals([0, 0]);
@@ -509,7 +509,7 @@ void main() {
       final left = char(' ');
       final delegate = char('a');
       final right = char('!');
-      final parser = delegate.trim(left, right) & char('z');
+      final parser = seq2(delegate.trim(left, right), char('z'));
       final analyzer = Analyzer(parser);
       expectTerminals(analyzer.followSet(left), [' ', 'a']);
       expectTerminals(analyzer.followSet(delegate), ['!', 'z']);
@@ -519,7 +519,7 @@ void main() {
       final left = char(' ');
       final delegate = char('a').optional();
       final right = char('!');
-      final parser = delegate.trim(left, right) & char('z');
+      final parser = seq2(delegate.trim(left, right), char('z'));
       final analyzer = Analyzer(parser);
       expectTerminals(analyzer.followSet(left), [' ', 'a', '!', 'z']);
       expectTerminals(analyzer.followSet(delegate), ['!', 'z']);
@@ -528,7 +528,7 @@ void main() {
     test('separated repeating', () {
       final element = char('a');
       final separator = char(',');
-      final parser = element.plusSeparated(separator) & char('z');
+      final parser = seq2(element.plusSeparated(separator), char('z'));
       final analyzer = Analyzer(parser);
       expectTerminals(analyzer.followSet(element), [',', 'z']);
       expectTerminals(analyzer.followSet(separator), ['a']);
@@ -606,9 +606,9 @@ void main() {
       final a = undefined<dynamic>();
       final b = undefined<dynamic>();
       final c = undefined<dynamic>();
-      c.set(b | char('c'));
-      b.set(c | a);
-      a.set(b | char('a'));
+      c.set(<Parser<dynamic>>[b, char('c')].toChoiceParser());
+      b.set(<Parser<dynamic>>[c, a].toChoiceParser());
+      a.set(<Parser<dynamic>>[b, char('a')].toChoiceParser());
       final root = seq2(c, a);
       final analyzer = Analyzer(root);
       check(analyzer.cycleSet(a))
@@ -644,9 +644,9 @@ void main() {
     });
     test('handles cyclic equal parsers', () {
       final rec1 = undefined<Object>();
-      rec1.set(char('a') & rec1);
+      rec1.set(seq2(char('a'), rec1));
       final rec2 = undefined<Object>();
-      rec2.set(char('a') & rec2);
+      rec2.set(seq2(char('a'), rec2));
       final root = seq2(rec1, rec2);
       final analyzer = Analyzer(root);
       check(analyzer.equalParsers(rec1))

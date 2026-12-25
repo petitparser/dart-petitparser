@@ -102,8 +102,10 @@ void main() {
       ..value.equals(input);
   });
   test('repeat erroneous', () {
+    // ignore: petitparser_tools/invalid_repeat_bounds
     check(() => char('a').repeatString(-1, 1))
         .throwsAssertionError(message: 'min must be at least 0, but got -1');
+    // ignore: petitparser_tools/invalid_repeat_bounds
     check(() => char('a').repeatString(2, 1))
         .throwsAssertionError(message: 'max must be at least 2, but got 1');
   }, skip: !hasAssertionsEnabled());

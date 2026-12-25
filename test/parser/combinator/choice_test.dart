@@ -8,6 +8,7 @@ import '../../utils/checks.dart';
 void main() {
   checkParserInvariants(any().or(word()));
   test('operator', () {
+    // ignore: petitparser_tools/prefer_to_choice_parser
     final parser = char('a') | char('b');
     check(parser).parse('a').isSuccess
       ..isAtEnd
@@ -101,9 +102,9 @@ void main() {
     const failureB0 = Failure('B0', 0, 'B0');
     const failureB1 = Failure('B1', 1, 'B1');
     final parsers = [
-      anyOf('ab').plus() & anyOf('12').plus(),
-      anyOf('ac').plus() & anyOf('13').plus(),
-      anyOf('ad').plus() & anyOf('14').plus(),
+      seq2(anyOf('ab').plus(), anyOf('12').plus()),
+      seq2(anyOf('ac').plus(), anyOf('13').plus()),
+      seq2(anyOf('ad').plus(), anyOf('14').plus()),
     ].map((parser) => parser.flatten());
     test('construction', () {
       final defaultTwo = any().or(any());

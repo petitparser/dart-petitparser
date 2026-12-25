@@ -18,7 +18,7 @@ import 'callbacks.dart';
 ///
 /// ```dart
 /// final items = <String>[];
-/// final parser = letter().plus().flatten().trim();
+/// final parser = letter().plusString().trim();
 /// final out = ChunkedConversionSink<List<String>>.withCallback(
 ///   (chunks) => chunks.forEach(items.addAll),
 /// );

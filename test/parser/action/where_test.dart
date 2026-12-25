@@ -37,8 +37,7 @@ void main() {
   });
   test('with factory', () {
     final parser = digit()
-        .plus()
-        .flatten()
+        .plusString()
         .map(int.parse)
         .where(
           (value) => value % 7 == 0,

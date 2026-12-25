@@ -1,3 +1,5 @@
+// ignore_for_file: petitparser_tools/avoid_single_char_string, petitparser_tools/character_repeater, petitparser_tools/prefer_to_choice_parser, petitparser_tools/prefer_typed_sequence
+
 import 'package:checks/checks.dart';
 import 'package:petitparser/petitparser.dart';
 import 'package:petitparser/reflection.dart';

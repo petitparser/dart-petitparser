@@ -21,12 +21,12 @@ class IndentList extends GrammarDefinition {
 
   Parser<List<dynamic>> things() => seq2(
     indent.same,
-    ref0(object) | ref0(line),
+    [ref0(object), ref0(line)].toChoiceParser(),
   ).map2((_, value) => value).plus();
 
   Parser<Map<String, dynamic>> object() => seq2(
     ref0(key),
-    ref0(block) | ref0(inline),
+    [ref0(block), ref0(inline)].toChoiceParser(),
   ).map2((key, values) => {key: values});
 
   Parser<String> key() => seq4(

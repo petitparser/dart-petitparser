@@ -1332,12 +1332,14 @@ void main() {
   });
   group('builder', () {
     test('empty', () {
+      // ignore: petitparser_tools/expression_builder_misuse
       final builder = ExpressionBuilder<String>();
       check(
         builder.build,
       ).throwsAssertionError(message: 'At least one primitive parser expected');
     }, skip: !hasAssertionsEnabled());
     test('no primitive', () {
+      // ignore: petitparser_tools/expression_builder_misuse
       final builder = ExpressionBuilder<String>();
       builder.wrapper(char('('), char(')'), (l, v, r) => '[$v]');
       check(
@@ -1353,6 +1355,7 @@ void main() {
         ..value.equals('5');
 
       final emptyGroup = ExpressionBuilder<String>()..primitive(digit());
+      // ignore: petitparser_tools/expression_builder_misuse
       final _ = emptyGroup.group();
       final p2 = emptyGroup.build().end();
       check(Analyzer(p2).parsers.whereType<SettableParser<Object?>>()).isEmpty;
@@ -1663,6 +1666,7 @@ void main() {
           ..value.equals('(1+(-2))');
       });
       test('repeated', () {
+        // ignore: petitparser_tools/expression_builder_misuse
         final builder = ExpressionBuilder<String>();
         final group = builder.group();
         group.optional('foo');

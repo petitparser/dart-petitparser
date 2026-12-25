@@ -16,7 +16,7 @@ extension StreamParserExtension<R> on Parser<R> {
   /// For example:
   ///
   /// ```dart
-  /// final parser = letter().plus().flatten().trim();
+  /// final parser = letter().plusString().trim();
   /// final tokens = parser.parseIterable('foo bar baz');
   /// print(tokens.toList()); // ['foo', 'bar', 'baz']
   /// ```
@@ -42,7 +42,7 @@ extension StreamParserExtension<R> on Parser<R> {
   /// For example:
   ///
   /// ```dart
-  /// final parser = letter().plus().flatten().trim();
+  /// final parser = letter().plusString().trim();
   /// final stream = parser.parseStream('hello world');
   /// await for (final word in stream) {
   ///   print(word);
@@ -90,7 +90,7 @@ extension StreamParserExtension<R> on Parser<R> {
   /// For example:
   ///
   /// ```dart
-  /// final parser = letter().plus().flatten().trim();
+  /// final parser = letter().plusString().trim();
   /// final converter = parser.toConverter();
   /// print(converter.convert('foo bar')); // ['foo', 'bar']
   /// ```
@@ -116,7 +116,7 @@ extension ParseStreamStringExtension on Stream<String> {
   /// For example:
   ///
   /// ```dart
-  /// final parser = letter().plus().flatten().trim();
+  /// final parser = letter().plusString().trim();
   /// final stream = Stream.fromIterable(['foo ', 'bar']);
   /// final results = await stream.parseWith(parser).toList();
   /// print(results); // ['foo', 'bar']

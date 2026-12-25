@@ -5,7 +5,7 @@ import 'package:petitparser/stream.dart';
 import 'package:test/scaffolding.dart';
 
 void main() {
-  final word = letter().plus().flatten();
+  final word = letter().plusString();
 
   test('contiguous tokens', () {
     final matches = <String>[];

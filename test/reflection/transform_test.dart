@@ -44,7 +44,7 @@ void main() {
   });
   test('double', () {
     final source = lowercase();
-    final input = source & source;
+    final input = seq2(source, source);
     final target = uppercase();
     final output = transformParser(
       input,
@@ -53,9 +53,9 @@ void main() {
     check(input)
       ..not(.it()..equals(output))
       ..not(.it()..isDeepEqualTo(output))
-      ..isDeepEqualTo(source & source);
+      ..isDeepEqualTo(seq2(source, source));
     check(input.children.first).equals(input.children.last);
-    check(output).isDeepEqualTo(target & target);
+    check(output).isDeepEqualTo(seq2(target, target));
     check(output.children.first).equals(output.children.last);
   });
   test('loop (existing)', () {

@@ -11,73 +11,87 @@ typedef Evaluator = num Function(num value);
 
 Parser element() => char('(').seq(ref0(content)).seq(char(')'));
 
-Parser content() => (ref0(element) | any()).star();
+Parser<Object?> content() => [ref0(element), any()].toChoiceParser().star();
 final nestedParser = resolve(ref0(content)).flatten().end();
 
-class ParensGrammar extends GrammarDefinition {
+class ParensGrammar extends GrammarDefinition<Object?> {
   @override
-  Parser start() => char('(') & ref0(start) & char(')') | epsilon();
+  Parser<Object?> start() =>
+      [seq3(char('('), ref0(start), char(')')), epsilon()].toChoiceParser();
 }
 
 class NestedGrammar1 {
-  Parser start() => ref0(term).end();
-  Parser term() => ref0(nestedTerm) | ref0(singleCharacter);
-  Parser nestedTerm() =>
-      char('(').map((value) => "'$value' (nestedTerm)") &
-      ref0(term) &
-      char(')').map((value) => "'$value' (nestedTerm)");
-  Parser singleCharacter() =>
-      char('(').map((value) => "'$value' (singleCharacter)") |
-      char(')').map((value) => "'$value' (singleCharacter)") |
-      char('0').map((value) => "'$value' (singleCharacter)");
+  Parser<Object?> start() => ref0(term).end();
+  Parser<Object?> term() =>
+      [ref0(nestedTerm), ref0(singleCharacter)].toChoiceParser();
+  Parser<Object?> nestedTerm() => seq3(
+    char('(').map((value) => "'$value' (nestedTerm)"),
+    ref0(term),
+    char(')').map((value) => "'$value' (nestedTerm)"),
+  );
+  Parser<Object?> singleCharacter() => [
+    char('(').map((value) => "'$value' (singleCharacter)"),
+    char(')').map((value) => "'$value' (singleCharacter)"),
+    char('0').map((value) => "'$value' (singleCharacter)"),
+  ].toChoiceParser();
 }
 
 class NestedGrammar2 {
-  Parser start() => ref0(term).end();
-  Parser term() => (ref0(nestedTerm) | ref0(singleCharacter)).plus();
-  Parser nestedTerm() =>
-      char('(').map((value) => "'$value' (nestedTerm)") &
-      ref0(term) &
-      char(')').map((value) => "'$value' (nestedTerm)");
-  Parser singleCharacter() =>
-      char('(').map((value) => "'$value' (singleCharacter)") |
-      char(')').map((value) => "'$value' (singleCharacter)") |
-      char('0').map((value) => "'$value' (singleCharacter)");
+  Parser<Object?> start() => ref0(term).end();
+  Parser<Object?> term() =>
+      [ref0(nestedTerm), ref0(singleCharacter)].toChoiceParser().plus();
+  Parser<Object?> nestedTerm() => seq3(
+    char('(').map((value) => "'$value' (nestedTerm)"),
+    ref0(term),
+    char(')').map((value) => "'$value' (nestedTerm)"),
+  );
+  Parser<Object?> singleCharacter() => [
+    char('(').map((value) => "'$value' (singleCharacter)"),
+    char(')').map((value) => "'$value' (singleCharacter)"),
+    char('0').map((value) => "'$value' (singleCharacter)"),
+  ].toChoiceParser();
 }
 
 class NestedGrammar3 {
-  Parser start() => ref0(term).end();
-  Parser term() => (ref0(nestedTerm) | ref0(singleCharacter)).plus();
-  Parser nestedTerm() =>
-      char('(').map((value) => "'$value' (nestedTerm)") &
-      ref0(term) &
-      char(')').map((value) => "'$value' (nestedTerm)");
-  Parser singleCharacter() =>
-      char('(').map((value) => "'$value' (singleCharacter)") |
-      char('0').map((value) => "'$value' (singleCharacter)");
+  Parser<Object?> start() => ref0(term).end();
+  Parser<Object?> term() =>
+      [ref0(nestedTerm), ref0(singleCharacter)].toChoiceParser().plus();
+  Parser<Object?> nestedTerm() => seq3(
+    char('(').map((value) => "'$value' (nestedTerm)"),
+    ref0(term),
+    char(')').map((value) => "'$value' (nestedTerm)"),
+  );
+  Parser<Object?> singleCharacter() => [
+    char('(').map((value) => "'$value' (singleCharacter)"),
+    char('0').map((value) => "'$value' (singleCharacter)"),
+  ].toChoiceParser();
 }
 
-class ProtobufGrammar extends GrammarDefinition {
+class ProtobufGrammar extends GrammarDefinition<Object?> {
   @override
-  Parser start() => ref0(file);
-  Parser file() =>
-      ref0(definition).star() & (endOfInput().trim() | ref0(definition));
-  Parser definition() => ref0(message);
-  Parser message() =>
-      string('message').trim() &
-      ref0(identifier).trim() &
-      char('{').trim() &
-      char('}').trim();
-  Parser identifier() =>
-      (letter() & word().star()).flatten(message: 'identifier expected');
+  Parser<Object?> start() => ref0(file);
+  Parser<Object?> file() => seq2(
+    ref0(definition).star(),
+    [endOfInput().trim(), ref0(definition)].toChoiceParser(),
+  );
+  Parser<Object?> definition() => ref0(message);
+  Parser<Object?> message() => seq4(
+    string('message').trim(),
+    ref0(identifier).trim(),
+    char('{').trim(),
+    char('}').trim(),
+  );
+  Parser<String> identifier() =>
+      seq2(letter(), word().star()).flatten(message: 'identifier expected');
 }
 
-class AssignmentGrammar extends GrammarDefinition {
+class AssignmentGrammar extends GrammarDefinition<Object?> {
   @override
-  Parser start() => (ref0(assignment) | ref0(expression)).end();
-  Parser assignment() =>
-      ref0(variable) & ref0(indexed).star() & char('=') & ref0(expression);
-  Parser expression() {
+  Parser<Object?> start() =>
+      [ref0(assignment), ref0(expression)].toChoiceParser().end();
+  Parser<Object?> assignment() =>
+      seq4(ref0(variable), ref0(indexed).star(), char('='), ref0(expression));
+  Parser<Object?> expression() {
     final expr = ExpressionBuilder<dynamic>();
     expr.primitive(ref0(number));
     expr.primitive(ref0(variable));
@@ -87,15 +101,16 @@ class AssignmentGrammar extends GrammarDefinition {
     return expr.build();
   }
 
-  Parser number() => digit();
-  Parser variable() => letter();
-  Parser literalArray() =>
-      char('[') & ref0(expression).starSeparated(char(',')) & char(']');
-  Parser indexed() => char('[') & ref0(expression) & char(']');
+  Parser<String> number() => digit();
+  Parser<String> variable() => letter();
+  Parser<Object?> literalArray() =>
+      seq3(char('['), ref0(expression).starSeparated(char(',')), char(']'));
+  Parser<Object?> indexed() => seq3(char('['), ref0(expression), char(']'));
 }
 
 void main() {
   test('flatten().trim()', () {
+    // ignore: petitparser_tools/character_repeater
     final parser = word().plus().flatten().trim();
     check(parser).parse('ab1').isSuccess
       ..isAtEnd
@@ -120,7 +135,7 @@ void main() {
       ..value.equals('  ab1  ');
   });
   test('parse padded and limited number', () {
-    final parser = digit().repeat(2).flatten().callCC<String>((
+    final parser = digit().timesString(2).callCC<String>((
       continuation,
       context,
     ) {
@@ -150,20 +165,17 @@ void main() {
   group('date format parser', () {
     final day = 'dd'.toParser().map(
       (token) => digit()
-          .repeat(2)
-          .flatten()
+          .timesString(2)
           .map((value) => MapEntry(#day, int.parse(value))),
     );
     final month = 'mm'.toParser().map(
       (token) => digit()
-          .repeat(2)
-          .flatten()
+          .timesString(2)
           .map((value) => MapEntry(#month, int.parse(value))),
     );
     final year = 'yyyy'.toParser().map(
       (token) => digit()
-          .repeat(4)
-          .flatten()
+          .timesString(4)
           .map((value) => MapEntry(#year, int.parse(value))),
     );
 
@@ -226,11 +238,11 @@ void main() {
   test('stackoverflow.com/questions/64670722', () {
     final delimited = any().callCC<String>((continuation, context) {
       final delimiter = continuation(context).value.toParser();
-      final parser = [
+      final parser = seq3(
         delimiter,
         delimiter.neg().star().flatten(),
         delimiter,
-      ].toSequenceParser().pick(1);
+      ).map3((_, value, _) => value);
       return parser.parseOn(context);
     });
     check(delimited).parse('"hello"').isSuccess
@@ -341,7 +353,7 @@ void main() {
   group('github.com/petitparser/dart-petitparser/issues/109', () {
     // The digit defines how many characters are read by the data parser.
     Parser<int> buildMetadataParser() => digit().flatten().map(int.parse);
-    Parser<String> buildDataParser(int count) => any().repeat(count).flatten();
+    Parser<String> buildDataParser(int count) => any().timesString(count);
 
     const input = '4database';
     test('split', () {
@@ -365,38 +377,44 @@ void main() {
     const secondInput = '((5 + 5) * 5) + 5';
 
     test('greedy', () {
-      final parser =
-          char('(') & any().starGreedy(char(')')).flatten() & char(')');
+      final parser = seq3(
+        char('('),
+        any().starGreedy(char(')')).flatten(),
+        char(')'),
+      );
       check(parser.parse(firstInput).value)
-          .deepEquals(['(', 'use = "official").empty(', ')']);
-      check(parser.parse(secondInput).value)
-          .deepEquals(['(', '(5 + 5) * 5', ')']);
+          .equals(('(', 'use = "official").empty(', ')'));
+      check(parser.parse(secondInput).value).equals(('(', '(5 + 5) * 5', ')'));
     });
     test('lazy', () {
-      final parser =
-          char('(') & any().starLazy(char(')')).flatten() & char(')');
+      final parser = seq3(
+        char('('),
+        any().starLazy(char(')')).flatten(),
+        char(')'),
+      );
       check(parser.parse(firstInput).value)
-          .deepEquals(['(', 'use = "official"', ')']);
-      check(parser.parse(secondInput).value).deepEquals(['(', '(5 + 5', ')']);
+          .equals(('(', 'use = "official"', ')'));
+      check(parser.parse(secondInput).value).equals(('(', '(5 + 5', ')'));
     });
     test('recursive', () {
       final inner = undefined<Object?>();
-      final parser =
-          char('(') & inner.starLazy(char(')')).flatten() & char(')');
-      inner.set(parser | any());
+      final parser = seq3(
+        char('('),
+        inner.starLazy(char(')')).flatten(),
+        char(')'),
+      );
+      inner.set([parser, any()].toChoiceParser());
       check(parser.parse(firstInput).value)
-          .deepEquals(['(', 'use = "official"', ')']);
-      check(parser.parse(secondInput).value)
-          .deepEquals(['(', '(5 + 5) * 5', ')']);
+          .equals(('(', 'use = "official"', ')'));
+      check(parser.parse(secondInput).value).equals(('(', '(5 + 5) * 5', ')'));
     });
     test('recursive (better)', () {
       final inner = undefined<Object?>();
-      final parser = char('(') & inner.star().flatten() & char(')');
-      inner.set(parser | pattern('^)'));
+      final parser = seq3(char('('), inner.star().flatten(), char(')'));
+      inner.set([parser, pattern('^)')].toChoiceParser());
       check(parser.parse(firstInput).value)
-          .deepEquals(['(', 'use = "official"', ')']);
-      check(parser.parse(secondInput).value)
-          .deepEquals(['(', '(5 + 5) * 5', ')']);
+          .equals(('(', 'use = "official"', ')'));
+      check(parser.parse(secondInput).value).equals(('(', '(5 + 5) * 5', ')'));
     });
   });
   group('github.com/petitparser/dart-petitparser/issues/112', () {
@@ -455,11 +473,11 @@ void main() {
     });
   });
   test('github.com/petitparser/dart-petitparser/issues/121', () {
-    final parser =
-        ((letter() | char('_')) &
-                (letter() | digit() | anyOf('_- ()')).star() &
-                char('.').not(message: 'end of id expected'))
-            .flatten();
+    final parser = seq3(
+      pattern('A-Za-z_'),
+      pattern('0-9A-Za-z_ ()-').star(),
+      char('.').not(message: 'end of id expected'),
+    ).flatten();
     check(parser).parse('foo').isSuccess
       ..isAtEnd
       ..value.equals('foo');
@@ -474,36 +492,24 @@ void main() {
       ..value.isNull;
     check(parser).parse('()').isSuccess
       ..isAtEnd
-      ..value.isA<Iterable<Object?>>().deepEquals(['(', null, ')']);
+      ..value.equals(('(', null, ')'));
     check(parser).parse('(())').isSuccess
       ..isAtEnd
-      ..value.isA<Iterable<Object?>>().deepEquals([
-        '(',
-        ['(', null, ')'],
-        ')',
-      ]);
+      ..value.equals(('(', ('(', null, ')'), ')'));
     check(parser).parse('((()))').isSuccess
       ..isAtEnd
-      ..value.isA<Iterable<Object?>>().deepEquals([
-        '(',
-        [
-          '(',
-          ['(', null, ')'],
-          ')',
-        ],
-        ')',
-      ]);
+      ..value.equals(('(', ('(', ('(', null, ')'), ')'), ')'));
   });
   group('stackoverflow.com/questions/73260748', () {
     test('Case 1', () {
       final parser = resolve(NestedGrammar1().start());
       check(parser).parse('(0)').isSuccess
         ..isAtEnd
-        ..value.isA<Iterable<Object?>>().deepEquals([
+        ..value.equals((
           "'(' (nestedTerm)",
           "'0' (singleCharacter)",
           "')' (nestedTerm)",
-        ]);
+        ));
     });
     test('Case 2', () {
       final parser = resolve(NestedGrammar2().start());
@@ -519,34 +525,42 @@ void main() {
       final parser = resolve(NestedGrammar3().start());
       check(parser).parse('(0)').isSuccess
         ..isAtEnd
-        ..value.isA<Iterable<Object?>>().deepEquals([
-          [
-            "'(' (nestedTerm)",
-            ["'0' (singleCharacter)"],
-            "')' (nestedTerm)",
-          ],
+        ..value.isA<Iterable<Object?>>().matchesInOrder([
+          .it()
+            ..isA<(Object?, Object?, Object?)>().which(
+              .it()
+                ..has(r'$1', (r) => r.$1).equals("'(' (nestedTerm)")
+                ..has(
+                  r'$2',
+                  (r) => r.$2,
+                ).isA<Iterable<Object?>>().deepEquals(["'0' (singleCharacter)"])
+                ..has(r'$3', (r) => r.$3).equals("')' (nestedTerm)"),
+            ),
         ]);
     });
   });
   group('stackoverflow.com/questions/75278583', () {
-    final primitive =
-        (uppercase() & char('|') & digit().plus() & char('|') & uppercase())
-            .flatten()
-            .trim();
+    final primitive = seq5(
+      uppercase(),
+      char('|'),
+      digit().plus(),
+      char('|'),
+      uppercase(),
+    ).flatten().trim();
     final parsers = {
       'poster': (() {
         final inner = undefined<dynamic>();
-        final paren = char('(').trim() & inner.star() & char(')').trim();
-        inner.set(paren | pattern('^)'));
+        final paren = seq3(char('(').trim(), inner.star(), char(')').trim());
+        inner.set([paren, pattern('^)')].toChoiceParser());
         return inner.end();
       })(),
       'improved': (() {
         final outer = undefined<dynamic>();
         final inner = undefined<dynamic>();
-        final operator = string('&&') | string('||');
+        final operator = [string('&&'), string('||')].toChoiceParser();
         outer.set(inner.plusSeparated(operator));
-        final paren = char('(').trim() & outer & char(')').trim();
-        inner.set(paren | primitive);
+        final paren = seq3(char('(').trim(), outer, char(')').trim());
+        inner.set([paren, primitive].toChoiceParser());
         return outer.end();
       })(),
       'expression': (() {
@@ -783,20 +797,21 @@ void main() {
   });
   group('https://stackoverflow.com/questions/78701485', () {
     final wholeNumber = digit().plus().trim();
-    final number = wholeNumber.plus() & char('.').optional() & wholeNumber;
+    final number = seq3(wholeNumber.plus(), char('.').optional(), wholeNumber);
     test('original', () {
-      final parser = char('(') & number & char(')');
+      final parser = seq3(char('('), number, char(')'));
       check(parser).parse('(0.53)').isSuccess.isAtEnd;
       check(parser).parse('(0.53,00)').isFailure
         ..position.equals(5)
         ..message.equals('")" expected');
     });
     test('modified', () {
-      final parser =
-          char('(') &
-          number &
-          char(',').not(message: 'remove comma') &
-          char(')');
+      final parser = seq4(
+        char('('),
+        number,
+        char(',').not(message: 'remove comma'),
+        char(')'),
+      );
       check(parser).parse('(0.53)').isSuccess.isAtEnd;
       check(parser).parse('(0.53,00)').isFailure
         ..position.equals(5)

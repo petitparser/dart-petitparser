@@ -257,6 +257,7 @@ void main() {
   group('nothing', () {
     variation<SingleCharacterParser>(
       'default',
+      // ignore: petitparser_tools/invalid_pattern
       pattern(''),
       accept: [],
       reject: ['\u{0000}', '\u{ffff}'],
@@ -265,6 +266,7 @@ void main() {
     );
     variation<UnicodeCharacterParser>(
       'unicode',
+      // ignore: petitparser_tools/invalid_pattern
       pattern('', unicode: true),
       accept: [],
       reject: ['\u{0000}', '\u{ffff}'],
@@ -273,6 +275,7 @@ void main() {
     );
     variation<AnySingleCharacterParser>(
       'negated',
+      // ignore: petitparser_tools/invalid_pattern
       pattern('^'),
       accept: ['\u{0000}', '\u{ffff}'],
       reject: [],
@@ -281,6 +284,7 @@ void main() {
     );
     variation<AnyUnicodeCharacterParser>(
       'negated, unicode',
+      // ignore: petitparser_tools/invalid_pattern
       pattern('^', unicode: true),
       accept: ['\u{0000}', '\u{10ffff}'],
       reject: [],
@@ -297,6 +301,7 @@ void main() {
     whichPredicate: .it()..isA<LookupCharPredicate>(),
   );
   test('invalid range', () {
+    // ignore: petitparser_tools/invalid_pattern
     check(() => pattern('c-a')).throwsAssertionError();
   }, skip: !hasAssertionsEnabled());
 }

@@ -215,7 +215,7 @@ void main() {
   });
 
   group('stream extensions and converter', () {
-    final parser = letter().plus().flatten().trim();
+    final parser = letter().plusString().trim();
     final tag = seq3(char('<'), word().plus(), char('>')).flatten();
 
     test('parseStream', () async {

@@ -8,6 +8,7 @@ import '../../utils/checks.dart';
 void main() {
   checkParserInvariants(any().seq(word()));
   test('operator', () {
+    // ignore: petitparser_tools/prefer_typed_sequence
     final parser = char('a') & char('b');
     check(parser).parse('ab').isSuccess
       ..isAtEnd
@@ -18,6 +19,7 @@ void main() {
     check(parser).parse('ax').isFailure.position.equals(1);
   });
   test('converter', () {
+    // ignore: petitparser_tools/prefer_typed_sequence
     final parser = [char('a'), char('b')].toSequenceParser();
     check(parser).parse('ab').isSuccess
       ..isAtEnd

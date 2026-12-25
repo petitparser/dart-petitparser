@@ -10,7 +10,7 @@ void main() {
   test('default', () {
     final pos = position();
     check(pos).isA<Parser<int>>();
-    final parser = (any().star() & pos).pick(-1);
+    final parser = seq2(any().star(), pos).map2((_, pos) => pos);
     check(parser).parse('').isSuccess
       ..isAtEnd
       ..value.equals(0);

@@ -14,7 +14,7 @@ void main() {
       .flatten();
   final quoted = char('"').seq(char('"').neg().star()).seq(char('"')).flatten();
   final keyword = string('return')
-      .seq(whitespace().plus().flatten())
+      .seq(whitespace().plusString())
       .seq(identifier.or(number).or(quoted))
       .map((list) => list.last);
   final javadoc = string('/**')
@@ -22,7 +22,12 @@ void main() {
       .seq(string('*/'))
       .flatten();
   final multiLine = string('"""')
-      .seq((string(r'\"""') | any()).starLazy(string('"""')).flatten())
+      .seq(
+        [
+          string(r'\"""'),
+          any(),
+        ].toChoiceParser().starLazy(string('"""')).flatten(),
+      )
       .seq(string('"""'))
       .pick(1);
   test('valid identifier', () {

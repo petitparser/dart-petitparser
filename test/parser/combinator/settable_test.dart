@@ -34,11 +34,11 @@ void main() {
   });
   test('cyclic isEqualTo symmetry and accuracy', () {
     final a1 = undefined<Object>();
-    a1.set(char('a') & a1);
+    a1.set(seq2(char('a'), a1));
     final b1 = undefined<Object>();
     final b2 = undefined<Object>();
     b2.set(char('b'));
-    b1.set(char('a') & b2);
+    b1.set(seq2(char('a'), b2));
     check(a1.isEqualTo(b1)).isFalse;
     check(b1.isEqualTo(a1)).isFalse;
 
@@ -60,9 +60,9 @@ void main() {
     check(loop1).isDeepEqualTo(loop2a);
 
     final rec1 = undefined<Object>();
-    rec1.set(char('a') & rec1);
+    rec1.set(seq2(char('a'), rec1));
     final rec2 = undefined<Object>();
-    rec2.set(char('a') & rec2);
+    rec2.set(seq2(char('a'), rec2));
     check(rec1).isDeepEqualTo(rec2);
   });
 }

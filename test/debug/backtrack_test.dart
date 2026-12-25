@@ -5,7 +5,7 @@ import 'package:test/scaffolding.dart';
 
 import '../utils/checks.dart';
 
-final identifier = letter() & word().star();
+final identifier = seq2(letter(), word().star());
 
 void main() {
   test('linear parse produces no frames', () {
@@ -17,10 +17,11 @@ void main() {
   test('detects re-parsed shared subparser', () {
     final frames = <BacktrackFrame>[];
     final atom = word().plus().labeled('atom');
-    final parser =
-        (char('a') & atom & char('!')) |
-        (char('a') & atom & char('?')) |
-        (char('b') & atom);
+    final parser = [
+      seq3(char('a'), atom, char('!')),
+      seq3(char('a'), atom, char('?')),
+      seq2(char('b'), atom),
+    ].toChoiceParser();
     final instrumented = backtrack(parser, output: frames.add);
     check(instrumented.parse('a12?')).isSuccess;
     check(frames.first)
@@ -50,19 +51,20 @@ void main() {
     // - 'top' at pos 0 (x4) -> count: 4, unique: 1, dup: 3, maxHits: 4
     // - 'hot' at pos 1 (x3) and pos 0 (x1) -> count: 4, unique: 2, dup: 2, maxHits: 3
     // - 'tie' at pos 0 (x2) and pos 2 (x2) -> count: 4, unique: 2, dup: 2, maxHits: 2
-    final parser =
-        top & char('1') |
-        top & char('2') |
-        top & char('3') |
-        top & char('4') |
-        (char('a') & hot & char('1')) |
-        (char('a') & hot & char('2')) |
-        (char('a') & hot & char('3')) |
-        (hot & char('4')) |
-        (tie & char('x')) |
-        (tie & char('y')) |
-        (char('a') & char('b') & tie & char('1')) |
-        (char('a') & char('b') & tie & char('2'));
+    final parser = [
+      seq2(top, char('1')),
+      seq2(top, char('2')),
+      seq2(top, char('3')),
+      seq2(top, char('4')),
+      seq3(char('a'), hot, char('1')),
+      seq3(char('a'), hot, char('2')),
+      seq3(char('a'), hot, char('3')),
+      seq2(hot, char('4')),
+      seq2(tie, char('x')),
+      seq2(tie, char('y')),
+      seq4(char('a'), char('b'), tie, char('1')),
+      seq4(char('a'), char('b'), tie, char('2')),
+    ].toChoiceParser();
     final instrumented = backtrack(
       parser,
       output: frames.add,
@@ -96,7 +98,10 @@ void main() {
   test('resets between parses', () {
     final frames = <BacktrackFrame>[];
     final leaf = char('a');
-    final parser = backtrack((leaf & char('b')) | leaf, output: frames.add);
+    final parser = backtrack(
+      [seq2(leaf, char('b')), leaf].toChoiceParser(),
+      output: frames.add,
+    );
     check(parser.parse('a')).isSuccess;
     check(frames).length.equals(1);
     check(frames.single.duplicateCount).equals(1);

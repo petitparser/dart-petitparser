@@ -7,31 +7,36 @@ import 'package:test/scaffolding.dart';
 
 import '../utils/checks.dart';
 
-class ListGrammarDefinition extends GrammarDefinition {
+class ListGrammarDefinition extends GrammarDefinition<Object?> {
   @override
-  Parser start() => ref0(list).end();
+  Parser<Object?> start() => ref0(list).end();
 
-  Parser list() => ref0(element) & char(',') & ref0(list) | ref0(element);
+  Parser<Object?> list() => [
+    seq3(ref0(element), char(','), ref0(list)),
+    ref0(element),
+  ].toChoiceParser();
 
-  Parser element() => digit().plus().flatten();
+  Parser<Object?> element() => digit().plusString();
 }
 
 class ListParserDefinition extends ListGrammarDefinition {
   @override
-  Parser element() =>
+  Parser<int> element() =>
       super.element().map((value) => int.parse(value as String));
 }
 
-class TokenizedListGrammarDefinition extends GrammarDefinition {
+class TokenizedListGrammarDefinition extends GrammarDefinition<Object?> {
   @override
-  Parser start() => ref0(list).end();
+  Parser<Object?> start() => ref0(list).end();
 
-  Parser list() =>
-      ref0(element) & ref1(token, char(',')) & ref0(list) | ref0(element);
+  Parser<Object?> list() => [
+    seq3(ref0(element), ref1(token, char(',')), ref0(list)),
+    ref0(element),
+  ].toChoiceParser();
 
-  Parser element() => ref1(token, digit().plus());
+  Parser<String> element() => ref1(token, digit().plus());
 
-  Parser token(Parser parser) => parser.flatten().trim();
+  Parser<String> token(Parser<Object?> parser) => parser.flatten().trim();
 }
 
 class TypedReferencesGrammarDefinition extends GrammarDefinition {
@@ -60,18 +65,25 @@ class TypedReferencesGrammarDefinition extends GrammarDefinition {
 
 class UntypedReferencesGrammarDefinition extends GrammarDefinition {
   @override
+  // ignore: petitparser_tools/avoid_dynamic_parser_type
   Parser start() => ref0(f0);
 
+  // ignore: petitparser_tools/avoid_dynamic_parser_type
   Parser f0() => ref1(f1, 1);
 
+  // ignore: petitparser_tools/avoid_dynamic_parser_type
   Parser f1(int a1) => ref2(f2, a1, 2);
 
+  // ignore: petitparser_tools/avoid_dynamic_parser_type
   Parser f2(int a1, int a2) => ref3(f3, a1, a2, 3);
 
+  // ignore: petitparser_tools/avoid_dynamic_parser_type
   Parser f3(int a1, int a2, int a3) => ref4(f4, a1, a2, a3, 4);
 
+  // ignore: petitparser_tools/avoid_dynamic_parser_type
   Parser f4(int a1, int a2, int a3, int a4) => ref5(f5, a1, a2, a3, a4, 5);
 
+  // ignore: petitparser_tools/avoid_dynamic_parser_type, petitparser_tools/prefer_typed_sequence
   Parser f5(int a1, int a2, int a3, int a4, int a5) => [
     a1.toString().toParser(),
     a2.toString().toParser(),
@@ -83,24 +95,25 @@ class UntypedReferencesGrammarDefinition extends GrammarDefinition {
 
 class DeprecatedUntypedReferencesGrammarDefinition extends GrammarDefinition {
   @override
-  // ignore: deprecated_member_use_from_same_package
+  // ignore: deprecated_member_use_from_same_package, petitparser_tools/avoid_dynamic_parser_type, petitparser_tools/prefer_typed_ref
   Parser start() => ref(f0);
 
-  // ignore: deprecated_member_use_from_same_package
+  // ignore: deprecated_member_use_from_same_package, petitparser_tools/avoid_dynamic_parser_type, petitparser_tools/prefer_typed_ref
   Parser f0() => ref(f1, 1);
 
-  // ignore: deprecated_member_use_from_same_package
+  // ignore: deprecated_member_use_from_same_package, petitparser_tools/avoid_dynamic_parser_type, petitparser_tools/prefer_typed_ref
   Parser f1(int a1) => ref(f2, a1, 2);
 
-  // ignore: deprecated_member_use_from_same_package
+  // ignore: deprecated_member_use_from_same_package, petitparser_tools/avoid_dynamic_parser_type, petitparser_tools/prefer_typed_ref
   Parser f2(int a1, int a2) => ref(f3, a1, a2, 3);
 
-  // ignore: deprecated_member_use_from_same_package
+  // ignore: deprecated_member_use_from_same_package, petitparser_tools/avoid_dynamic_parser_type, petitparser_tools/prefer_typed_ref
   Parser f3(int a1, int a2, int a3) => ref(f4, a1, a2, a3, 4);
 
-  // ignore: deprecated_member_use_from_same_package
+  // ignore: deprecated_member_use_from_same_package, petitparser_tools/avoid_dynamic_parser_type, petitparser_tools/prefer_typed_ref
   Parser f4(int a1, int a2, int a3, int a4) => ref(f5, a1, a2, a3, a4, 5);
 
+  // ignore: petitparser_tools/avoid_dynamic_parser_type, petitparser_tools/prefer_typed_sequence
   Parser f5(int a1, int a2, int a3, int a4, int a5) => [
     a1.toString().toParser(),
     a2.toString().toParser(),
@@ -110,69 +123,91 @@ class DeprecatedUntypedReferencesGrammarDefinition extends GrammarDefinition {
   ].toSequenceParser();
 }
 
-class BuggedGrammarDefinition extends GrammarDefinition {
+class BuggedGrammarDefinition extends GrammarDefinition<void> {
   @override
-  Parser start() => epsilon();
+  Parser<void> start() => epsilon();
 
-  Parser directRecursion1() => ref0(directRecursion1);
+  // ignore: petitparser_tools/left_recursion, petitparser_tools/unused_parser
+  Parser<void> directRecursion1() => ref0(directRecursion1);
 
-  Parser indirectRecursion1() => ref0(indirectRecursion2);
+  // ignore: petitparser_tools/left_recursion, petitparser_tools/unused_parser
+  Parser<void> indirectRecursion1() => ref0(indirectRecursion2);
 
-  Parser indirectRecursion2() => ref0(indirectRecursion3);
+  // ignore: petitparser_tools/unused_parser
+  Parser<void> indirectRecursion2() => ref0(indirectRecursion3);
 
-  Parser indirectRecursion3() => ref0(indirectRecursion1);
+  // ignore: petitparser_tools/unused_parser
+  Parser<void> indirectRecursion3() => ref0(indirectRecursion1);
 
-  Parser delegation1() => ref0(delegation2);
+  // ignore: petitparser_tools/unused_parser
+  Parser<void> delegation1() => ref0(delegation2);
 
-  Parser delegation2() => ref0(delegation3);
+  // ignore: petitparser_tools/unused_parser
+  Parser<void> delegation2() => ref0(delegation3);
 
-  Parser delegation3() => epsilon();
+  // ignore: petitparser_tools/unused_parser
+  Parser<void> delegation3() => epsilon();
 }
 
-class LambdaGrammarDefinition extends GrammarDefinition {
+class LambdaGrammarDefinition extends GrammarDefinition<Object?> {
   @override
-  Parser start() => ref0(expression).end();
+  Parser<Object?> start() => ref0(expression).end();
 
-  Parser expression() => ref0(variable) | ref0(abstraction) | ref0(application);
+  Parser<Object?> expression() =>
+      [ref0(variable), ref0(abstraction), ref0(application)].toChoiceParser();
 
-  Parser variable() => (letter() & word().star()).flatten().trim();
+  Parser<String> variable() => seq2(letter(), word().star()).flatten().trim();
 
-  Parser abstraction() =>
-      token('\\') & ref0(variable) & token('.') & ref0(expression);
-
-  Parser application() =>
-      token('(') & ref0(expression) & ref0(expression) & token(')');
-
-  Parser token(String value) => char(value).trim();
-}
-
-class ExpressionGrammarDefinition extends GrammarDefinition {
-  @override
-  Parser start() => ref0(terms).end();
-
-  Parser terms() => ref0(addition) | ref0(factors);
-
-  Parser addition() =>
-      ref0(factors).plusSeparated(token(char('+') | char('-')));
-
-  Parser factors() => ref0(multiplication) | ref0(power);
-
-  Parser multiplication() =>
-      ref0(power).plusSeparated(token(char('*') | char('/')));
-
-  Parser power() => ref0(primary).plusSeparated(char('^').trim());
-
-  Parser primary() => ref0(number) | ref0(parentheses);
-
-  Parser number() => token(
-    char('-').optional() &
-        digit().plus() &
-        (char('.') & digit().plus()).optional(),
+  Parser<Object?> abstraction() => seq4(
+    ref1(token, '\\'),
+    ref0(variable),
+    ref1(token, '.'),
+    ref0(expression),
   );
 
-  Parser parentheses() => token('(') & ref0(terms) & token(')');
+  Parser<Object?> application() => seq4(
+    ref1(token, '('),
+    ref0(expression),
+    ref0(expression),
+    ref1(token, ')'),
+  );
 
-  Parser token(Object value) {
+  Parser<String> token(String value) => char(value).trim();
+}
+
+class ExpressionGrammarDefinition extends GrammarDefinition<Object?> {
+  @override
+  Parser<Object?> start() => ref0(terms).end();
+
+  Parser<Object?> terms() => [ref0(addition), ref0(factors)].toChoiceParser();
+
+  Parser<Object?> addition() =>
+      ref0(factors).plusSeparated(ref1(token, anyOf('+-')));
+
+  Parser<Object?> factors() =>
+      [ref0(multiplication), ref0(power)].toChoiceParser();
+
+  Parser<Object?> multiplication() =>
+      ref0(power).plusSeparated(ref1(token, anyOf('*/')));
+
+  Parser<Object?> power() => ref0(primary).plusSeparated(char('^').trim());
+
+  Parser<Object?> primary() =>
+      [ref0(number), ref0(parentheses)].toChoiceParser();
+
+  Parser<String> number() => ref1(
+    token,
+    seq3(
+      char('-').optional(),
+      digit().plus(),
+      seq2(char('.'), digit().plus()).optional(),
+    ),
+  );
+
+  Parser<Object?> parentheses() =>
+      seq3(ref1(token, '('), ref0(terms), ref1(token, ')'));
+
+  Parser<String> token(Object value) {
     if (value is String) {
       return char(value).trim();
     } else if (value is Parser) {
@@ -256,40 +291,28 @@ void main() {
     final parser = grammarDefinition.build();
     check(parser).parse('1,2').isSuccess
       ..isAtEnd
-      ..value.isA<Iterable<Object?>>().deepEquals(['1', ',', '2']);
+      ..value.equals(('1', ',', '2'));
     check(parser).parse('1,2,3').isSuccess
       ..isAtEnd
-      ..value.isA<Iterable<Object?>>().deepEquals([
-        '1',
-        ',',
-        ['2', ',', '3'],
-      ]);
+      ..value.equals(('1', ',', ('2', ',', '3')));
   });
   test('parser', () {
     final parser = parserDefinition.build();
     check(parser).parse('1,2').isSuccess
       ..isAtEnd
-      ..value.isA<Iterable<Object?>>().deepEquals([1, ',', 2]);
+      ..value.equals((1, ',', 2));
     check(parser).parse('1,2,3').isSuccess
       ..isAtEnd
-      ..value.isA<Iterable<Object?>>().deepEquals([
-        1,
-        ',',
-        [2, ',', 3],
-      ]);
+      ..value.equals((1, ',', (2, ',', 3)));
   });
   test('token', () {
     final parser = tokenDefinition.build();
     check(parser).parse('1, 2').isSuccess
       ..isAtEnd
-      ..value.isA<Iterable<Object?>>().deepEquals(['1', ',', '2']);
+      ..value.equals(('1', ',', '2'));
     check(parser).parse('1, 2, 3').isSuccess
       ..isAtEnd
-      ..value.isA<Iterable<Object?>>().deepEquals([
-        '1',
-        ',',
-        ['2', ',', '3'],
-      ]);
+      ..value.equals(('1', ',', ('2', ',', '3')));
   });
   test('direct recursion', () {
     check(() => buggedDefinition.buildFrom(buggedDefinition.directRecursion1()))

@@ -16,7 +16,7 @@ import 'parse_iterable.dart';
 /// For example:
 ///
 /// ```dart
-/// final parser = letter().plus().flatten().trim();
+/// final parser = letter().plusString().trim();
 /// final decoder = ParseDecoder(parser);
 /// print(decoder.convert('foo bar baz')); // ['foo', 'bar', 'baz']
 /// ```

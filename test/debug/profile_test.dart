@@ -5,9 +5,11 @@ import 'package:test/scaffolding.dart';
 
 import '../utils/checks.dart';
 
-final identifier = letter() & word().star();
-final labeledIdentifier =
-    letter().labeled('first') & word().star().labeled('remaining');
+final identifier = seq2(letter(), word().star());
+final labeledIdentifier = seq2(
+  letter().labeled('first'),
+  word().star().labeled('remaining'),
+);
 
 void main() {
   test('success', () {
@@ -91,7 +93,7 @@ void main() {
     final frames = <ProfileFrame>[];
     final rec = undefined<String>();
     rec.set(
-      [(char('(') & rec & char(')')).flatten(), char('a')].toChoiceParser(),
+      [seq3(char('('), rec, char(')')).flatten(), char('a')].toChoiceParser(),
     );
     final profiled = profile(rec, output: frames.add);
     check(profiled.parse('((a))')).isSuccess

@@ -8,6 +8,7 @@ import '../../utils/checks.dart';
 void main() {
   checkParserInvariants(any().flatten());
   test('default', () {
+    // ignore: petitparser_tools/character_repeater
     final parser = digit().repeat(2, unbounded).flatten();
     check(parser).parse('').isFailure
       ..isAtStart
@@ -58,6 +59,7 @@ void main() {
       ..value.equals('1234');
   });
   test('nested', () {
+    // ignore: petitparser_tools/character_repeater
     final parser = digit().star().flatten().plusSeparated(char(',')).flatten();
     check(parser).parse('1').isSuccess
       ..isAtEnd

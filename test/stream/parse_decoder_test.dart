@@ -8,7 +8,7 @@ import 'package:test/scaffolding.dart';
 
 void main() {
   group('ParseDecoder', () {
-    final parser = letter().plus().flatten().trim();
+    final parser = letter().plusString().trim();
 
     test('convert with slice start and end', () {
       final decoder = ParseDecoder(parser);
@@ -80,7 +80,7 @@ void main() {
   });
 
   group('ParseDecoderSink edge cases', () {
-    final word = letter().plus().flatten().trim();
+    final word = letter().plusString().trim();
 
     test('addSlice and close on already closed sink does nothing', () {
       final items = <String>[];

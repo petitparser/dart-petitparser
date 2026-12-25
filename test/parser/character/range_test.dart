@@ -49,9 +49,11 @@ void main() {
     whichPredicate: .it()..isA<LookupCharPredicate>(),
   );
   test('invalid range', () {
+    // ignore: petitparser_tools/invalid_pattern
     check(() => range('o', 'e')).throwsAssertionError();
   }, skip: !hasAssertionsEnabled());
   test('invalid character', () {
+    // ignore: petitparser_tools/invalid_pattern
     check(() => range('😃', '😍')).throwsAssertionError();
   }, skip: !hasAssertionsEnabled());
 }

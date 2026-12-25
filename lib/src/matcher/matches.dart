@@ -16,7 +16,7 @@ extension MatchesParserExtension<T> on Parser<T> {
   /// For example, with the parser
   ///
   /// ```dart
-  /// final parser = letter().plus().flatten();
+  /// final parser = letter().plusString();
   /// ```
   ///
   /// `parser.allMatches('abc de')` results in the iterable `['abc', 'de']`; and

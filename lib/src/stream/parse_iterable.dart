@@ -17,7 +17,7 @@ import 'callbacks.dart';
 /// For example:
 ///
 /// ```dart
-/// final parser = letter().plus().flatten().trim();
+/// final parser = letter().plusString().trim();
 /// final iterable = ParseIterable(parser, 'foo bar baz');
 /// print(iterable.toList()); // ['foo', 'bar', 'baz']
 /// ```

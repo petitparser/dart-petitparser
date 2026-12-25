@@ -49,7 +49,9 @@ void main() {
     predicate: const SingleCharPredicate(128580),
   );
   test('invalid character', () {
+    // ignore: petitparser_tools/invalid_pattern
     check(() => char('ab')).throwsAssertionError();
+    // ignore: petitparser_tools/invalid_pattern
     check(() => char('🙄')).throwsAssertionError();
   }, skip: !hasAssertionsEnabled());
 }

@@ -5,7 +5,7 @@ import 'package:test/scaffolding.dart';
 
 import '../utils/checks.dart';
 
-final identifier = letter() & word().star();
+final identifier = seq2(letter(), word().star());
 
 void main() {
   test('success', () {
@@ -16,8 +16,11 @@ void main() {
   });
   test('deep failure hidden by outer choice', () {
     final frames = <DiagnosticFrame>[];
-    final inner = (char('(') & digit().plus() & char(')')).labeled('group');
-    final parser = (inner | char('a')).labeled('root');
+    final inner = seq3(char('('), digit().plus(), char(')')).labeled('group');
+    final parser = <Parser<Object?>>[
+      inner,
+      char('a'),
+    ].toChoiceParser().labeled('root');
     final instrumented = diagnose(parser, output: frames.add);
     final result = instrumented.parse('(12x)');
     check(result).isFailure
@@ -67,9 +70,9 @@ void main() {
   });
   test('multiple failures at farthest position', () {
     final frames = <DiagnosticFrame>[];
-    final left = char('a') & char('b');
-    final right = char('a') & char('c');
-    final choice = left | right;
+    final left = seq2(char('a'), char('b'));
+    final right = seq2(char('a'), char('c'));
+    final choice = [left, right].toChoiceParser();
     final parser = choice.end();
     final instrumented = diagnose(parser, output: frames.add);
     check(instrumented.parse('ax')).isFailure;
@@ -98,11 +101,13 @@ void main() {
   });
   test('labeled predicate', () {
     final frames = <DiagnosticFrame>[];
-    final parser =
-        ((char('a') & char('\n')).labeled('prefix') & char('b')).labeled(
-          'block',
-        ) |
-        char('z').labeled('alt');
+    final parser = [
+      seq2(
+        seq2(char('a'), char('\n')).labeled('prefix'),
+        char('b'),
+      ).labeled('block'),
+      char('z').labeled('alt'),
+    ].toChoiceParser();
     final instrumented = diagnose(
       parser,
       output: frames.add,

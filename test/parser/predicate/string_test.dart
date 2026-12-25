@@ -1,3 +1,5 @@
+// ignore_for_file: petitparser_tools/avoid_single_char_string
+
 import 'package:checks/checks.dart';
 import 'package:petitparser/petitparser.dart';
 import 'package:test/scaffolding.dart';

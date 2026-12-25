@@ -1,3 +1,5 @@
+// ignore_for_file: petitparser_tools/prefer_typed_ref
+
 import 'package:checks/checks.dart';
 import 'package:petitparser/petitparser.dart';
 import 'package:test/scaffolding.dart';
@@ -5,12 +7,11 @@ import 'package:test/scaffolding.dart';
 import '../utils/checks.dart';
 
 void main() {
-  Parser<String> numberToken() =>
-      (char('-').optional() &
-              digit().plus() &
-              (char('.') & digit().plus()).optional())
-          .flatten()
-          .trim();
+  Parser<String> numberToken() => seq3(
+    char('-').optional(),
+    digit().plus(),
+    seq2(char('.'), digit().plus()).optional(),
+  ).flatten().trim();
   Parser<num> number() => ref0(numberToken).map(num.parse);
   Parser<List<num>> numberList([String separator = ',']) =>
       ref0(number)

@@ -38,13 +38,13 @@ class ExpressionGrammarDefinition extends GrammarDefinition<num> {
           .then(char(')').trim())
           .map3((_, value, _) => value);
 
-  Parser<num> number() => digit().plus().flatten().trim().map(num.parse);
+  Parser<num> number() => digit().plusString().trim().map(num.parse);
 }
 
 void main() {
   test('quick start', () {
-    final key = letter().plus().flatten();
-    final value = digit().plus().flatten().map(int.parse);
+    final key = letter().plusString();
+    final value = digit().plusString().map(int.parse);
     final entry = key.trim().skip(after: char('=')).then(value.trim());
 
     final parser = entry.map2((k, v) => (key: k, value: v));
@@ -90,10 +90,10 @@ void main() {
   });
 
   test('transformations', () {
-    final flattened = digit().plus().flatten();
-    check(flattened.parse('123').value).equals('123');
+    final flattened = seq2(letter(), word().star()).flatten();
+    check(flattened.parse('id1').value).equals('id1');
 
-    final number = digit().plus().flatten().map(int.parse);
+    final number = digit().plusString().map(int.parse);
     check(number.parse('42').value).equals(42);
 
     final trimmed = string('true').trim();
@@ -112,7 +112,7 @@ void main() {
   });
 
   test('handling results', () {
-    final parser = digit().plus().flatten().map(int.parse);
+    final parser = digit().plusString().map(int.parse);
 
     final output = <String>[];
     void handleResult(Result<int> result) {
@@ -131,12 +131,12 @@ void main() {
     check(parser.accept('123')).isTrue;
     check(parser.accept('abc')).isFalse;
 
-    final words = letter().plus().flatten();
+    final words = letter().plusString();
     check(words.allMatches('two words 123')).deepEquals(['two', 'words']);
   });
 
   test('delimited lists', () {
-    final number = digit().plus().flatten().map(int.parse);
+    final number = digit().plusString().map(int.parse);
     final numbers = number
         .plusSeparated(char(',').trim())
         .map((list) => list.elements);
@@ -200,7 +200,7 @@ void main() {
         .then(char(']').trim())
         .map3((open, elements, close) => elements.elements);
 
-    final number = digit().plus().flatten().map(int.parse);
+    final number = digit().plusString().map(int.parse);
 
     value.set([number, array].toChoiceParser());
 
@@ -240,7 +240,7 @@ void main() {
   }, skip: !hasAssertionsEnabled());
 
   test('tokens and positions', () {
-    final id = letter().plus().flatten().token();
+    final id = letter().plusString().token();
     final token = id.parse('hello').value;
     check(token.value).equals('hello');
     check(token.start).equals(0);

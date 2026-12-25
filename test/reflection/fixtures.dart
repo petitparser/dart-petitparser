@@ -9,9 +9,9 @@ Map<Symbol, Parser> createUebersetzerbau() {
   grammar[#c] = char('c');
   grammar[#d] = char('d');
   grammar[#e] = epsilon();
-  grammar[#B] = grammar[#b]! | grammar[#e]!;
-  grammar[#A] = grammar[#a]! | grammar[#B]!;
-  grammar[#S] = grammar[#A]! & grammar[#B]! & grammar[#c]! & grammar[#d]!;
+  grammar[#B] = [grammar[#b]!, grammar[#e]!].toChoiceParser();
+  grammar[#A] = [grammar[#a]!, grammar[#B]!].toChoiceParser();
+  grammar[#S] = seq4(grammar[#A]!, grammar[#B]!, grammar[#c]!, grammar[#d]!);
   return grammar;
 }
 
@@ -21,11 +21,13 @@ Map<Symbol, Parser> createDragon() {
   final grammar = <Symbol, SettableParser<dynamic>>{
     for (final symbol in [#E, #Ep, #T, #Tp, #F]) symbol: undefined(),
   };
-  grammar[#E]!.set(grammar[#T]! & grammar[#Ep]!);
-  grammar[#Ep]!.set((char('+') & grammar[#T]! & grammar[#Ep]!).optional());
-  grammar[#T]!.set(grammar[#F]! & grammar[#Tp]!);
-  grammar[#Tp]!.set((char('*') & grammar[#F]! & grammar[#Tp]!).optional());
-  grammar[#F]!.set((char('(') & grammar[#E]! & char(')')) | char('i'));
+  grammar[#E]!.set(seq2(grammar[#T]!, grammar[#Ep]!));
+  grammar[#Ep]!.set(seq3(char('+'), grammar[#T]!, grammar[#Ep]!).optional());
+  grammar[#T]!.set(seq2(grammar[#F]!, grammar[#Tp]!));
+  grammar[#Tp]!.set(seq3(char('*'), grammar[#F]!, grammar[#Tp]!).optional());
+  grammar[#F]!.set(
+    [seq3(char('('), grammar[#E]!, char(')')), char('i')].toChoiceParser(),
+  );
   return grammar;
 }
 
@@ -35,10 +37,25 @@ Map<Symbol, Parser> createAmbiguous() {
   final grammar = <Symbol, SettableParser<dynamic>>{
     for (final symbol in [#S, #A, #a, #B, #b]) symbol: undefined(),
   };
-  grammar[#S]!.set((grammar[#A]! & grammar[#B]!) | grammar[#a]!);
-  grammar[#A]!.set((grammar[#S]! & grammar[#B]!) | grammar[#b]!);
+  grammar[#S]!.set(
+    <Parser<dynamic>>[
+      seq2(grammar[#A]!, grammar[#B]!),
+      grammar[#a]!,
+    ].toChoiceParser(),
+  );
+  grammar[#A]!.set(
+    <Parser<dynamic>>[
+      seq2(grammar[#S]!, grammar[#B]!),
+      grammar[#b]!,
+    ].toChoiceParser(),
+  );
   grammar[#a]!.set(char('a'));
-  grammar[#B]!.set((grammar[#B]! & grammar[#A]!) | grammar[#a]!);
+  grammar[#B]!.set(
+    <Parser<dynamic>>[
+      seq2(grammar[#B]!, grammar[#A]!),
+      grammar[#a]!,
+    ].toChoiceParser(),
+  );
   grammar[#b]!.set(char('b'));
   return grammar;
 }
@@ -48,8 +65,8 @@ Map<Symbol, Parser> createRecursive() {
   final grammar = <Symbol, SettableParser<dynamic>>{
     for (final symbol in [#S, #P, #p, #+]) symbol: undefined(),
   };
-  grammar[#S]!.set(grammar[#P]! | grammar[#p]!);
-  grammar[#P]!.set(grammar[#S]! & grammar[#+]! & grammar[#S]!);
+  grammar[#S]!.set([grammar[#P]!, grammar[#p]!].toChoiceParser());
+  grammar[#P]!.set(seq3(grammar[#S]!, grammar[#+]!, grammar[#S]!));
   grammar[#p]!.set(char('p'));
   grammar[#+]!.set(char('+'));
   return grammar;
@@ -57,6 +74,7 @@ Map<Symbol, Parser> createRecursive() {
 
 // A parser that references itself.
 Parser<void> createSelfReference() {
+  // ignore: petitparser_tools/left_recursion, petitparser_tools/unnecessary_resolvable
   final parser = undefined<void>();
   parser.set(parser);
   return parser;

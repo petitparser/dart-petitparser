@@ -36,12 +36,11 @@ class _LabelGrammar {
 }
 
 void main() {
-  Parser<String> numberToken() =>
-      (char('-').optional() &
-              digit().plus() &
-              (char('.') & digit().plus()).optional())
-          .flatten()
-          .trim();
+  Parser<String> numberToken() => seq3(
+    char('-').optional(),
+    digit().plus(),
+    seq2(char('.'), digit().plus()).optional(),
+  ).flatten().trim();
   Parser<num> number() => ref0(numberToken).map(num.parse);
   Parser<List<num>> numberList([String separator = ',']) =>
       ref0(number)
@@ -70,9 +69,11 @@ void main() {
   });
   test('recursive reference list', () {
     Parser<List<num>> list() => [
-      (ref0(number) & char(',') & ref0(list)).map(
-        (values) => <num>[values[0] as num, ...values[2] as Iterable<num>],
-      ),
+      seq3(
+        ref0(number),
+        char(','),
+        ref0(list),
+      ).map3((head, _, tail) => <num>[head, ...tail]),
       ref0(number).map((value) => [value]),
     ].toChoiceParser();
     final parser = resolve<List<num>>(list());
@@ -127,7 +128,7 @@ void main() {
     Parser<void> end() => epsilon();
     Parser<void> mid() => ref0(end);
     Parser<void> top() => ref0(mid);
-    final root = [ref0(mid), ref0(top)].toSequenceParser();
+    final root = seq2(ref0(mid), ref0(top));
     final resolved = resolve(root);
     check(resolved.children[0]).isA<EpsilonParser<void>>();
     check(resolved.children[1]).identicalTo(resolved.children[0]);
