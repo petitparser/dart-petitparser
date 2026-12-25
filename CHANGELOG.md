@@ -1,5 +1,13 @@
 # Changelog
 
+## 7.4.0 (Unpublished)
+
+- Support labeled resolution and custom wrapping via `resolve(..., labeled:, wrap:)` (`ResolveWrapper`), forward `labeled` and `wrap` from `@nonVirtual` `GrammarDefinition.build()` / `buildFrom()`, and preserve labels during optimization with `optimize(..., preserveLabels:)`.
+- Export all built-in linter and optimizer rule classes from `package:petitparser/reflection.dart`, rename `OptimizeRule` to `OptimizerRule` (deprecating `OptimizeRule`), accept an optional `Analyzer` in `linter()`, and attach structured `related` and `indexes` metadata to `LinterIssue`.
+- Add structural hashing (`Parser.equalHash`, `CharacterPredicate.equalHash`) and O(N) `Analyzer.equalParsers`, speeding up analysis and linting on large grammars.
+- Refine built-in linter rules to reduce false positives around small duplicates, labeled boundaries, failure joiners, and overlapping choices.
+- Add PetitParser Tools documentation and agent skill (`skills/petitparser-tools/SKILL.md`), and improve tests, coverage (100%), and packaging.
+
 ## 7.3.0
 
 - Support lower-precedence prefix operators on the right-hand side of infix operators in `ExpressionBuilder` (e.g. `2 ^ -3`), and move `wrapper` to `ExpressionBuilder` (deprecating `ExpressionGroup.wrapper`).
