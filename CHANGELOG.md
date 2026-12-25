@@ -1,6 +1,6 @@
 # Changelog
 
-## 7.4.0 (Unpublished)
+## 7.4.0
 
 - Support labeled resolution and custom wrapping via `resolve(..., labeled:, wrap:)` (`ResolveWrapper`), forward `labeled` and `wrap` from `@nonVirtual` `GrammarDefinition.build()` / `buildFrom()`, and preserve labels during optimization with `optimize(..., preserveLabels:)`.
 - Export all built-in linter and optimizer rule classes from `package:petitparser/reflection.dart`, rename `OptimizeRule` to `OptimizerRule` (deprecating `OptimizeRule`), accept an optional `Analyzer` in `linter()`, and attach structured `related` and `indexes` metadata to `LinterIssue`.
