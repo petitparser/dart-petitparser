@@ -91,6 +91,9 @@ abstract class GrammarDefinition<R> {
   /// Builds the default composite parser starting at [start].
   ///
   /// To start the building at a different production use [buildFrom].
+  ///
+  /// Forwards [labeled] and [wrap] to [resolve] to optionally label or wrap
+  /// resolved production references.
   @nonVirtual
   @useResult
   Parser<R> build({bool labeled = false, ResolveWrapper? wrap}) =>
@@ -100,6 +103,9 @@ abstract class GrammarDefinition<R> {
   ///
   /// As argument either pass a reference to a production in this definition, or
   /// any other parser using productions in this definition.
+  ///
+  /// Forwards [labeled] and [wrap] to [resolve] to optionally label or wrap
+  /// resolved production references.
   @nonVirtual
   @useResult
   Parser<T> buildFrom<T>(
