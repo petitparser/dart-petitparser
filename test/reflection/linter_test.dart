@@ -255,6 +255,31 @@ void main() {
             ..related.matchesInOrder([.it()..identicalTo(copyB)]),
         ]);
       });
+      test('does not suppress duplicates inside nested LabeledParser', () {
+        final body1 = seq3(char('('), digit().plusString(), char(')'));
+        final body2 = seq3(char('('), digit().plusString(), char(')'));
+        final outer1 = seq4(
+          char('['),
+          char(','),
+          body1.labeled('inner'),
+          char(']'),
+        );
+        final outer2 = seq4(
+          char('['),
+          char(','),
+          body2.labeled('inner'),
+          char(']'),
+        );
+        final results = linter(seq2(outer1, outer2), rules: rules);
+        check(results).matchesInOrder([
+          .it()
+            ..parser.identicalTo(outer1)
+            ..related.matchesInOrder([.it()..identicalTo(outer2)]),
+          .it()
+            ..parser.identicalTo(body1)
+            ..related.matchesInOrder([.it()..identicalTo(body2)]),
+        ]);
+      });
       test('reports partially covered duplicate group with uncovered copy', () {
         Parser<dynamic> inner() =>
             seq3(char('('), digit().plusString(), char(')'));

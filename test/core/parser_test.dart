@@ -136,6 +136,12 @@ void main() {
     check(seq2(x, x).isEqualTo(seq2(y, z))).isFalse;
     check(seq2(y, z).isEqualTo(seq2(x, x))).isFalse;
   });
+  test('isEqualTo returns false for different child counts', () {
+    final two = [char('a'), char('b')].toChoiceParser();
+    final three = [char('a'), char('b'), char('c')].toChoiceParser();
+    check(two.isEqualTo(three)).isFalse;
+    check(three.isEqualTo(two)).isFalse;
+  });
   group('equalHash', () {
     test('custom parser without override stays sound', () {
       final a1 = _CustomParser('a');
