@@ -8,7 +8,7 @@ import '../optimize.dart';
 
 /// Replaces flattened possessive character repeaters with
 /// [RepeatingCharacterParser].
-class CharacterRepeaterOptimizerRule extends OptimizerRule {
+final class CharacterRepeaterOptimizerRule extends OptimizerRule {
   /// Constructs a character repeater optimizer rule.
   const new();
 

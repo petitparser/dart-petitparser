@@ -5,7 +5,7 @@ import '../analyzer.dart';
 import '../linter.dart';
 
 /// Reports positive or negative lookahead parsers whose delegate is nullable.
-class NullableLookaheadLinterRule extends LinterRule {
+final class NullableLookaheadLinterRule extends LinterRule {
   /// Constructs a nullable-lookahead linter rule.
   const new() : super(LinterType.warning, 'Nullable lookahead');
 

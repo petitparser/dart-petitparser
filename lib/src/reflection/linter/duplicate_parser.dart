@@ -12,7 +12,7 @@ import '../linter.dart';
 /// [ResolvableParser] placeholders are skipped, and implicit null-result
 /// epsilons created by one-sided [SkipParser] calls are excluded from
 /// duplicate matching and local subtree size counts.
-class DuplicateParserLinterRule extends LinterRule {
+final class DuplicateParserLinterRule extends LinterRule {
   /// Minimum local structural node count (counting each nested
   /// [LabeledParser] boundary as 1 atomic node and excluding implicit
   /// [SkipParser] epsilons) required to report a duplicate.

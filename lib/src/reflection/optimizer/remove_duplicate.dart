@@ -3,7 +3,7 @@ import '../analyzer.dart';
 import '../optimize.dart';
 
 /// Deduplicates structurally equal parser instances across the graph.
-class RemoveDuplicateOptimizerRule extends OptimizerRule {
+final class RemoveDuplicateOptimizerRule extends OptimizerRule {
   /// Constructs a remove-duplicate optimizer rule.
   const new();
 

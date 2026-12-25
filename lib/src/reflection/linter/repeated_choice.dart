@@ -4,7 +4,7 @@ import '../analyzer.dart';
 import '../linter.dart';
 
 /// Reports duplicate branches within a [ChoiceParser].
-class RepeatedChoiceLinterRule extends LinterRule {
+final class RepeatedChoiceLinterRule extends LinterRule {
   /// Constructs a repeated-choice linter rule.
   const new() : super(LinterType.warning, 'Repeated choice');
 

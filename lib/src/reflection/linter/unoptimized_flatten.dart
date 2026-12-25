@@ -5,7 +5,7 @@ import '../linter.dart';
 
 /// Reports [FlattenParser] instances without a failure message, which cannot
 /// use fast parsing mode.
-class UnoptimizedFlattenLinterRule extends LinterRule {
+final class UnoptimizedFlattenLinterRule extends LinterRule {
   /// Constructs an unoptimized-flatten linter rule.
   const new() : super(LinterType.info, 'Unoptimized flatten');
 

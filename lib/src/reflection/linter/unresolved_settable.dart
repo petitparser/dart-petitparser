@@ -6,7 +6,7 @@ import '../linter.dart';
 
 /// Reports unresolved [SettableParser] placeholders still pointing to a
 /// [FailureParser].
-class UnresolvedSettableLinterRule extends LinterRule {
+final class UnresolvedSettableLinterRule extends LinterRule {
   /// Constructs an unresolved-settable linter rule.
   const new() : super(LinterType.error, 'Unresolved settable');
 

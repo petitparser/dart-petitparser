@@ -5,7 +5,7 @@ import '../analyzer.dart';
 import '../optimize.dart';
 
 /// Flattens nested [ChoiceParser] branches with matching failure joiners.
-class FlattenChoiceOptimizerRule extends OptimizerRule {
+final class FlattenChoiceOptimizerRule extends OptimizerRule {
   /// Constructs a flatten-choice optimizer rule.
   const new();
 

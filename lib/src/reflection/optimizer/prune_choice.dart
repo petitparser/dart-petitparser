@@ -5,7 +5,7 @@ import '../analyzer.dart';
 import '../optimize.dart';
 
 /// Removes duplicate and unreachable branches from a [ChoiceParser].
-class PruneChoiceOptimizerRule extends OptimizerRule {
+final class PruneChoiceOptimizerRule extends OptimizerRule {
   /// Constructs a prune-choice optimizer rule.
   const new();
 

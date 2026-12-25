@@ -8,7 +8,7 @@ import '../linter.dart';
 
 /// Reports adjacent single-character [ChoiceParser] branches that can be
 /// merged into a single character predicate.
-class UnmergedCharacterChoiceLinterRule extends LinterRule {
+final class UnmergedCharacterChoiceLinterRule extends LinterRule {
   /// Constructs an unmerged-character-choice linter rule.
   const new() : super(LinterType.info, 'Unmerged character choice');
 

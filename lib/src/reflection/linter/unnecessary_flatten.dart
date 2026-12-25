@@ -11,7 +11,7 @@ import '../linter.dart';
 
 /// Reports [FlattenParser] wrappers around parsers that already return the
 /// accepted input string.
-class UnnecessaryFlattenLinterRule extends LinterRule {
+final class UnnecessaryFlattenLinterRule extends LinterRule {
   /// Constructs an unnecessary-flatten linter rule.
   const new() : super(LinterType.warning, 'Unnecessary flatten');
 

@@ -4,7 +4,7 @@ import '../analyzer.dart';
 import '../linter.dart';
 
 /// Reports [ChoiceParser] branches that are themselves nested choices.
-class NestedChoiceLinterRule extends LinterRule {
+final class NestedChoiceLinterRule extends LinterRule {
   /// Constructs a nested-choice linter rule.
   const new() : super(LinterType.info, 'Nested choice');
 

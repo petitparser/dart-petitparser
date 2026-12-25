@@ -4,7 +4,7 @@ import '../analyzer.dart';
 import '../linter.dart';
 
 /// Reports [OptionalParser] wrappers whose delegate is already nullable.
-class UnreachableOptionalLinterRule extends LinterRule {
+final class UnreachableOptionalLinterRule extends LinterRule {
   /// Constructs an unreachable-optional linter rule.
   const new() : super(LinterType.warning, 'Unreachable optional');
 

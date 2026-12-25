@@ -6,7 +6,7 @@ import '../analyzer.dart';
 import '../linter.dart';
 
 /// Reports repeaters and trimmers that can loop indefinitely on empty input.
-class NullableRepeaterLinterRule extends LinterRule {
+final class NullableRepeaterLinterRule extends LinterRule {
   /// Constructs a nullable-repeater linter rule.
   const new() : super(LinterType.error, 'Nullable repeater');
 

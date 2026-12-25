@@ -9,7 +9,7 @@ import '../optimize.dart';
 
 /// Merges flattened sequences of single-character and string literals into a
 /// single [StringParser].
-class MergeStringSequenceOptimizerRule extends OptimizerRule {
+final class MergeStringSequenceOptimizerRule extends OptimizerRule {
   /// Constructs a merge-string-sequence optimizer rule.
   const new();
 

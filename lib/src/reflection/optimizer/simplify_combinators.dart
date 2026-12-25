@@ -7,7 +7,7 @@ import '../analyzer.dart';
 import '../optimize.dart';
 
 /// Simplifies nullable optionals, empty skips, and nested matching trimmers.
-class SimplifyCombinatorsOptimizerRule extends OptimizerRule {
+final class SimplifyCombinatorsOptimizerRule extends OptimizerRule {
   /// Constructs a simplify-combinators optimizer rule.
   const new();
 

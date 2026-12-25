@@ -7,7 +7,7 @@ import '../linter.dart';
 
 /// Reports reachable inline [SequentialParser] choice branches that share an
 /// identical leading child.
-class OverlappingChoiceLinterRule extends LinterRule {
+final class OverlappingChoiceLinterRule extends LinterRule {
   /// Constructs an overlapping-choice linter rule.
   const new() : super(LinterType.info, 'Overlapping choice');
 

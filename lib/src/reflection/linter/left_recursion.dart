@@ -5,7 +5,7 @@ import '../linter.dart';
 
 /// Reports parsers that directly or indirectly invoke themselves without
 /// consuming input.
-class LeftRecursionLinterRule extends LinterRule {
+final class LeftRecursionLinterRule extends LinterRule {
   /// Constructs a left-recursion linter rule.
   const new() : super(LinterType.error, 'Left recursion');
 

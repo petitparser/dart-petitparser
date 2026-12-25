@@ -9,7 +9,7 @@ import '../analyzer.dart';
 import '../optimize.dart';
 
 /// Removes redundant [FlattenParser] wrappers and collapses nested flattens.
-class RemoveUnnecessaryFlattenOptimizerRule extends OptimizerRule {
+final class RemoveUnnecessaryFlattenOptimizerRule extends OptimizerRule {
   /// Constructs a remove-unnecessary-flatten optimizer rule.
   const new();
 

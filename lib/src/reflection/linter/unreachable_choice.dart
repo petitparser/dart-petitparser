@@ -5,7 +5,7 @@ import '../internal/formatting.dart';
 import '../linter.dart';
 
 /// Reports [ChoiceParser] branches following a nullable branch.
-class UnreachableChoiceLinterRule extends LinterRule {
+final class UnreachableChoiceLinterRule extends LinterRule {
   /// Constructs an unreachable-choice linter rule.
   const new() : super(LinterType.warning, 'Unreachable choice');
 

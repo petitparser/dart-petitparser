@@ -5,7 +5,7 @@ import '../linter.dart';
 
 /// Reports [LimitedRepeatingParser] instances whose limit can match empty
 /// input.
-class NullableLimitLinterRule extends LinterRule {
+final class NullableLimitLinterRule extends LinterRule {
   /// Constructs a nullable-limit linter rule.
   const new() : super(LinterType.warning, 'Nullable limit');
 

@@ -20,7 +20,7 @@ import '../internal/formatting.dart';
 import '../linter.dart';
 
 /// Reports result-discarding parsers that wrap sub-parsers computing results.
-class UnusedResultLinterRule extends LinterRule {
+final class UnusedResultLinterRule extends LinterRule {
   /// Constructs an unused-result linter rule.
   const new() : super(LinterType.info, 'Unused result');
 

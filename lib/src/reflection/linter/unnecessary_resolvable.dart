@@ -4,7 +4,7 @@ import '../analyzer.dart';
 import '../linter.dart';
 
 /// Reports [ResolvableParser] instances left in a parser graph.
-class UnnecessaryResolvableLinterRule extends LinterRule {
+final class UnnecessaryResolvableLinterRule extends LinterRule {
   /// Constructs an unnecessary-resolvable linter rule.
   const new() : super(LinterType.warning, 'Unnecessary resolvable');
 

@@ -6,7 +6,7 @@ import '../linter.dart';
 
 /// Reports [ChoiceParser] branches that are shadowed by an earlier more
 /// general branch.
-class ShadowedChoiceLinterRule extends LinterRule {
+final class ShadowedChoiceLinterRule extends LinterRule {
   /// Constructs a shadowed-choice linter rule.
   const new() : super(LinterType.warning, 'Shadowed choice');
 

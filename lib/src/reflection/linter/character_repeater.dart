@@ -7,7 +7,7 @@ import '../linter.dart';
 
 /// Reports flattened character repeaters that can use string-collecting
 /// repeaters instead.
-class CharacterRepeaterLinterRule extends LinterRule {
+final class CharacterRepeaterLinterRule extends LinterRule {
   /// Constructs a character repeater linter rule.
   const new() : super(LinterType.warning, 'Character repeater');
 

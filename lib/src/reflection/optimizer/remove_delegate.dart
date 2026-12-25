@@ -5,7 +5,7 @@ import '../analyzer.dart';
 import '../optimize.dart';
 
 /// Unwraps redundant [SettableParser] and optionally [LabelParser] delegates.
-class RemoveDelegateOptimizerRule extends OptimizerRule {
+final class RemoveDelegateOptimizerRule extends OptimizerRule {
   /// Constructs a remove-delegate optimizer rule.
   const new({this.preserveLabels = false});
 

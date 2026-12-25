@@ -9,7 +9,7 @@ import '../optimize.dart';
 
 /// Merges adjacent [SingleCharacterParser] branches within a [ChoiceParser]
 /// into a single character predicate.
-class MergeCharacterChoiceOptimizerRule extends OptimizerRule {
+final class MergeCharacterChoiceOptimizerRule extends OptimizerRule {
   /// Constructs a merge-character-choice optimizer rule.
   const new();
 
