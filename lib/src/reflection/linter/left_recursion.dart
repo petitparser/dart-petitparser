@@ -17,7 +17,7 @@ final class LeftRecursionLinterRule extends LinterRule {
         LinterIssue(
           this,
           parser,
-          'The parsers directly or indirectly refers to itself without '
+          'The parser directly or indirectly refers to itself without '
           'consuming input:\n'
           '${formatIterable(cycle, offset: 1)}\n'
           'This causes an infinite loop when parsing.',

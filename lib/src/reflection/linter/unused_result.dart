@@ -74,7 +74,7 @@ final class UnusedResultLinterRule extends LinterRule {
         LinterIssue(
           this,
           parser,
-          'This parser discards the result of its discarded sub-parsers, yet '
+          'This parser discards the result of its sub-parsers, yet '
           'indirectly refers to one or more parsers that explicitly produce '
           'a result which is then ignored:\n'
           '${formatIterable(path.reversed, offset: 1)}\n'

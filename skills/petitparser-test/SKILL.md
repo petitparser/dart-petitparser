@@ -118,7 +118,7 @@ By default, `linter()` runs error and warning rules (`LinterType.error` and `Lin
 
 While grammars should strive to pass all linter checks cleanly, certain rules can be legitimately ignored depending on grammar design:
 
-- **`Duplicate parser`**: An info-level rule often triggered when parameterized helper rules (e.g. `ref1(token, ',')`) or terminal tokens are independently generated across multiple productions. If enabling info rules and consolidating them adds unnecessary coupling or complexity, exclude the rule pragmatically:
+- **`Duplicate parser`**: An info-level rule often triggered when parameterized helper rules (e.g. `ref1(token, ',')`) or repeated sub-expressions are independently generated across multiple productions. If enabling info rules and consolidating them adds unnecessary coupling or complexity, exclude the rule pragmatically:
 
   ```dart
   check(
