@@ -67,9 +67,19 @@ Parser<R> optimize<R>(
   bool preserveLabels = false,
 }) {
   const maxIterations = 100;
-  final selectedRules =
-      rules ??
-      (preserveLabels ? _allOptimizerRulesPreservingLabels : allOptimizerRules);
+  final selectedRules = rules == null
+      ? (preserveLabels
+            ? _allOptimizerRulesPreservingLabels
+            : allOptimizerRules)
+      : preserveLabels
+      ? [
+          for (final rule in rules)
+            if (rule is RemoveDelegateOptimizerRule)
+              const RemoveDelegateOptimizerRule(preserveLabels: true)
+            else
+              rule,
+        ]
+      : rules;
   var current = parser;
   for (var iteration = 0; iteration < maxIterations; iteration++) {
     final analyzer = Analyzer(current);

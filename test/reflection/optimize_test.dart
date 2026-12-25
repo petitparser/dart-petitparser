@@ -512,14 +512,47 @@ void main() {
         check(result.children[2]).identicalTo(result.children[0]);
 
         final explicitRules = optimize(
-          char('a').labeled('keep'),
+          char('a').labeled('keep').settable(),
           rules: allOptimizerRules,
           preserveLabels: true,
         );
-        check(explicitRules)
+        check(explicitRules).isA<LabelParser<String>>()
+          ..has('label', (p) => p.label).equals('keep')
+          ..has('delegate', (p) => p.delegate).isA<SingleCharacterParser>();
+
+        final rejected = optimize(
+          char('a').labeled('keep'),
+          rules: [
+            PluggableOptimizerRule(<R>(rule, analyzer, parser, replace) {
+              if (parser is LabelParser<R> && parser.label == 'keep') {
+                replace(parser, parser.delegate);
+                replace(parser, parser.delegate.labeled('other'));
+              }
+            }),
+          ],
+          preserveLabels: true,
+        );
+        check(rejected)
             .isA<LabelParser<String>>()
             .has('label', (p) => p.label)
             .equals('keep');
+
+        final accepted = optimize(
+          char('a').labeled('keep'),
+          rules: [
+            PluggableOptimizerRule(<R>(rule, analyzer, parser, replace) {
+              if (parser is LabelParser<R> &&
+                  parser.label == 'keep' &&
+                  parser.delegate.accept('a')) {
+                replace(parser, char('b').labeled('keep') as Parser<R>);
+              }
+            }),
+          ],
+          preserveLabels: true,
+        );
+        check(accepted).isA<LabelParser<String>>()
+          ..has('label', (p) => p.label).equals('keep')
+          ..parse('b').isSuccess.value.equals('b');
       });
     });
   });
