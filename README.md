@@ -1,7 +1,7 @@
 # PetitParser for Dart
 
 [![Pub Package](https://img.shields.io/pub/v/petitparser.svg)](https://pub.dev/packages/petitparser)
-[![Install in VS Code](https://img.shields.io/badge/VS%20Code-Install%20PetitParser%20Tools-007ACC?logo=visualstudiocode&logoColor=white)](vscode:extension/lukas-renggli.petitparser-tools)
+[![Install in VS Code](https://img.shields.io/badge/VS%20Code-Install%20PetitParser%20Tools-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=lukas-renggli.petitparser-tools)
 [![Build Status](https://github.com/petitparser/dart-petitparser/actions/workflows/dart.yml/badge.svg?branch=main)](https://github.com/petitparser/dart-petitparser/actions)
 [![Code Coverage](https://codecov.io/gh/petitparser/dart-petitparser/branch/main/graph/badge.svg?token=2yW74MVgun)](https://codecov.io/gh/petitparser/dart-petitparser)
 [![GitHub Issues](https://img.shields.io/github/issues/petitparser/dart-petitparser.svg)](https://github.com/petitparser/dart-petitparser/issues)
@@ -525,9 +525,9 @@ For deeper inspection, `package:petitparser/debug.dart` also provides `profile(p
 
 [PetitParser Tools](https://github.com/petitparser/dart-petitparser-tools) brings live grammar lints, quick fixes, Railroad & Dependency diagrams, an interactive Run & time-travel debugger, and an MCP server right onto your plain Dart `GrammarDefinition` and `Parser` code.
 
-[![Install in VS Code](https://img.shields.io/badge/VS%20Code-Install%20Extension-007ACC?logo=visualstudiocode&logoColor=white)](vscode:extension/lukas-renggli.petitparser-tools)
+[![Install in VS Code](https://img.shields.io/badge/VS%20Code-Install%20Extension-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=lukas-renggli.petitparser-tools)
 
-- **VS Code:** Install **[PetitParser Tools](vscode:extension/lukas-renggli.petitparser-tools)** and run **`PetitParser: Enable in Project`** to wire up the analyzer plugin.
+- **VS Code:** Install **[PetitParser Tools](https://marketplace.visualstudio.com/items?itemName=lukas-renggli.petitparser-tools)** and run **`PetitParser: Enable in Project`** to wire up the analyzer plugin.
 - **CLI (any Dart or Flutter project):**
 
   ```bash
