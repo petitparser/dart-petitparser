@@ -1,4 +1,8 @@
+*.dart.js*
+*.iml
 AGENTS.md
 analysis_options.yaml
+bin/
+build/
 coverage/
 doc/
