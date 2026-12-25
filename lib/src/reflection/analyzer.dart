@@ -121,25 +121,31 @@ final class Analyzer {
   /// [parser], in traversal order.
   Iterable<Parser> equalParsers(Parser parser) {
     assert(parsers.contains(parser), 'parser is not part of the analyzer');
-    return _equalParsers[parser]!;
+    return _duplicateParsers[parser] ?? [_parsers.lookup(parser)!];
   }
 
-  late final Map<Parser, List<Parser>> _equalParsers = () {
-    final buckets = LinkedHashMap<Parser, List<Parser>>(
+  late final Map<Parser, List<Parser>> _duplicateParsers = () {
+    final buckets = LinkedHashMap<Parser, Object>(
       equals: (a, b) => a.isEqualTo(b),
-      hashCode: (p) => Object.hash(
-        p.equalHash,
-        p.children.isEmpty ? null : p.children.first.runtimeType,
-      ),
+      hashCode: _parserBucketHash,
     );
     for (final parser in _parsers) {
-      (buckets[parser] ??= []).add(parser);
+      final existing = buckets[parser];
+      if (existing == null) {
+        buckets[parser] = parser;
+      } else if (existing is List<Parser>) {
+        existing.add(parser);
+      } else {
+        buckets[parser] = <Parser>[existing as Parser, parser];
+      }
     }
     final result = <Parser, List<Parser>>{};
-    for (final group in buckets.values) {
-      final immutable = List<Parser>.unmodifiable(group);
-      for (final parser in immutable) {
-        result[parser] = immutable;
+    for (final value in buckets.values) {
+      if (value is List<Parser>) {
+        final immutable = List<Parser>.unmodifiable(value);
+        for (final parser in immutable) {
+          result[parser] = immutable;
+        }
       }
     }
     return result;
@@ -175,8 +181,8 @@ final class Analyzer {
     var order = 0;
     for (final parser in _parsers) {
       if (parser is ResolvableParser) continue;
-      final group = _equalParsers[parser]!;
-      if (group.length < 2 || !seenGroups.add(group)) continue;
+      final group = _duplicateParsers[parser];
+      if (group == null || !seenGroups.add(group)) continue;
       final effectiveGroup = group.any(syntheticParsers.contains)
           ? List<Parser>.unmodifiable(
               group.where((each) => !syntheticParsers.contains(each)),
@@ -214,6 +220,13 @@ final class Analyzer {
 
 bool _isImplicitSkipEpsilon(Parser parser) =>
     parser is EpsilonParser && parser.result == null;
+
+int _parserBucketHash(Parser parser) {
+  final children = parser.children;
+  return children.isEmpty
+      ? parser.equalHash
+      : Object.hash(parser.equalHash, children.first.runtimeType);
+}
 
 int _localSubtreeSize(Parser root) {
   final visited = Set<Parser>.identity();
