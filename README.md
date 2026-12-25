@@ -40,10 +40,10 @@ import 'package:petitparser/petitparser.dart';
 
 void main() {
   // 1. Match a key of one or more letters:
-  final key = letter().plusString();
+  final key = letter().plus().flatten();
 
   // 2. Match a numeric value and convert it directly into an integer:
-  final value = digit().plusString().map(int.parse);
+  final value = digit().plus().flatten().map(int.parse);
 
   // 3. Combine them: match key, discard '=', and match value:
   final entry = key.trim().skip(after: char('=')).then(value.trim());
@@ -60,8 +60,8 @@ void main() {
 
 Step by step:
 
-- `letter().plusString()` matches one or more letters and returns them as a `String`.
-- `digit().plusString()` matches digits as a `String`; `.map(int.parse)` parses them straight into an `int`.
+- `letter().plus()` matches one or more letters; `.flatten()` turns them into a `String`.
+- `digit().plus()` matches digits; `.map(int.parse)` parses them straight into an `int`.
 - `.skip(after: char('='))` consumes the separator and drops it from the result.
 - `.then(...)` combines both sides into a typed `(String, int)` record.
 - `.map2(...)` turns the positional record into a named one.
@@ -176,10 +176,10 @@ Compose primitive parsers to describe structure:
 
 Skip building a throwaway parse tree. Transform values inline as they match:
 
-- `parser.flatten()` merges a composite match into a single `String`:
+- `parser.flatten()` merges matched characters into a single `String`:
 
   ```dart
-  seq2(letter(), word().star()).flatten().parse('id1').value; // 'id1'
+  digit().plus().flatten().parse('123').value; // '123'
   ```
 
 - `parser.trim()` discards leading and trailing whitespace around a match:
@@ -191,7 +191,7 @@ Skip building a throwaway parse tree. Transform values inline as they match:
 - `parser.map(callback)` transforms the parsed value with a custom function:
 
   ```dart
-  digit().plusString().map(int.parse).parse('42').value; // 42
+  digit().plus().flatten().map(int.parse).parse('42').value; // 42
   ```
 
 - `parser.map2(callback)` unpacks a two-element record and passes each value as an argument:
@@ -215,7 +215,7 @@ Skip building a throwaway parse tree. Transform values inline as they match:
 `parse` returns a `Result`, which you can handle with Dart pattern matching:
 
 ```dart
-final parser = digit().plusString().map(int.parse);
+final parser = digit().plus().flatten().map(int.parse);
 
 void handleResult(Result<int> result) {
   switch (result) {
@@ -241,7 +241,7 @@ if (parser.accept('123')) {
 To pull every match out of a larger string, call `allMatches`:
 
 ```dart
-final words = letter().plusString();
+final words = letter().plus().flatten();
 final matches = words.allMatches('two words 123');
 
 print(matches); // (two, words)
@@ -254,7 +254,7 @@ print(matches); // (two, words)
 Parse a comma-separated list of integers like `'1, 2, 3'` into a `List<int>`:
 
 ```dart
-final number = digit().plusString().map(int.parse);
+final number = digit().plus().flatten().map(int.parse);
 final numbers = number
     .plusSeparated(char(',').trim())
     .map((list) => list.elements);
@@ -336,7 +336,7 @@ final array = char('[')
     .then(char(']').trim())
     .map3((open, elements, close) => elements.elements);
 
-final number = digit().plusString().map(int.parse);
+final number = digit().plus().flatten().map(int.parse);
 
 // Wire the recursive definition into the placeholder:
 value.set([number, array].toChoiceParser());
@@ -379,7 +379,7 @@ class ExpressionGrammarDefinition extends GrammarDefinition<num> {
       .then(char(')').trim())
       .map3((_, value, _) => value);
 
-  Parser<num> number() => digit().plusString().trim().map(num.parse);
+  Parser<num> number() => digit().plus().flatten().trim().map(num.parse);
 }
 ```
 
@@ -409,7 +409,7 @@ Organizing grammars this way makes them easy to navigate, refactor, and test pro
 Writing a compiler, linter, or highlighter? Wrap any parser with `.token()` to keep its start/stop offsets along with line and column numbers:
 
 ```dart
-final id = letter().plusString().token();
+final id = letter().plus().flatten().token();
 final token = id.parse('hello').value;
 
 print(token.value);         // 'hello'
