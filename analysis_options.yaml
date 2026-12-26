@@ -42,3 +42,27 @@ linter:
     - unnecessary_type_name_in_constructor
     - unreachable_from_main
     - use_declaring_parameters
+
+plugins:
+  petitparser_tools:
+    version: ^0.2.0
+    diagnostics:
+      avoid_dynamic_parser_type: true
+      avoid_single_char_string: true
+      character_repeater: true
+      direct_call_in_grammar: error
+      invalid_pattern: error
+      invalid_pick_or_permute_index: error
+      invalid_repeat_bounds: error
+      left_recursion: error
+      merge_string_sequence: true
+      nested_choice: true
+      nullable_repeater: error
+      prefer_to_choice_parser: true
+      prefer_typed_map: true
+      prefer_typed_ref: true
+      prefer_typed_sequence: true
+      redundant_skip_or_trim: true
+      unmerged_character_choice: true
+      unnecessary_flatten: true
+      unused_result: true
