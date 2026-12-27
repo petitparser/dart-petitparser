@@ -6,7 +6,8 @@ import '../../parser/misc/epsilon.dart';
 import '../analyzer.dart';
 import '../optimize.dart';
 
-/// Simplifies nullable optionals, empty skips, and nested matching trimmers.
+/// Simplifies always-successful optionals, empty skips, and nested matching
+/// trimmers.
 final class SimplifyCombinatorsOptimizerRule extends OptimizerRule {
   /// Constructs a simplify-combinators optimizer rule.
   const new();
@@ -14,7 +15,7 @@ final class SimplifyCombinatorsOptimizerRule extends OptimizerRule {
   @override
   void run<R>(Analyzer analyzer, Parser<R> parser, ReplaceParser<R> replace) {
     if (parser case OptionalParser(:final Parser<R> delegate)
-        when analyzer.isNullable(delegate)) {
+        when analyzer.isAlwaysSuccessful(delegate)) {
       replace(parser, delegate);
     } else if (parser case SkipParser<R>(
       before: EpsilonParser(),

@@ -760,6 +760,28 @@ void main() {
         ].toChoiceParser();
         check(linter(unreachable, rules: rules)).isEmpty;
       });
+      test('still reports after a nullable branch that can fail', () {
+        // The first branch is nullable, but it can fail when its limit
+        // does not match, so the later branches remain reachable.
+        final first = seq2(char('a'), char('b'));
+        final second = seq2(char('a'), char('c'));
+        final parser = [
+          char('x').starLazy(char('y')),
+          first,
+          second,
+        ].toChoiceParser();
+        final results = linter(parser, rules: rules);
+        check(results).matchesInOrder([
+          .it()
+            ..parser.identicalTo(parser)
+            ..related.matchesInOrder([
+              .it()..identicalTo(first),
+              .it()..identicalTo(second),
+            ])
+            ..indexes.deepEquals([1, 2]),
+        ]);
+        _checkChoiceIndexesInvariant(results.single);
+      });
       test('reports three-way shared prefix once per later branch', () {
         final b0 = seq2(char('a'), char('1'));
         final b1 = seq2(char('a'), char('2'));
@@ -1110,6 +1132,13 @@ void main() {
         check(results).isEmpty;
       });
     });
+    group('unreachable choice with failable nullable branch', () {
+      const rules = [UnreachableChoiceLinterRule()];
+      test('without issue', () {
+        final parser = char('a').starLazy(char('b')).or(char('c'));
+        check(linter(parser, rules: rules)).isEmpty;
+      });
+    });
     group('unreachable optional', () {
       const rules = [UnreachableOptionalLinterRule()];
       test('with issue', () {
@@ -1125,6 +1154,13 @@ void main() {
       });
       test('without issue', () {
         check(linter(char('a').optional(), rules: rules)).isEmpty;
+      });
+    });
+    group('unreachable optional with failable nullable delegate', () {
+      const rules = [UnreachableOptionalLinterRule()];
+      test('without issue', () {
+        final parser = char('a').starGreedy(char('b')).optional();
+        check(linter(parser, rules: rules)).isEmpty;
       });
     });
     group('unresolved settable', () {

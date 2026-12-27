@@ -14,10 +14,12 @@ final class OverlappingChoiceLinterRule extends LinterRule {
   @override
   void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
     if (parser case ChoiceParser(children: final children)) {
-      // Stop at the first nullable branch (later branches are unreachable).
+      // Stop at the first always-successful branch (later branches are
+      // unreachable). A merely nullable branch can still fail, so branches
+      // after it remain reachable.
       var activeLimit = children.length;
       for (var i = 0; i < children.length - 1; i++) {
-        if (analyzer.isNullable(children[i])) {
+        if (analyzer.isAlwaysSuccessful(children[i])) {
           activeLimit = i + 1;
           break;
         }

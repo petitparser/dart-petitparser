@@ -327,6 +327,20 @@ void main() {
             .parse('1')
             .isSuccess;
       });
+      test('keeps branches after a nullable branch that can fail', () {
+        // A limited repeater is nullable, but fails when its limit does not
+        // match, so the following branch is still reachable.
+        final parser = char('a').starLazy(char('b')).or(char('c'));
+        final result = optimize(parser, rules: rules);
+        check(result).identicalTo(parser);
+        check(result).parse('c').isSuccess;
+
+        final where = char('a')
+            .optional()
+            .where((value) => value != null)
+            .or(char('c'));
+        check(optimize(where, rules: rules)).identicalTo(where);
+      });
       test('keeps duplicates for selectFarthestJoined', () {
         final parser = [
           char('1'),
@@ -452,6 +466,12 @@ void main() {
             .isA<TrimmingParser<String>>()
             .has('delegate', (p) => p.delegate)
             .isA<SingleCharacterParser>();
+      });
+      test('keeps optional around a nullable parser that can fail', () {
+        final parser = char('a').starGreedy(char('b')).optional();
+        final result = optimize(parser, rules: rules);
+        check(result).identicalTo(parser);
+        check(result).parse('c').isSuccess;
       });
       test('keeps non-trivial optional, skip, and asymmetric trim', () {
         final opt = char('a').optional();

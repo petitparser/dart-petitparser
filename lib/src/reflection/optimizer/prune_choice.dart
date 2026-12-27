@@ -19,7 +19,7 @@ final class PruneChoiceOptimizerRule extends OptimizerRule {
           continue;
         }
         pruned.add(child);
-        if (analyzer.isNullable(child)) {
+        if (analyzer.isAlwaysSuccessful(child)) {
           break;
         }
       }

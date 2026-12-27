@@ -4,12 +4,33 @@ import 'dart:math' show max;
 import 'package:meta/meta.dart';
 
 import '../core/parser.dart';
+import '../parser/action/cast.dart';
+import '../parser/action/cast_list.dart';
+import '../parser/action/constant.dart';
+import '../parser/action/flatten.dart';
+import '../parser/action/map.dart';
+import '../parser/action/permute.dart';
+import '../parser/action/pick.dart';
+import '../parser/action/token.dart';
+import '../parser/action/trim.dart';
+import '../parser/combinator/and.dart';
+import '../parser/combinator/choice.dart';
+import '../parser/combinator/delegate.dart';
+import '../parser/combinator/optional.dart';
 import '../parser/combinator/settable.dart';
 import '../parser/combinator/skip.dart';
 import '../parser/misc/epsilon.dart';
 import '../parser/misc/failure.dart';
+import '../parser/misc/label.dart';
+import '../parser/misc/position.dart';
+import '../parser/predicate/string.dart';
+import '../parser/repeater/character.dart';
+import '../parser/repeater/limited.dart';
+import '../parser/repeater/possessive.dart';
+import '../parser/repeater/separated.dart';
 import '../parser/utils/labeled.dart';
 import '../parser/utils/resolvable.dart';
+import '../parser/utils/sequential.dart';
 import 'internal/cycle_set.dart';
 import 'internal/first_set.dart';
 import 'internal/follow_set.dart';
@@ -82,6 +103,78 @@ final class Analyzer {
   /// Returns `true` if [parser] is transitively nullable, that is it can
   /// successfully parse nothing.
   bool isNullable(Parser parser) => _firstSets[parser]!.contains(sentinel);
+
+  /// Returns `true` if [parser] succeeds on every input, that is it can
+  /// never fail.
+  ///
+  /// This is stricter than [isNullable]: a parser can be nullable and still
+  /// fail, for example a limited repeater whose limit does not match, or a
+  /// `where` parser whose predicate rejects the parsed value. The analysis
+  /// is conservative, so it may return `false` for parsers that happen to
+  /// always succeed.
+  bool isAlwaysSuccessful(Parser parser) {
+    assert(parsers.contains(parser), 'parser is not part of the analyzer');
+    return _alwaysSuccessful[parser]!;
+  }
+
+  late final Map<Parser, bool> _alwaysSuccessful = _computeAlwaysSuccessful();
+
+  Map<Parser, bool> _computeAlwaysSuccessful() {
+    final result = <Parser, bool>{for (final parser in _parsers) parser: false};
+    var changed = true;
+    while (changed) {
+      changed = false;
+      for (final parser in _parsers) {
+        if (result[parser]!) continue;
+        if (_isAlwaysSuccessful(parser, result)) {
+          result[parser] = true;
+          changed = true;
+        }
+      }
+    }
+    return result;
+  }
+
+  bool _isAlwaysSuccessful(Parser parser, Map<Parser, bool> known) {
+    bool succeeds(Parser child) => known[child] ?? false;
+    return switch (parser) {
+      OptionalParser() || EpsilonParser() || PositionParser() => true,
+      StringParser(literal: '') => true,
+      RepeatingCharacterParser(min: 0) => true,
+      PossessiveRepeatingParser(:final min, :final delegate) =>
+        min == 0 || succeeds(delegate),
+      SeparatedRepeatingParser(:final min, :final delegate, :final separator) =>
+        min == 0 || (succeeds(delegate) && (min == 1 || succeeds(separator))),
+      LimitedRepeatingParser(:final min, :final delegate, :final limit) =>
+        succeeds(limit) && (min == 0 || succeeds(delegate)),
+      ChoiceParser(:final children) => children.any(succeeds),
+      // The trimmers are applied until they fail, so only the delegate
+      // determines whether trimming succeeds.
+      TrimmingParser(:final delegate) => succeeds(delegate),
+      SkipParser(:final before, :final delegate, :final after) =>
+        succeeds(before) && succeeds(delegate) && succeeds(after),
+      // Only these delegate parsers are transparent: they succeed exactly
+      // when their delegate does. Any other delegate parser (for example
+      // a `where` predicate, a continuation handler, a negative lookahead,
+      // or a custom subclass) can turn a delegate success into a failure,
+      // so it is conservatively treated as not always successful.
+      AndParser(:final delegate) => succeeds(delegate),
+      CastParser(:final delegate) => succeeds(delegate),
+      CastListParser(:final delegate) => succeeds(delegate),
+      ConstantParser(:final delegate) => succeeds(delegate),
+      FlattenParser(:final delegate) => succeeds(delegate),
+      LabelParser(:final delegate) => succeeds(delegate),
+      MapParser(:final delegate) => succeeds(delegate),
+      PermuteParser(:final delegate) => succeeds(delegate),
+      PickParser(:final delegate) => succeeds(delegate),
+      SettableParser(:final delegate) => succeeds(delegate),
+      TokenParser(:final delegate) => succeeds(delegate),
+      DelegateParser() => false,
+      SequentialParser() =>
+        parser.children.isNotEmpty && parser.children.every(succeeds),
+      _ => false,
+    };
+  }
 
   /// Returns the first-set of [parser].
   ///

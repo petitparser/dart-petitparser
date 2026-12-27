@@ -4,7 +4,7 @@ import '../analyzer.dart';
 import '../internal/formatting.dart';
 import '../linter.dart';
 
-/// Reports [ChoiceParser] branches following a nullable branch.
+/// Reports [ChoiceParser] branches following an always-successful branch.
 final class UnreachableChoiceLinterRule extends LinterRule {
   /// Constructs an unreachable-choice linter rule.
   const new() : super(LinterType.warning, 'Unreachable choice');
@@ -13,12 +13,12 @@ final class UnreachableChoiceLinterRule extends LinterRule {
   void run(Analyzer analyzer, Parser parser, LinterCallback callback) {
     if (parser case ChoiceParser(children: final children)) {
       for (var i = 0; i < children.length - 1; i++) {
-        if (analyzer.isNullable(children[i])) {
+        if (analyzer.isAlwaysSuccessful(children[i])) {
           callback(
             LinterIssue(
               this,
               parser,
-              'The choice at index $i is nullable:\n'
+              'The choice at index $i always succeeds:\n'
               ' $i: ${children[i]}\n'
               'thus the choices after that can never be reached and can be '
               'removed:\n'
