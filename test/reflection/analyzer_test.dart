@@ -200,6 +200,41 @@ void main() {
       check(() => ParserPath([parent, a], [1])).throws<AssertionError>();
     }, skip: !hasAssertionsEnabled());
   });
+  group('isAlwaysSuccessful', () {
+    bool alwaysSuccessful(Parser parser) =>
+        Analyzer(parser).isAlwaysSuccessful(parser);
+    test('optional, star, and epsilon always succeed', () {
+      check(alwaysSuccessful(char('a').optional())).isTrue;
+      check(alwaysSuccessful(char('a').star())).isTrue;
+      check(alwaysSuccessful(char('a').starSeparated(char(',')))).isTrue;
+      check(alwaysSuccessful(epsilon())).isTrue;
+      check(alwaysSuccessful(position())).isTrue;
+      check(alwaysSuccessful(string(''))).isTrue;
+    });
+    test('limited repeaters can fail when the limit does not match', () {
+      check(alwaysSuccessful(char('a').starLazy(char('b')))).isFalse;
+      check(alwaysSuccessful(char('a').starGreedy(char('b')))).isFalse;
+      check(alwaysSuccessful(char('a').plusLazy(char('b')))).isFalse;
+    });
+    test('where can fail even with an always-successful delegate', () {
+      final parser = char('a').optional().where((value) => value != null);
+      check(alwaysSuccessful(parser)).isFalse;
+    });
+    test('choice and sequence combine their children', () {
+      check(alwaysSuccessful(char('a').or(epsilon()))).isTrue;
+      check(alwaysSuccessful(char('a').or(char('b')))).isFalse;
+      check(alwaysSuccessful(char('a').optional().seq(char('b').optional())))
+          .isTrue;
+      check(alwaysSuccessful(char('a').optional().seq(char('b')))).isFalse;
+      check(alwaysSuccessful(char('a').star().labeled('x'))).isTrue;
+      check(alwaysSuccessful(char('a').star().trim())).isTrue;
+    });
+    test('recursive grammars reach a fixpoint', () {
+      final parser = undefined<dynamic>();
+      parser.set(char('a').seq(parser).or(epsilonWith(<dynamic>[])));
+      check(alwaysSuccessful(parser)).isTrue;
+    });
+  });
   group('isNullable', () {
     test('plus', () {
       final parser = char('a').plus();

@@ -1110,6 +1110,13 @@ void main() {
         check(results).isEmpty;
       });
     });
+    group('unreachable choice with failable nullable branch', () {
+      const rules = [UnreachableChoiceLinterRule()];
+      test('without issue', () {
+        final parser = char('a').starLazy(char('b')).or(char('c'));
+        check(linter(parser, rules: rules)).isEmpty;
+      });
+    });
     group('unreachable optional', () {
       const rules = [UnreachableOptionalLinterRule()];
       test('with issue', () {
@@ -1125,6 +1132,13 @@ void main() {
       });
       test('without issue', () {
         check(linter(char('a').optional(), rules: rules)).isEmpty;
+      });
+    });
+    group('unreachable optional with failable nullable delegate', () {
+      const rules = [UnreachableOptionalLinterRule()];
+      test('without issue', () {
+        final parser = char('a').starGreedy(char('b')).optional();
+        check(linter(parser, rules: rules)).isEmpty;
       });
     });
     group('unresolved settable', () {
