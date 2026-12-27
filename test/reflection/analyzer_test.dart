@@ -22,6 +22,16 @@ class _EqualTagParser extends Parser<String> {
       super.hasEqualProperties(other) && tag == other.tag;
 }
 
+class _CustomDelegateParser extends DelegateParser<String, String> {
+  new(super.delegate);
+
+  @override
+  Result<String> parseOn(Context context) => delegate.parseOn(context);
+
+  @override
+  _CustomDelegateParser copy() => _CustomDelegateParser(delegate);
+}
+
 void main() {
   test('root', () {
     final parser = char('a').plus();
@@ -220,6 +230,41 @@ void main() {
       final parser = char('a').optional().where((value) => value != null);
       check(alwaysSuccessful(parser)).isFalse;
     });
+    test('limited repeaters with min > 0 need delegate and limit', () {
+      // The delegate always succeeds, but the limit can fail.
+      check(alwaysSuccessful(char('a').optional().plusLazy(char('b')))).isFalse;
+      check(alwaysSuccessful(char('a').optional().plusLazy(epsilon()))).isTrue;
+      // The limit always succeeds, but the delegate can fail.
+      check(alwaysSuccessful(char('a').plusLazy(epsilon()))).isFalse;
+      check(alwaysSuccessful(char('a').optional().repeatLazy(char('b'), 2, 3)))
+          .isFalse;
+    });
+    test('separated repeaters with min >= 2 need the separator', () {
+      check(
+        alwaysSuccessful(char('a').optional().repeatSeparated(char(','), 2, 3)),
+      ).isFalse;
+      check(
+        alwaysSuccessful(char('a').optional().repeatSeparated(epsilon(), 2, 3)),
+      ).isTrue;
+      // With min == 1 the separator is never required.
+      check(
+        alwaysSuccessful(char('a').optional().repeatSeparated(char(','), 1, 3)),
+      ).isTrue;
+      check(alwaysSuccessful(char('a').repeatSeparated(epsilon(), 2, 3)))
+          .isFalse;
+    });
+    test(
+      'custom delegate parsers are conservatively not always successful',
+      () {
+        check(alwaysSuccessful(_CustomDelegateParser(epsilonWith('a'))))
+            .isFalse;
+        // Known transparent delegates still propagate their delegate.
+        check(alwaysSuccessful(char('a').star().map((value) => value))).isTrue;
+        check(alwaysSuccessful(char('a').star().constant(42))).isTrue;
+        check(alwaysSuccessful(char('a').star().token())).isTrue;
+        check(alwaysSuccessful(char('a').star().and())).isTrue;
+      },
+    );
     test('choice and sequence combine their children', () {
       check(alwaysSuccessful(char('a').or(epsilon()))).isTrue;
       check(alwaysSuccessful(char('a').or(char('b')))).isFalse;
