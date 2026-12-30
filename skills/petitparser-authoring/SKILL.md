@@ -99,7 +99,7 @@ final caseInsensitiveKeyword = string('select', ignoreCase: true);
 - `parser.optionalWith(defaultValue)`: Returns `defaultValue` if absent.
 - `parser.and()`: Positive lookahead without consuming input.
 - `parser.not({String message = 'success not expected'})`: Negative lookahead without consuming input.
-- `parser.neg({String message = 'input not expected'})`: Negates any `Parser<R>`, consuming a single character whenever the receiver fails at the current position.
+- `parser.neg({String message = 'input not expected', bool unicode = false})`: Negates any `Parser<R>`, consuming a single character (or Unicode code point when `unicode: true`) whenever the receiver fails at the current position.
 - `parser.end({String message = 'end of input expected'})`: Matches end of input.
 
 ### Delimiter Stripping with `.skip()`

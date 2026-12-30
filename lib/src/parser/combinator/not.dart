@@ -24,12 +24,18 @@ extension NotParserExtension<R> on Parser<R> {
   /// Returns a parser that consumes any input token (character), but the
   /// receiver.
   ///
+  /// - [message] defines a custom error message.
+  /// - If [unicode] is `true`, the consumed character is parsed using full
+  ///   unicode character parsing (as opposed to UTF-16 code units).
+  ///
   /// For example, the parser `letter().neg()` accepts any input but a letter.
   /// The parser fails for inputs like `'a'` or `'Z'`, but succeeds for
   /// input like `'1'`, `'_'` or `'$'`.
   @useResult
-  Parser<String> neg({String message = 'input not expected'}) =>
-      any().skip(before: not(message: message));
+  Parser<String> neg({
+    String message = 'input not expected',
+    bool unicode = false,
+  }) => any(unicode: unicode).skip(before: not(message: message));
 }
 
 /// The not-predicate, a parser that succeeds whenever its delegate does not,
